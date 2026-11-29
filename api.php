@@ -192,14 +192,14 @@ case 'admin':
   $r['activite_par_jour']=$db->query("SELECT day,ev,SUM(n) n FROM stats WHERE day>=date('now','-60 day') GROUP BY day,ev ORDER BY day")->fetchAll(PDO::FETCH_ASSOC);
   $r['totaux']=$db->query("SELECT ev,SUM(n) n FROM stats GROUP BY ev")->fetchAll(PDO::FETCH_KEY_PAIR);
   $r['missions']=$db->query("SELECT k,ev,SUM(n) n FROM stats WHERE ev IN ('mission_start','mission_win','mission_loss','battle_win','battle_loss') GROUP BY k,ev ORDER BY k")->fetchAll(PDO::FETCH_ASSOC);
-  $r['classement_inf']=$db->query("SELECT p.pseudo,p.city,s.value,s.at FROM scores s JOIN players p ON p.id=s.player WHERE s.mode='inf' ORDER BY s.value DESC,s.at ASC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
-  $r['classement_jour']=$db->query("SELECT p.pseudo,p.city,s.value,s.period FROM scores s JOIN players p ON p.id=s.player WHERE s.mode='jour' AND s.period=(SELECT MAX(period) FROM scores WHERE mode='jour') ORDER BY s.value DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC);
+  $r['classement_inf']=$db->query("SELECT p.pseudo,p.city,s.value,s.at,(p.pkey IN ('".implode("','",ORGA)."')) orga FROM scores s JOIN players p ON p.id=s.player WHERE s.mode='inf' ORDER BY s.value DESC,s.at ASC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
+  $r['classement_jour']=$db->query("SELECT p.pseudo,p.city,s.value,s.period,(p.pkey IN ('".implode("','",ORGA)."')) orga FROM scores s JOIN players p ON p.id=s.player WHERE s.mode='jour' AND s.period=(SELECT MAX(period) FROM scores WHERE mode='jour') ORDER BY s.value DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC);
   $r['defi']=['start'=>DEFI_START,'end'=>DEFI_END];
   $r['classement_defi']=$db->query("SELECT p.pseudo,p.city,s.value,s.at,(SELECT COUNT(*) FROM runs WHERE player=p.id AND started>=".DEFI_START." AND ended IS NOT NULL) parties,(SELECT COUNT(*) FROM runs WHERE player=p.id AND flag IN ('trop_rapide','robot')) suspects,(SELECT COUNT(*) FROM runs WHERE player=p.id AND started>=".DEFI_START." AND flag='' AND warn!='') alertes,(SELECT COUNT(*) FROM players p2 WHERE p2.iph=p.iph AND p2.iph IS NOT NULL) meme_connexion FROM scores s JOIN players p ON p.id=s.player WHERE s.mode='defi' AND s.period='d1' ORDER BY s.value DESC,s.at ASC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
   $r['parties_suspectes']=$db->query("SELECT p.pseudo,p.city,r.started,r.ended,r.value,r.flag,r.warn FROM runs r JOIN players p ON p.id=r.player WHERE r.flag IN ('trop_rapide','robot') OR (r.warn!='' AND r.started>=".DEFI_START.") ORDER BY r.started DESC LIMIT 80")->fetchAll(PDO::FETCH_ASSOC);
   $r['parties_defi']=(int)$db->query("SELECT COUNT(*) FROM runs WHERE ended IS NOT NULL AND started>=".DEFI_START)->fetchColumn();
   // liste des joueurs : jamais le jeton ni le code de sauvegarde
-  $r['liste']=$db->query("SELECT p.pseudo,p.city,p.created,p.save_at,(SELECT value FROM scores WHERE player=p.id AND mode='inf') inf,(SELECT COUNT(*) FROM scores WHERE player=p.id AND mode='jour') defis FROM players p ORDER BY p.created DESC LIMIT 5000")->fetchAll(PDO::FETCH_ASSOC);
+  $r['liste']=$db->query("SELECT p.pseudo,p.city,p.created,p.save_at,(p.pkey IN ('".implode("','",ORGA)."')) orga,(SELECT value FROM scores WHERE player=p.id AND mode='inf') inf,(SELECT COUNT(*) FROM scores WHERE player=p.id AND mode='jour') defis FROM players p ORDER BY p.created DESC LIMIT 5000")->fetchAll(PDO::FETCH_ASSOC);
   out($r);
 default: fail('action inconnue',404);
 }

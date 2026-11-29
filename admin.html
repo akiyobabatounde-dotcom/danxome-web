@@ -165,12 +165,12 @@ function bars(id,days,vals,unit){
 }
 function rank(){
   const L=RK==='inf'?D.classement_inf:D.classement_jour,u=RK==='inf'?'vagues':'points',md=['🥇','🥈','🥉'];
-  $('rank').innerHTML=`<tr><th class="medal">#</th><th>Pseudo</th><th>Ville</th><th class="n">${u}</th></tr>`+(L.map((x,i)=>`<tr><td>${md[i]||i+1}</td><td>${esc(x.pseudo)}</td><td>${esc(x.city)}</td><td class="n">${fmt(x.value)}</td></tr>`).join('')||'<tr><td colspan=4 class="mute">Personne au classement pour l\'instant.</td></tr>');
+  $('rank').innerHTML=`<tr><th class="medal">#</th><th>Pseudo</th><th>Ville</th><th class="n">${u}</th></tr>`+(L.map((x,i)=>`<tr><td>${md[i]||i+1}</td><td>${esc(x.pseudo)}${+x.orga?' <span title="Compte organisateur, hors concours" style="font-size:11px;color:#f0b429">👑 hors concours</span>':''}</td><td>${esc(x.city)}</td><td class="n">${fmt(x.value)}</td></tr>`).join('')||'<tr><td colspan=4 class="mute">Personne au classement pour l\'instant.</td></tr>');
 }
 function filtered(){const q=$('q').value.trim().toLowerCase(),c=$('fc').value;return D.liste.filter(p=>(!q||p.pseudo.toLowerCase().includes(q))&&(!c||p.city===c))}
 function players(){
   const L=filtered();
-  $('players').innerHTML='<tr><th>Pseudo</th><th>Ville</th><th>Inscrit le</th><th>Dernière sauvegarde</th><th class="n">Garde (vagues)</th><th class="n">Défis joués</th></tr>'+(L.slice(0,500).map(p=>`<tr class="clk" data-p="${esc(p.pseudo)}"><td>${esc(p.pseudo)}</td><td>${esc(p.city)}</td><td>${dt(p.created)}</td><td>${dt(p.save_at)}</td><td class="n">${p.inf??'—'}</td><td class="n">${p.defis||0}</td></tr>`).join('')||'<tr><td colspan=6 class="mute">Aucun joueur.</td></tr>');
+  $('players').innerHTML='<tr><th>Pseudo</th><th>Ville</th><th>Inscrit le</th><th>Dernière sauvegarde</th><th class="n">Garde (vagues)</th><th class="n">Défis joués</th></tr>'+(L.slice(0,500).map(p=>`<tr class="clk" data-p="${esc(p.pseudo)}"><td>${esc(p.pseudo)}${+p.orga?' <span title="Compte organisateur, hors concours" style="font-size:11px;color:#f0b429">👑 hors concours</span>':''}</td><td>${esc(p.city)}</td><td>${dt(p.created)}</td><td>${dt(p.save_at)}</td><td class="n">${p.inf??'—'}</td><td class="n">${p.defis||0}</td></tr>`).join('')||'<tr><td colspan=6 class="mute">Aucun joueur.</td></tr>');
   $('pcount').textContent=L.length+' joueur'+(L.length>1?'s':'')+(L.length>500?' (500 premiers affichés, tous dans le CSV)':'');
 }
 function csv(name,head,rows){
