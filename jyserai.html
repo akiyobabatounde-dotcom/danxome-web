@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>J'y serai ! · Tournoi Danxomè du 23 décembre</title>
+<meta name="theme-color" content="#14100c">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--noir:#14100c;--brun:#211910;--or:#e8b13a;--creme:#f6ead2;--rouge:#c8281e;--vert:#1f8a4c;--gris:#b9ab93}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--noir);color:var(--creme);font-family:Montserrat,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:18px 16px 36px}
+h1{font-family:Cinzel,serif;color:var(--or);text-align:center;font-size:30px;margin:6px 0 2px}
+p.lead{text-align:center;margin:0 0 14px;font-size:15px}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:2px solid #3a2c18;touch-action:none}
+canvas{display:block;width:100%;height:auto}
+.hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:800;font-size:17px;padding:14px;border-radius:12px;border:0;background:var(--or);color:var(--noir);cursor:pointer;margin-top:12px}
+.btn.ghost{background:transparent;color:var(--or);border:2px solid var(--or)}
+.btn.green{background:#25d366;color:#082b14}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 4px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:2px solid #4a3a22;background:#120e0a;color:var(--creme)}
+input[type=range]{width:100%;accent-color:var(--or)}
+.note{font-size:12.5px;color:var(--gris);text-align:center;margin-top:12px}
+.hide{display:none}
+a{color:var(--or)}
+</style>
+</head>
+<body>
+<main>
+  <h1>📸 J'y serai !</h1>
+  <p class="lead">Ajoute ta photo, télécharge l'image et mets-la en statut WhatsApp ou sur Facebook.</p>
+  <div class="stage" id="stage"><canvas id="cv" width="1080" height="1350"></canvas><div class="hint hide" id="hint">Glisse pour placer ta photo</div></div>
+  <input type="file" id="file" accept="image/*" class="hide">
+  <button class="btn" id="pick">🖼️ Choisir ma photo</button>
+  <div id="tools" class="hide">
+    <label for="zoom">Zoom</label>
+    <input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+  </div>
+  <label for="name">Ton pseudo ou prénom <small style="font-weight:500;color:var(--gris)">(facultatif)</small></label>
+  <input type="text" id="name" maxlength="18" placeholder="Ex. : Agojie229">
+  <div id="out" class="hide">
+    <button class="btn green" id="share">📲 Partager</button>
+    <a class="btn ghost" id="dl" download="jyserai-danxome.jpg">⬇️ Télécharger l'image</a>
+  </div>
+  <a class="btn ghost" href="tournoi.html">📝 S'inscrire au tournoi</a>
+  <p class="note">Ta photo reste sur ton téléphone : elle n'est envoyée à aucun serveur.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),W=1080,H=1350;
+const C={noir:'#14100c',brun:'#211910',or:'#e8b13a',creme:'#f6ead2',rouge:'#c8281e',vert:'#1f8a4c'};
+const PH={x:290,y:236,w:500,h:500,r:250}; // cercle de la photo
+let img=null,zoom=1,ox=0,oy=0;
+const qr=new Image();qr.src='data:image/png;base64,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';
+try{const n=new URLSearchParams(location.search).get('p')||(JSON.parse(localStorage.getItem('danxome_profile')||'null')||{}).pseudo;if(n)$('name').value=n.slice(0,18)}catch(e){}
+
+function kente(y,h){const s=[C.rouge,C.or,C.vert];let x=0,i=0;while(x<W){ctx.fillStyle=s[i%3];ctx.fillRect(x,y,60,h);x+=60;if(i%3===2){ctx.fillStyle=C.noir;ctx.fillRect(x,y,14,h);x+=14}i++}}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function txt(t,x,y,font,color,align){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.textBaseline='alphabetic';ctx.fillText(t,x,y)}
+function fit(t,maxW,size,fam){let s=size;ctx.font=`900 ${s}px ${fam}`;while(ctx.measureText(t).width>maxW&&s>20){s-=2;ctx.font=`900 ${s}px ${fam}`}return s}
+
+function draw(){
+  ctx.fillStyle=C.noir;ctx.fillRect(0,0,W,H);
+  // halo
+  const g=ctx.createRadialGradient(W/2,540,80,W/2,540,520);g.addColorStop(0,'rgba(232,177,58,.22)');g.addColorStop(1,'rgba(232,177,58,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  kente(0,26);kente(H-26,26);
+  txt('LANCEMENT DU JEU',W/2,96,'800 30px Montserrat',C.or);
+  txt("J'Y SERAI !",W/2,200,'900 104px Cinzel',C.creme);
+  // photo
+  ctx.save();ctx.beginPath();ctx.arc(W/2,PH.y+PH.r,PH.r,0,Math.PI*2);ctx.closePath();ctx.clip();
+  if(img){const s=Math.max(PH.w/img.width,PH.h/img.height)*zoom,w=img.width*s,h=img.height*s;ctx.drawImage(img,W/2-w/2+ox,PH.y+PH.r-h/2+oy,w,h)}
+  else{ctx.fillStyle=C.brun;ctx.fillRect(PH.x,PH.y,PH.w,PH.h);txt('📷',W/2,PH.y+PH.r+10,'120px sans-serif',C.or);txt('Ta photo ici',W/2,PH.y+PH.r+100,'700 38px Montserrat',C.creme)}
+  ctx.restore();
+  ctx.lineWidth=14;ctx.strokeStyle=C.or;ctx.beginPath();ctx.arc(W/2,PH.y+PH.r,PH.r+4,0,Math.PI*2);ctx.stroke();
+  // pseudo
+  const n=$('name').value.trim();
+  let y=PH.y+PH.h+40;
+  if(n){rr(W/2-260,y-6,520,76,38);ctx.fillStyle=C.rouge;ctx.fill();const s=fit(n.toUpperCase(),470,48,'Montserrat');txt(n.toUpperCase(),W/2,y+48,`900 ${s}px Montserrat`,'#fff');y+=96}else y+=24;
+  txt('DANXOMÈ',W/2,y+70,'900 84px Cinzel',C.or);
+  txt("L'Héritage des Rois",W/2,y+118,'italic 600 38px Georgia',C.creme);
+  txt('Mercredi 23 décembre · 10 h · Amphi Etisalat, UAC',W/2,y+176,'800 34px Montserrat','#fff');
+  // bandeau prix
+  const by=y+206;const gr=ctx.createLinearGradient(80,0,W-80,0);gr.addColorStop(0,'#b8862a');gr.addColorStop(.5,'#f3cf6a');gr.addColorStop(1,'#b8862a');
+  rr(80,by,W-160-170,104,18);ctx.fillStyle=gr;ctx.fill();
+  txt('★ TOURNOI EN DIRECT ★',80+(W-330)/2,by+38,'800 24px Montserrat',C.noir);
+  txt('18 000 F À GAGNER',80+(W-330)/2,by+86,'900 44px Cinzel',C.noir);
+  // QR
+  rr(W-80-150,by-23,150,150,14);ctx.fillStyle='#fff';ctx.fill();
+  if(qr.complete&&qr.naturalWidth)ctx.drawImage(qr,W-80-142,by-15,134,134);
+  txt('Inscris-toi : jeudanxome.com/tournoi.html',W/2,by+170,'700 28px Montserrat',C.creme);
+  $('out').classList.toggle('hide',!img);
+}
+
+function update(){draw();if(img)cv.toBlob(b=>{if(!b)return;if($('dl').dataset.u)URL.revokeObjectURL($('dl').dataset.u);const u=URL.createObjectURL(b);$('dl').href=u;$('dl').dataset.u=u;window._blob=b},'image/jpeg',0.92)}
+let tmr;function later(){clearTimeout(tmr);draw();tmr=setTimeout(update,250)}
+
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;zoom=1;ox=oy=0;$('zoom').value=1;$('tools').classList.remove('hide');$('hint').classList.remove('hide');$('pick').textContent='🖼️ Changer de photo';update()};im.src=u};
+$('zoom').oninput=()=>{zoom=+$('zoom').value;later()};
+$('name').oninput=later;
+// glisser pour placer la photo
+let drag=null;const st=$('stage');
+st.addEventListener('pointerdown',e=>{if(!img)return;drag={x:e.clientX,y:e.clientY,ox,oy};st.setPointerCapture(e.pointerId)});
+st.addEventListener('pointermove',e=>{if(!drag)return;const k=W/st.clientWidth;ox=drag.ox+(e.clientX-drag.x)*k;oy=drag.oy+(e.clientY-drag.y)*k;draw()});
+st.addEventListener('pointerup',()=>{if(drag){drag=null;update()}});
+$('share').onclick=async()=>{const b=window._blob;if(!b)return;const f=new File([b],'jyserai-danxome.jpg',{type:'image/jpeg'});
+  const text="J'y serai ! 🏆 Tournoi Danxomè le mercredi 23 décembre à 10 h, amphi Etisalat (UAC). 18 000 F à gagner. Inscris-toi : https://jeudanxome.com/tournoi.html";
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text})}catch(e){}}else{$('dl').click();setTimeout(()=>location.href='https://wa.me/?text='+encodeURIComponent(text),600)}};
+qr.onload=draw;
+(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('900 40px Cinzel'),document.fonts.load('800 30px Montserrat'),document.fonts.load('900 30px Montserrat')]):Promise.resolve()).then(draw,draw);
+draw();
+</script>
+</body>
+</html>
