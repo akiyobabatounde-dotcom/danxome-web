@@ -25,7 +25,11 @@ label{display:block;font-weight:700;font-size:14px;margin:14px 0 4px}
 input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:2px solid #4a3a22;background:#120e0a;color:var(--creme)}
 input[type=range]{width:100%;accent-color:var(--or)}
 .note{font-size:12.5px;color:var(--gris);text-align:center;margin-top:12px}
-.hide{display:none}
+.hide{display:none!important}
+.ready{text-align:center;font-weight:800;color:var(--or);font-size:18px;margin-top:16px}
+.help{font-size:14px;text-align:center;margin:12px 0 0;color:var(--creme)}
+#result{display:block;width:100%;border-radius:12px;margin-top:10px;border:2px solid var(--or)}
+.inapp{background:#3a1d12;border:2px solid var(--rouge);border-radius:12px;padding:12px;font-size:14px;margin-top:14px}
 a{color:var(--or)}
 </style>
 </head>
@@ -43,9 +47,14 @@ a{color:var(--or)}
   <label for="name">Ton pseudo ou prénom <small style="font-weight:500;color:var(--gris)">(facultatif)</small></label>
   <input type="text" id="name" maxlength="18" placeholder="Ex. : Agojie229">
   <div id="out" class="hide">
-    <button class="btn green" id="share">📲 Partager</button>
-    <a class="btn ghost" id="dl" download="jyserai-danxome.jpg">⬇️ Télécharger l'image</a>
+    <div class="ready">✅ Ton image est prête !</div>
+    <a class="btn" id="dl" download="jyserai-danxome.jpg">⬇️ Enregistrer l'image</a>
+    <button class="btn green hide" id="share">📲 Partager l'image (WhatsApp, Facebook…)</button>
+    <p class="help" id="help">Si le bouton ne fonctionne pas : <b>appuie longuement sur l'image ci-dessous</b>, puis choisis « Enregistrer l'image » ou « Télécharger l'image ».</p>
+    <img id="result" alt="Ton image J'y serai, à enregistrer">
+    <p class="help">Ensuite, ouvre <b>WhatsApp → Statut</b> (ou Facebook) et ajoute l'image depuis ta galerie.</p>
   </div>
+  <div class="inapp hide" id="inapp">⚠️ Tu as ouvert cette page dans WhatsApp, Facebook ou Instagram : le téléchargement peut y être bloqué. Touche <b>⋮</b> (ou <b>…</b>) en haut puis <b>« Ouvrir dans Chrome / le navigateur »</b>.</div>
   <a class="btn ghost" href="tournoi.html">📝 S'inscrire au tournoi</a>
   <p class="note">Ta photo reste sur ton téléphone : elle n'est envoyée à aucun serveur.</p>
 </main>
@@ -95,7 +104,12 @@ function draw(){
   $('out').classList.toggle('hide',!img);
 }
 
-function update(){draw();if(img)cv.toBlob(b=>{if(!b)return;if($('dl').dataset.u)URL.revokeObjectURL($('dl').dataset.u);const u=URL.createObjectURL(b);$('dl').href=u;$('dl').dataset.u=u;window._blob=b},'image/jpeg',0.92)}
+function update(){draw();if(!img)return;
+  let u='';try{u=cv.toDataURL('image/jpeg',0.92)}catch(e){}
+  if(u){$('dl').href=u;$('result').src=u}
+  cv.toBlob(b=>{window._blob=b||null;
+    let can=false;try{can=!!(b&&navigator.canShare&&navigator.canShare({files:[new File([b],'jyserai-danxome.jpg',{type:'image/jpeg'})]}))}catch(e){}
+    $('share').classList.toggle('hide',!can)},'image/jpeg',0.92)}
 let tmr;function later(){clearTimeout(tmr);draw();tmr=setTimeout(update,250)}
 
 $('pick').onclick=()=>$('file').click();
@@ -109,7 +123,8 @@ st.addEventListener('pointermove',e=>{if(!drag)return;const k=W/st.clientWidth;o
 st.addEventListener('pointerup',()=>{if(drag){drag=null;update()}});
 $('share').onclick=async()=>{const b=window._blob;if(!b)return;const f=new File([b],'jyserai-danxome.jpg',{type:'image/jpeg'});
   const text="J'y serai ! 🏆 Tournoi Danxomè le mercredi 23 décembre à 10 h, amphi Etisalat (UAC). 18 000 F à gagner. Inscris-toi : https://jeudanxome.com/tournoi.html";
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text})}catch(e){}}else{$('dl').click();setTimeout(()=>location.href='https://wa.me/?text='+encodeURIComponent(text),600)}};
+  try{await navigator.share({files:[f],text})}catch(e){}};
+if(/FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)/i.test(navigator.userAgent))$('inapp').classList.remove('hide');
 qr.onload=draw;
 (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('900 40px Cinzel'),document.fonts.load('800 30px Montserrat'),document.fonts.load('900 30px Montserrat')]):Promise.resolve()).then(draw,draw);
 draw();
