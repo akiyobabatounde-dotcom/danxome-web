@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Écran du tournoi · Danxomè</title>
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--noir:#14100c;--brun:#211910;--brun2:#2c2116;--or:#e8b13a;--creme:#f6ead2;--rouge:#c8281e;--vert:#1f8a4c;--gris:#b9ab93;--argent:#cfd4da;--bronze:#d08a4e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--noir);color:var(--creme);font-family:Montserrat,system-ui,sans-serif;overflow:hidden}
+.kente{height:1.4vh;background:repeating-linear-gradient(90deg,var(--rouge) 0 3vw,var(--or) 3vw 6vw,var(--vert) 6vw 9vw,var(--noir) 9vw 9.8vw)}
+.wrap{height:calc(100% - 2.8vh);display:grid;grid-template-columns:34% 1fr;gap:2.4vw;padding:2.2vh 2.6vw}
+.left{display:flex;flex-direction:column;gap:1.8vh;min-height:0}
+.brand{font-family:Cinzel,serif;font-weight:900;color:var(--or);font-size:5.2vw;line-height:1}
+.live{display:inline-flex;align-items:center;gap:.7vw;font-weight:900;font-size:1.6vw;letter-spacing:.25vw;color:#fff;background:var(--rouge);padding:.6vh 1.2vw;border-radius:99px;width:max-content}
+.live i{width:1vw;height:1vw;border-radius:50%;background:#fff;animation:p 1.2s infinite}
+.live.off{background:#4a3a22}.live.off i{animation:none;opacity:.5}
+@keyframes p{50%{opacity:.25}}
+.box{background:var(--brun);border:.2vw solid #3a2c18;border-radius:1.4vw;padding:1.6vh 1.4vw}
+.codebox{text-align:center;border-color:var(--or)}
+.codebox small{display:block;font-weight:800;font-size:1.3vw;letter-spacing:.2vw;color:var(--or)}
+.code{font-family:Cinzel,serif;font-weight:900;font-size:7.4vw;line-height:1.05;letter-spacing:1.2vw;color:#fff}
+.steps{display:flex;gap:1.2vw;align-items:center}
+.steps img{width:9.5vw;height:9.5vw;background:#fff;border-radius:.8vw;padding:.4vw}
+.steps ol{margin:0;padding-left:1.6vw;font-weight:700;font-size:1.35vw;line-height:1.5}
+.steps b{color:var(--or)}
+.stats{display:flex;gap:1vw}
+.stats .box{flex:1;text-align:center;padding:1.2vh .6vw}
+.stats b{display:block;font-size:3.2vw;font-weight:900;color:var(--or);line-height:1.1}
+.stats span{font-size:1.1vw;font-weight:700}
+.right{display:flex;flex-direction:column;min-height:0}
+.rh{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.4vh}
+.rh h2{margin:0;font-family:Cinzel,serif;font-size:3vw;color:var(--creme)}
+.timer{font-weight:900;font-size:2.4vw;color:var(--or)}
+ol.rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.9vh;flex:1;min-height:0}
+ol.rk li{display:grid;grid-template-columns:5vw 1fr auto;align-items:center;gap:1.2vw;background:var(--brun);border-radius:1vw;padding:.9vh 1.4vw;font-size:2vw;font-weight:800;transition:transform .4s}
+ol.rk li .r{font-family:Cinzel,serif;font-weight:900;font-size:2.4vw;text-align:center;color:var(--gris)}
+ol.rk li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.rk li .n small{font-weight:600;font-size:1.2vw;color:var(--gris);margin-left:.8vw}
+ol.rk li .v{font-family:Cinzel,serif;font-weight:900;color:#fff}
+ol.rk li .v small{font-family:Montserrat;font-weight:700;font-size:1.1vw;color:var(--gris);margin-left:.4vw}
+ol.rk li.g1{background:linear-gradient(90deg,#b8862a,#f3cf6a);color:var(--noir);font-size:2.4vw}
+ol.rk li.g1 .r,ol.rk li.g1 .v,ol.rk li.g1 small{color:var(--noir)}
+ol.rk li.g2{border:.25vw solid var(--argent)}ol.rk li.g2 .r{color:var(--argent)}
+ol.rk li.g3{border:.25vw solid var(--bronze)}ol.rk li.g3 .r{color:var(--bronze)}
+.prize{font-family:Montserrat;font-weight:900;font-size:1.15vw;padding:.3vh .7vw;border-radius:99px;background:var(--noir);color:var(--or);margin-left:.8vw;vertical-align:middle}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vh;border:.25vw dashed #3a2c18;border-radius:1.4vw}
+.empty b{font-family:Cinzel,serif;font-size:3.4vw;color:var(--or)}
+.empty span{font-size:1.8vw;font-weight:700;max-width:80%}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:1.4vw;flex:1;padding-bottom:2vh}
+.pod div{width:28%;text-align:center}
+.pod .bar{border-radius:1vw 1vw 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:1.6vh;font-family:Cinzel,serif;font-weight:900;font-size:4vw;color:var(--noir)}
+.pod .nm{font-weight:900;font-size:2.4vw;margin-bottom:.4vh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font-weight:700;font-size:1.4vw;color:var(--gris);margin-bottom:1vh}
+.pod .pz{font-family:Cinzel,serif;font-weight:900;font-size:2vw;color:var(--or);margin-bottom:1vh}
+/* régie */
+#regie{position:fixed;left:50%;transform:translateX(-50%);bottom:2vh;background:#0b0907ee;border:2px solid var(--or);border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:9;font-size:14px;max-width:96vw}
+#regie button{font:inherit;font-weight:800;padding:9px 14px;border-radius:9px;border:0;background:var(--or);color:var(--noir);cursor:pointer}
+#regie button.red{background:var(--rouge);color:#fff}#regie button.gh{background:transparent;color:var(--or);border:2px solid var(--or)}
+#regie .st{font-weight:700;margin-right:6px}
+#login{position:fixed;inset:0;background:var(--noir);display:flex;align-items:center;justify-content:center;z-index:10}
+#login .in{background:var(--brun);padding:28px;border-radius:16px;width:min(420px,92vw);text-align:center}
+#login input{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:10px;border:2px solid #4a3a22;background:#120e0a;color:var(--creme);margin:12px 0}
+#login button{font:inherit;font-weight:800;font-size:16px;width:100%;padding:12px;border-radius:10px;border:0;background:var(--or);color:var(--noir);cursor:pointer;margin-top:6px}
+#login button.gh{background:transparent;color:var(--or);border:2px solid var(--or)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="kente"></div>
+<div class="wrap">
+  <div class="left">
+    <div><div class="brand">DANXOMÈ</div></div>
+    <div class="live off" id="live"><i></i><span id="liveTxt">BIENTÔT</span></div>
+    <div class="box codebox hide" id="codeBox"><small>CODE DE LA SALLE</small><div class="code" id="code">····</div></div>
+    <div class="box steps"><img src="data:image/png;base64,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" alt="QR code vers jeudanxome.com/tournoi.html"><ol><li>Scanne le QR code</li><li>Inscris-toi au tournoi</li><li>Entre le <b>code de la salle</b></li><li>Joue à la <b>Garde éternelle</b></li></ol></div>
+    <div class="stats"><div class="box"><b id="nIns">0</b><span>inscrits</span></div><div class="box"><b id="nPres">0</b><span>dans la salle</span></div></div>
+  </div>
+  <div class="right">
+    <div class="rh"><h2 id="title">Classement en direct</h2><div class="timer" id="timer"></div></div>
+    <ol class="rk" id="rk"></ol>
+    <div class="empty hide" id="empty"><b>18 000 F à gagner</b><span id="emptyTxt">Le tournoi commence bientôt. Inscris-toi et entraîne-toi en attendant !</span></div>
+    <div class="pod hide" id="pod"></div>
+  </div>
+</div>
+<div class="kente"></div>
+
+<div id="regie" class="hide">
+  <span class="st" id="rst">—</span>
+  <button id="bOpen">▶ Ouvrir le tournoi</button>
+  <button id="bClose" class="red">■ Fermer le tournoi</button>
+  <button id="bCode" class="gh">🔄 Nouveau code</button>
+  <button id="bIns" class="gh">⬇ Inscrits (CSV)</button>
+  <button id="bRank" class="gh">⬇ Classement (CSV)</button>
+  <button id="bPurge" class="gh">🗑 Effacer les numéros WhatsApp</button>
+  <button id="bHide" class="gh">Masquer (touche R)</button>
+</div>
+<div id="login" class="hide"><div class="in">
+  <h2 style="margin:0;color:var(--or)">Régie du tournoi</h2>
+  <p style="margin:8px 0 0">Entre ta clé administrateur pour afficher le code de la salle et piloter le tournoi.</p>
+  <input type="password" id="key" placeholder="Clé administrateur" autocomplete="current-password">
+  <button id="kGo">Ouvrir la régie</button>
+  <button id="kPub" class="gh">Affichage public seulement</button>
+</div></div>
+
+<script>
+const API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'api.php':'https://danxome.alwaysdata.net/api.php';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRIX=['10 000 F','5 000 F','3 000 F'];
+let KEY='';try{KEY=sessionStorage.getItem('dx_tkey')||''}catch(e){}
+let L=null,skew=0;
+async function api(a,d){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({a},d||{}))});return await r.json()}catch(e){return{ok:false,error:'connexion impossible'}}}
+
+function fmt(s){s=Math.max(0,Math.floor(s));const m=Math.floor(s/60),x=s%60;return m+' min '+String(x).padStart(2,'0')}
+function tick(){if(!L)return;const now=Date.now()/1000+skew;
+  if(L.open&&L.start)$('timer').textContent='⏱ '+fmt(now-L.start);
+  else if(L.end){const g=L.end+L.grace-now;$('timer').textContent=g>0?'Dernières parties : '+fmt(g):'Terminé'}
+  else $('timer').textContent='';}
+
+function render(){
+  const st=L.open?'open':(L.end?'closed':'wait');
+  $('live').classList.toggle('off',st!=='open');$('liveTxt').textContent=st==='open'?'EN DIRECT':st==='closed'?'TERMINÉ':'BIENTÔT';
+  $('nIns').textContent=L.inscrits;$('nPres').textContent=L.presents;
+  $('codeBox').classList.toggle('hide',!(st==='open'&&L.code));if(L.code)$('code').textContent=L.code;
+  const top=L.top||[];
+  const finished=st==='closed'&&(Date.now()/1000+skew)>L.end+L.grace;
+  $('title').textContent=finished?'🏆 Podium du tournoi':'Classement en direct';
+  $('empty').classList.toggle('hide',top.length>0);$('emptyTxt').textContent=st==='open'?'Le tournoi est ouvert ! Entre le code de la salle et lance une partie de la Garde éternelle.':'Le tournoi commence bientôt. Inscris-toi et entraîne-toi en attendant !';
+  $('pod').classList.toggle('hide',!(finished&&top.length));$('rk').classList.toggle('hide',finished&&top.length>0);
+  if(finished&&top.length){const o=[1,0,2],h=['38vh','48vh','30vh'],c=['var(--argent)','linear-gradient(#f3cf6a,#b8862a)','var(--bronze)'];
+    $('pod').innerHTML=o.map((i,k)=>top[i]?`<div><div class="nm">${esc(top[i].pseudo)}</div><div class="sc">${esc(top[i].city)} · ${top[i].value} vagues</div><div class="pz">${PRIX[i]}</div><div class="bar" style="height:${h[k]};background:${c[k]}">${i+1}</div></div>`:'<div></div>').join('');return}
+  $('rk').innerHTML=top.slice(0,10).map((x,i)=>`<li class="${i<3?'g'+(i+1):''}"><span class="r">${i+1}</span><span class="n">${esc(x.pseudo)}<small>${esc(x.city)}</small>${i<3?`<span class="prize">${PRIX[i]}</span>`:''}</span><span class="v">${x.value}<small>vagues</small></span></li>`).join('');
+}
+async function load(){const r=await api('tlive',KEY?{key:KEY}:{});if(!r.ok)return;L=r;skew=r.now-Date.now()/1000;render();tick();
+  if(KEY)$('rst').textContent=r.open?'🟢 Ouvert':r.end?'🔴 Fermé':'⚪ Pas encore ouvert';}
+
+// régie
+async function ctl(op){const r=await api('tctl',{key:KEY,op});if(!r.ok){alert(r.error||'Erreur');return}load()}
+$('bOpen').onclick=()=>{if(confirm(L&&L.round?'Ouvrir une NOUVELLE session ? Le classement repartira de zéro.':'Ouvrir le tournoi maintenant ?'))ctl('open')};
+$('bClose').onclick=()=>{if(confirm('Fermer le tournoi ? Les joueurs ont encore 3 minutes pour finir leur partie en cours.'))ctl('close')};
+$('bCode').onclick=()=>{if(confirm('Changer le code ? Ceux qui ont déjà validé restent dans le tournoi.'))ctl('code')};
+$('bPurge').onclick=()=>{if(confirm('Effacer définitivement tous les numéros WhatsApp des inscrits ? (à faire après l\'événement)'))ctl('purge_wa')};
+$('bHide').onclick=()=>$('regie').classList.add('hide');
+document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&KEY)$('regie').classList.toggle('hide')});
+function csv(name,head,rows){const c=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const t='﻿'+[head,...rows].map(r=>r.map(c).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='danxome_tournoi_'+name+'.csv';a.click()}
+const dt=s=>s?new Date((+s+3600)*1000).toISOString().slice(0,16).replace('T',' '):'';
+$('bIns').onclick=async()=>{const r=await api('tadmin',{key:KEY});if(!r.ok)return alert(r.error);csv('inscrits',['Pseudo','Ville','Prénom','Université / filière','WhatsApp','Inscrit le','Dans la salle'],r.inscrits.map(x=>[x.pseudo,x.city,x.prenom,x.univ,x.wa,dt(x.at),r.state.round&&+x.joined===r.state.round?'oui':'']))};
+$('bRank').onclick=async()=>{const r=await api('tadmin',{key:KEY});if(!r.ok)return alert(r.error);csv('classement',['Rang','Pseudo','Ville','Prénom','Université / filière','WhatsApp','Vagues','Heure'],r.classement.map((x,i)=>[i+1,x.pseudo,x.city,x.prenom,x.univ,x.wa,x.value,dt(x.at)]))};
+
+async function startRegie(k){const r=await api('tadmin',{key:k});if(!r.ok){alert('Clé invalide.');return false}
+  KEY=k;try{sessionStorage.setItem('dx_tkey',k)}catch(e){}$('login').classList.add('hide');$('regie').classList.remove('hide');load();return true}
+$('kGo').onclick=()=>startRegie($('key').value);$('key').onkeydown=e=>{if(e.key==='Enter')$('kGo').click()};
+$('kPub').onclick=()=>{$('login').classList.add('hide')};
+if(new URLSearchParams(location.search).has('regie')){if(KEY)startRegie(KEY);else $('login').classList.remove('hide')}
+load();setInterval(load,4000);setInterval(tick,1000);
+</script>
+</body>
+</html>
