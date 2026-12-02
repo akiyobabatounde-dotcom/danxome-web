@@ -31,11 +31,22 @@ CREATE INDEX IF NOT EXISTS sc_top ON scores(mode,period,value DESC);
 CREATE TABLE IF NOT EXISTS stats(day TEXT,ev TEXT,k TEXT,n INTEGER,PRIMARY KEY(day,ev,k));
 CREATE TABLE IF NOT EXISTS rate(h TEXT,m INTEGER,n INTEGER,PRIMARY KEY(h,m));
 CREATE TABLE IF NOT EXISTS runs(rid TEXT PRIMARY KEY,player TEXT,started INTEGER,ended INTEGER,value INTEGER,waves TEXT,s1 INTEGER,flag TEXT);
-CREATE INDEX IF NOT EXISTS runs_p ON runs(player,started);");
+CREATE INDEX IF NOT EXISTS runs_p ON runs(player,started);
+CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT);
+CREATE TABLE IF NOT EXISTS tcode(player TEXT,at INTEGER);
+CREATE TABLE IF NOT EXISTS tournoi(player TEXT PRIMARY KEY,prenom TEXT,wa TEXT,univ TEXT,consent INTEGER,at INTEGER,joined INTEGER DEFAULT 0);");
 // Défi 5 000 F : du ven. 27 nov. 2026 0h au dim. 6 déc. 2026 21h (heure du Bénin)
 const ORGA=['bless','bless229','luxe229']; // comptes de l'organisateur : hors concours
 const DEFI_START=1795734000;const DEFI_END=1796587200;const DEFI_MIN_S=8; // secondes minimum par vague
 if(!in_array('iph',$db->query("PRAGMA table_info(runs)")->fetchAll(PDO::FETCH_COLUMN,1)))foreach(["ALTER TABLE runs ADD COLUMN wt TEXT","ALTER TABLE runs ADD COLUMN taps INTEGER","ALTER TABLE runs ADD COLUMN untr INTEGER","ALTER TABLE runs ADD COLUMN wd INTEGER","ALTER TABLE runs ADD COLUMN warn TEXT","ALTER TABLE runs ADD COLUMN iph TEXT","ALTER TABLE players ADD COLUMN iph TEXT"] as $sql){try{$db->exec($sql);}catch(Exception $e){}}
+
+// Tournoi de lancement (19 déc. 2026, amphi Etisalat) : session ouverte et fermée par l'organisateur depuis l'écran de régie
+function kvget($db,$k,$d=''){$q=$db->prepare("SELECT v FROM kv WHERE k=?");$q->execute([$k]);$v=$q->fetchColumn();return $v===false?$d:$v;}
+function kvset($db,$k,$v){$db->prepare("INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v")->execute([$k,(string)$v]);}
+function tstate($db){return ['round'=>(int)kvget($db,'t_round','0'),'start'=>(int)kvget($db,'t_start','0'),'end'=>(int)kvget($db,'t_end','0'),'code'=>kvget($db,'t_code','')];}
+function topen($t){return $t['round']>0&&$t['end']===0;}
+function isadmin($in){return hash_equals(ADMIN_HASH,hash('sha256',(string)($in['key']??'')));}
+const T_GRACE=180; // secondes laissées après la fermeture pour finir la partie en cours
 function s1done($save){$d=json_decode((string)$save,true);if(!is_array($d))return false;$a=json_decode((string)($d['danxome_succes']??''),true);return is_array($a)&&!empty($a['saison']);}
 // limitation de débit : 90 requêtes par minute et par appareil (IP hachée, jamais stockée en clair)
 $m=intdiv(time(),60);$h=hash('sha256',($_SERVER['REMOTE_ADDR']??'').'|'.date('Y-m-d').'|danxome');
@@ -97,7 +108,16 @@ case 'score':
         $db->prepare("UPDATE runs SET ended=?,value=?,waves=?,s1=?,flag=?,taps=?,untr=?,wd=?,warn=? WHERE rid=?")->execute([$now,$v,json_encode($w),$s1?1:0,$flag,$taps,$untr,$wd,implode(' · ',array_merge($bot,$warn)),$rid]);
         if($flag===''&&$v>0)$db->prepare("INSERT INTO scores(player,mode,period,value,at) VALUES(?,'defi','d1',?,?) ON CONFLICT(player,mode,period) DO UPDATE SET value=excluded.value,at=excluded.at WHERE excluded.value>scores.value")->execute([$p['id'],$v,$now]);
         $db->prepare("INSERT INTO scores(player,mode,period,value,at) VALUES(?,?,?,?,?) ON CONFLICT(player,mode,period) DO UPDATE SET value=excluded.value,at=excluded.at WHERE excluded.value>scores.value")->execute([$p['id'],'inf','all',$v,time()]);
-        out(['ok'=>true,'defi'=>$flag===''?'ok':$flag,'dur'=>$dur]);
+        // Tournoi en salle : partie commencée pendant la session, joueur inscrit et présent (code de la salle)
+        $tf='';$T=tstate($db);
+        if($T['round']>0&&(int)$r['started']>=$T['start']&&($T['end']===0||((int)$r['started']<=$T['end']&&$now<=$T['end']+T_GRACE))){
+          $q=$db->prepare("SELECT joined FROM tournoi WHERE player=?");$q->execute([$p['id']]);$jn=$q->fetchColumn();
+          if($jn===false)$tf='non_inscrit';elseif((int)$jn!==$T['round'])$tf='code_salle';
+          elseif(in_array($p['pkey'],ORGA,true))$tf='organisateur';elseif($bot)$tf='robot';elseif($v>0&&$dur<$v*DEFI_MIN_S)$tf='trop_rapide';
+          if($tf===''&&$v>0)$db->prepare("INSERT INTO scores(player,mode,period,value,at) VALUES(?,'tournoi',?,?,?) ON CONFLICT(player,mode,period) DO UPDATE SET value=excluded.value,at=excluded.at WHERE excluded.value>scores.value")->execute([$p['id'],'t'.$T['round'],$v,$now]);
+          if($tf==='')$tf='ok';
+        }
+        out(['ok'=>true,'defi'=>$flag===''?'ok':$flag,'tournoi'=>$tf,'dur'=>$dur]);
       }
     }
   }
@@ -200,6 +220,49 @@ case 'admin':
   $r['parties_defi']=(int)$db->query("SELECT COUNT(*) FROM runs WHERE ended IS NOT NULL AND started>=".DEFI_START)->fetchColumn();
   // liste des joueurs : jamais le jeton ni le code de sauvegarde
   $r['liste']=$db->query("SELECT p.pseudo,p.city,p.created,p.save_at,(p.pkey IN ('".implode("','",ORGA)."')) orga,(SELECT value FROM scores WHERE player=p.id AND mode='inf') inf,(SELECT COUNT(*) FROM scores WHERE player=p.id AND mode='jour') defis FROM players p ORDER BY p.created DESC LIMIT 5000")->fetchAll(PDO::FETCH_ASSOC);
+  out($r);
+case 'tinfo':
+  $T=tstate($db);$r=['ok'=>true,'now'=>time(),'open'=>topen($T),'round'=>$T['round'],'start'=>$T['start'],'end'=>$T['end']];
+  $r['inscrits']=(int)$db->query("SELECT COUNT(*) FROM tournoi")->fetchColumn();$r['me']=null;
+  if(!empty($in['id'])&&preg_match('/^[a-f0-9]{16}$/',$in['id'])){$q=$db->prepare("SELECT prenom,univ,(wa!='') wa,joined FROM tournoi WHERE player=?");$q->execute([$in['id']]);$m=$q->fetch(PDO::FETCH_ASSOC);
+    if($m)$r['me']=['inscrit'=>true,'prenom'=>$m['prenom'],'univ'=>$m['univ'],'wa'=>(bool)$m['wa'],'present'=>$T['round']>0&&(int)$m['joined']===$T['round']];}
+  out($r);
+case 'tinscr':
+  $p=auth($db,$in);
+  $pn=trim(preg_replace('/\s+/u',' ',(string)($in['prenom']??'')));if(!preg_match('/^[\p{L}\' \-]{2,30}$/u',$pn))fail('Indique ton prénom (2 à 30 lettres).');
+  $un=trim(preg_replace('/\s+/u',' ',(string)($in['univ']??'')));if(mb_strlen($un,'UTF-8')>60)fail('Université ou filière : 60 caractères au maximum.');
+  $wa=preg_replace('/[^0-9+]/','',(string)($in['wa']??''));$ok=!empty($in['consent']);
+  if($wa!==''){if(!preg_match('/^\+?[0-9]{8,15}$/',$wa))fail('Numéro WhatsApp invalide. Exemple : 01 46 97 25 65');if(!$ok)fail('Coche la case pour accepter d\'être contacté sur WhatsApp, ou laisse le numéro vide.');}
+  $db->prepare("INSERT INTO tournoi(player,prenom,wa,univ,consent,at) VALUES(?,?,?,?,?,?) ON CONFLICT(player) DO UPDATE SET prenom=excluded.prenom,wa=excluded.wa,univ=excluded.univ,consent=excluded.consent")->execute([$p['id'],$pn,$wa,$un,$wa!==''?1:0,time()]);
+  out(['ok'=>true,'pseudo'=>$p['pseudo'],'inscrits'=>(int)$db->query("SELECT COUNT(*) FROM tournoi")->fetchColumn()]);
+case 'tjoin':
+  $p=auth($db,$in);$T=tstate($db);if(!topen($T))fail('Le tournoi n\'est pas ouvert pour le moment.');
+  $q=$db->prepare("SELECT 1 FROM tournoi WHERE player=?");$q->execute([$p['id']]);if(!$q->fetch())fail('Inscris-toi d\'abord au tournoi (formulaire ci-dessus).');
+  $c=preg_replace('/\D/','',(string)($in['code']??''));
+  $q=$db->prepare("SELECT COUNT(*) FROM tcode WHERE player=? AND at>?");$q->execute([$p['id'],time()-600]);if((int)$q->fetchColumn()>=8)fail('Trop d\'essais. Demande le code à l\'organisateur.',429);
+  if(!hash_equals($T['code'],$c)){$db->prepare("INSERT INTO tcode(player,at) VALUES(?,?)")->execute([$p['id'],time()]);fail('Code incorrect. Regarde l\'écran de la salle.');}
+  $db->prepare("UPDATE tournoi SET joined=? WHERE player=?")->execute([$T['round'],$p['id']]);out(['ok'=>true,'pseudo'=>$p['pseudo']]);
+case 'tlive':
+  $T=tstate($db);$per='t'.$T['round'];$r=['ok'=>true,'now'=>time(),'open'=>topen($T),'start'=>$T['start'],'end'=>$T['end'],'grace'=>T_GRACE];
+  $r['inscrits']=(int)$db->query("SELECT COUNT(*) FROM tournoi")->fetchColumn();
+  $q=$db->prepare("SELECT COUNT(*) FROM tournoi WHERE joined=?");$q->execute([$T['round']]);$r['presents']=$T['round']?(int)$q->fetchColumn():0;
+  $q=$db->prepare("SELECT p.pseudo,p.city,s.value FROM scores s JOIN players p ON p.id=s.player WHERE s.mode='tournoi' AND s.period=? ORDER BY s.value DESC,s.at ASC LIMIT 20");$q->execute([$per]);$r['top']=$T['round']?$q->fetchAll(PDO::FETCH_ASSOC):[];
+  if(isadmin($in))$r['code']=$T['code'];
+  out($r);
+case 'tctl':
+  if(!isadmin($in))fail('clé invalide',403);$op=(string)($in['op']??'');$T=tstate($db);
+  if($op==='open'){$now=time();kvset($db,'t_round',$now);kvset($db,'t_start',$now);kvset($db,'t_end',0);kvset($db,'t_code',str_pad((string)random_int(0,9999),4,'0',STR_PAD_LEFT));}
+  elseif($op==='close'){if(topen($T))kvset($db,'t_end',time());}
+  elseif($op==='code'){if(topen($T))kvset($db,'t_code',str_pad((string)random_int(0,9999),4,'0',STR_PAD_LEFT));}
+  elseif($op==='purge_wa'){$db->exec("UPDATE tournoi SET wa='',consent=0");}
+  else fail('opération inconnue');
+  out(['ok'=>true]+tstate($db));
+case 'tadmin':
+  if(!isadmin($in))fail('clé invalide',403);$T=tstate($db);$per='t'.$T['round'];
+  $r=['ok'=>true,'state'=>$T+['open'=>topen($T)]];
+  $r['inscrits']=$db->query("SELECT p.pseudo,p.city,t.prenom,t.univ,t.wa,t.at,t.joined FROM tournoi t JOIN players p ON p.id=t.player ORDER BY t.at DESC")->fetchAll(PDO::FETCH_ASSOC);
+  $q=$db->prepare("SELECT p.pseudo,p.city,t.prenom,t.univ,t.wa,s.value,s.at FROM scores s JOIN players p ON p.id=s.player LEFT JOIN tournoi t ON t.player=p.id WHERE s.mode='tournoi' AND s.period=? ORDER BY s.value DESC,s.at ASC LIMIT 100");$q->execute([$per]);$r['classement']=$q->fetchAll(PDO::FETCH_ASSOC);
+  $q=$db->prepare("SELECT p.pseudo,r.started,r.ended,r.value,r.warn FROM runs r JOIN players p ON p.id=r.player WHERE r.started>=? AND r.warn!='' ORDER BY r.started DESC LIMIT 80");$q->execute([$T['start']?:time()]);$r['alertes']=$q->fetchAll(PDO::FETCH_ASSOC);
   out($r);
 default: fail('action inconnue',404);
 }
