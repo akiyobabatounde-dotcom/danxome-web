@@ -43,6 +43,12 @@ th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;let
 
 <div class="kpis" id="kpis"></div>
 
+<div class="card" id="trCard" style="border-color:var(--gold)"><div class="row"><h2>🏆 Tournoi du 23 décembre · inscrits</h2><span class="sp"></span><span class="mute" id="trInfo"></span>
+ <input id="tq" placeholder="Rechercher un inscrit…" style="min-width:180px"><button class="pri" id="trCsv">⬇ Exporter les inscrits (CSV)</button><a class="ghost" href="/tournoi-ecran.html?regie" target="_blank" style="padding:8px 12px;border-radius:10px;text-decoration:none">🎛 Régie du tournoi</a></div>
+ <div class="kpis" id="trKpis" style="margin-top:10px"></div>
+ <div class="scroll"><table id="trList"></table></div>
+ <p class="mute" style="margin:8px 0 0">Inscriptions faites sur jeudanxome.com/tournoi.html. Le numéro WhatsApp n'apparaît que si le joueur a accepté d'être contacté.</p></div>
+
 <div class="card" id="defiCard" style="border-color:var(--gold)"><div class="row"><h2>💰 Défi 5 000 F · classement en direct</h2><span class="sp"></span><span class="mute" id="dfInfo"></span>
  <input id="fq" placeholder="Fiche d'un joueur (pseudo)…" style="min-width:200px"><button class="pri" id="fgo">Voir l'historique</button></div>
  <div class="grid"><div class="scroll"><table id="dfRank"></table></div><div><h2 style="font-size:14px">🤖 Parties exclues ou à vérifier</h2><div class="scroll"><table id="dfSus"></table></div>
@@ -99,7 +105,7 @@ async function load(silent){
   $('err').textContent=silent?'':'Chargement…';
   let r;try{r=await fetch(API+'?a=admin&key='+encodeURIComponent(KEY)+'&_='+Date.now(),{cache:'no-store'}).then(x=>x.json())}catch(e){r={ok:false,error:'connexion impossible'}}
   if(!r.ok){if(silent){try{localStorage.removeItem('dx_admin');sessionStorage.removeItem('dx_admin')}catch(e){};$('err').textContent='';$('login').hidden=false;return}$('err').textContent=r.error==='clé invalide'?'Clé incorrecte.':'Erreur : '+r.error;$('login').hidden=false;$('app').hidden=true;return}
-  D=r;$('login').hidden=true;$('app').hidden=false;render();
+  D=r;$('login').hidden=true;$('app').hidden=false;render();loadTr();
   clearInterval(timer);timer=setInterval(()=>load(true),30000);
 }
 function act(day,evs){return D.activite_par_jour.filter(x=>x.day===day&&evs.includes(x.ev)).reduce((s,x)=>s+ +x.n,0)}
@@ -185,4 +191,23 @@ document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>{const t=b.data
   if(t==='jours'){const days=[...new Set([...D.activite_par_jour.map(x=>x.day),...D.inscrits_par_jour.map(x=>x.day)])].sort();const ins={};D.inscrits_par_jour.forEach(x=>ins[x.day]=x.n);
     csv('activite_par_jour',['Jour','Inscriptions','Ouvertures','Missions commencées','Missions réussies','Missions perdues','Garde éternelle','Défis du jour'],days.map(d=>[d,ins[d]||0,...['open','mission_start','mission_win','mission_loss','inf_end','daily_end'].map(e=>act(d,[e]))]))}
 });
+
+let TR=null;
+function waL(n){n=String(n).replace(/\D/g,'');if(n.length===8)n='22901'+n;else if(n.length===10&&n[0]==='0')n='229'+n;return n}
+async function loadTr(){
+  let r;try{r=await fetch(API+'?a=tadmin&key='+encodeURIComponent(KEY)+'&_='+Date.now(),{cache:'no-store'}).then(x=>x.json())}catch(e){r={ok:false}}
+  if(!r.ok){$('trInfo').textContent='Impossible de charger les inscrits du tournoi.';return}
+  TR=r;tr();
+}
+function trF(){const q=($('tq').value||'').toLowerCase();return (TR?TR.inscrits:[]).filter(x=>!q||[x.pseudo,x.prenom,x.city,x.univ].join(' ').toLowerCase().includes(q))}
+function tr(){
+  if(!TR)return;const L=TR.inscrits||[],t=Date.parse(today()+'T00:00:00Z')/1000-3600;
+  const auj=L.filter(x=>+x.at>=t).length,wa=L.filter(x=>x.wa).length,villes=new Set(L.map(x=>x.city)).size;
+  $('trKpis').innerHTML=[[L.length,'inscrits au tournoi'],[auj,"inscrits aujourd'hui"],[wa,'joignables sur WhatsApp'],[villes,'villes représentées']].map(([v,l])=>`<div class="kpi"><b>${fmt(v)}</b><span>${l}</span></div>`).join('');
+  $('trInfo').textContent=TR.state&&TR.state.open?'🟢 Manche en cours':'';
+  const F=trF();
+  $('trList').innerHTML='<tr><th>#</th><th>Pseudo</th><th>Prénom</th><th>Ville</th><th>Université / filière</th><th>WhatsApp</th><th>Inscrit le</th></tr>'+(F.map((x,i)=>`<tr><td>${F.length-i}</td><td><b>${esc(x.pseudo)}</b></td><td>${esc(x.prenom)}</td><td>${esc(x.city)}</td><td>${esc(x.univ)||'—'}</td><td>${x.wa?`<a href="https://wa.me/${waL(x.wa)}" target="_blank">${esc(x.wa)}</a>`:'—'}</td><td>${dt(x.at)}</td></tr>`).join('')||'<tr><td colspan=7 class="mute">Aucun inscrit pour l\'instant.</td></tr>');
+}
+$('tq').oninput=tr;
+$('trCsv').onclick=()=>csv('inscrits_tournoi',['Pseudo','Prénom','Ville','Université / filière','WhatsApp','Inscrit le'],trF().map(x=>[x.pseudo,x.prenom,x.city,x.univ,x.wa,dt(x.at)]));
 </script></body></html>
