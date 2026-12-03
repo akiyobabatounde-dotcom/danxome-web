@@ -25,7 +25,11 @@ label{display:block;font-weight:700;font-size:14px;margin:14px 0 4px}
 input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:2px solid #4a3a22;background:#120e0a;color:var(--creme)}
 input[type=range]{width:100%;accent-color:var(--or)}
 .note{font-size:12.5px;color:var(--gris);text-align:center;margin-top:12px}
-.hide{display:none}
+.hide{display:none!important}
+.ready{text-align:center;font-weight:800;color:var(--or);font-size:18px;margin-top:16px}
+.help{font-size:14px;text-align:center;margin:12px 0 0;color:var(--creme)}
+#result{display:block;width:100%;border-radius:12px;margin-top:10px;border:2px solid var(--or)}
+.inapp{background:#3a1d12;border:2px solid var(--rouge);border-radius:12px;padding:12px;font-size:14px;margin-top:14px}
 a{color:var(--or)}
 </style>
 </head>
@@ -43,9 +47,14 @@ a{color:var(--or)}
   <label for="name">Ton pseudo ou prénom <small style="font-weight:500;color:var(--gris)">(facultatif)</small></label>
   <input type="text" id="name" maxlength="18" placeholder="Ex. : Agojie229">
   <div id="out" class="hide">
-    <button class="btn green" id="share">📲 Partager</button>
-    <a class="btn ghost" id="dl" download="jyserai-danxome.jpg">⬇️ Télécharger l'image</a>
+    <div class="ready">✅ Ton image est prête !</div>
+    <a class="btn" id="dl" download="jyserai-danxome.jpg">⬇️ Enregistrer l'image</a>
+    <button class="btn green hide" id="share">📲 Partager l'image (WhatsApp, Facebook…)</button>
+    <p class="help" id="help">Si le bouton ne fonctionne pas : <b>appuie longuement sur l'image ci-dessous</b>, puis choisis « Enregistrer l'image » ou « Télécharger l'image ».</p>
+    <img id="result" alt="Ton image J'y serai, à enregistrer">
+    <p class="help">Ensuite, ouvre <b>WhatsApp → Statut</b> (ou Facebook) et ajoute l'image depuis ta galerie.</p>
   </div>
+  <div class="inapp hide" id="inapp">⚠️ Tu as ouvert cette page dans WhatsApp, Facebook ou Instagram : le téléchargement peut y être bloqué. Touche <b>⋮</b> (ou <b>…</b>) en haut puis <b>« Ouvrir dans Chrome / le navigateur »</b>.</div>
   <a class="btn ghost" href="tournoi.html">📝 S'inscrire au tournoi</a>
   <p class="note">Ta photo reste sur ton téléphone : elle n'est envoyée à aucun serveur.</p>
 </main>
@@ -55,7 +64,7 @@ const cv=$('cv'),ctx=cv.getContext('2d'),W=1080,H=1350;
 const C={noir:'#14100c',brun:'#211910',or:'#e8b13a',creme:'#f6ead2',rouge:'#c8281e',vert:'#1f8a4c'};
 const PH={x:290,y:236,w:500,h:500,r:250}; // cercle de la photo
 let img=null,zoom=1,ox=0,oy=0;
-const qr=new Image();qr.src='qr-tournoi.png';
+const qr=new Image();qr.src='data:image/png;base64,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';
 try{const n=new URLSearchParams(location.search).get('p')||(JSON.parse(localStorage.getItem('danxome_profile')||'null')||{}).pseudo;if(n)$('name').value=n.slice(0,18)}catch(e){}
 
 function kente(y,h){const s=[C.rouge,C.or,C.vert];let x=0,i=0;while(x<W){ctx.fillStyle=s[i%3];ctx.fillRect(x,y,60,h);x+=60;if(i%3===2){ctx.fillStyle=C.noir;ctx.fillRect(x,y,14,h);x+=14}i++}}
@@ -95,7 +104,12 @@ function draw(){
   $('out').classList.toggle('hide',!img);
 }
 
-function update(){draw();if(img)cv.toBlob(b=>{if(!b)return;if($('dl').dataset.u)URL.revokeObjectURL($('dl').dataset.u);const u=URL.createObjectURL(b);$('dl').href=u;$('dl').dataset.u=u;window._blob=b},'image/jpeg',0.92)}
+function update(){draw();if(!img)return;
+  let u='';try{u=cv.toDataURL('image/jpeg',0.92)}catch(e){}
+  if(u){$('dl').href=u;$('result').src=u}
+  cv.toBlob(b=>{window._blob=b||null;
+    let can=false;try{can=!!(b&&navigator.canShare&&navigator.canShare({files:[new File([b],'jyserai-danxome.jpg',{type:'image/jpeg'})]}))}catch(e){}
+    $('share').classList.toggle('hide',!can)},'image/jpeg',0.92)}
 let tmr;function later(){clearTimeout(tmr);draw();tmr=setTimeout(update,250)}
 
 $('pick').onclick=()=>$('file').click();
@@ -109,7 +123,8 @@ st.addEventListener('pointermove',e=>{if(!drag)return;const k=W/st.clientWidth;o
 st.addEventListener('pointerup',()=>{if(drag){drag=null;update()}});
 $('share').onclick=async()=>{const b=window._blob;if(!b)return;const f=new File([b],'jyserai-danxome.jpg',{type:'image/jpeg'});
   const text="J'y serai ! 🏆 Tournoi Danxomè le mercredi 23 décembre à 10 h, amphi Etisalat (UAC). 18 000 F à gagner. Inscris-toi : https://jeudanxome.com/tournoi.html";
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text})}catch(e){}}else{$('dl').click();setTimeout(()=>location.href='https://wa.me/?text='+encodeURIComponent(text),600)}};
+  try{await navigator.share({files:[f],text})}catch(e){}};
+if(/FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)/i.test(navigator.userAgent))$('inapp').classList.remove('hide');
 qr.onload=draw;
 (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('900 40px Cinzel'),document.fonts.load('800 30px Montserrat'),document.fonts.load('900 30px Montserrat')]):Promise.resolve()).then(draw,draw);
 draw();
