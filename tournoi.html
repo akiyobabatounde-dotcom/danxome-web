@@ -98,7 +98,11 @@ footer{text-align:center;font-size:12.5px;color:var(--gris);margin-top:22px}
       <input id="pseudo" maxlength="16" placeholder="Ex. : Agojie229" autocomplete="nickname">
       <label for="city">Ta ville</label>
       <select id="city"></select>
-      <p class="note">Tu as déjà un profil dans le jeu sur un autre téléphone ? Ouvre le jeu, touche « 👤 Profil » puis « J'ai déjà un code de sauvegarde », et reviens ici.</p>
+      <div class="me" style="margin-top:14px">🔑 <b>Tu as déjà un profil dans le jeu ?</b> Connecte-toi avec ton code de sauvegarde :
+        <input id="lcode" placeholder="DAN-XXXX-XXXX" maxlength="13" autocapitalize="characters" style="margin-top:8px">
+        <div class="err" id="lerr"></div>
+        <button class="btn ghost" id="lgo" style="margin-top:6px;padding:10px;font-size:15px">Me connecter</button>
+      </div>
     </div>
     <div class="me hide" id="haveProf"></div>
     <label for="prenom">Ton prénom <small>(non affiché publiquement)</small></label>
@@ -205,6 +209,12 @@ $('tcodeGo').onclick=async()=>{const p=getProf();$('tcodeErr').textContent='';if
   if(!r.ok){$('tcodeErr').textContent=r.error;return}
   show('salle',false);show('present',true);};
 
+
+$('lgo').onclick=async()=>{const e=$('lerr');e.textContent='';$('lgo').disabled=true;
+  const r=await api('load',{code:$('lcode').value});$('lgo').disabled=false;
+  if(!r.ok){e.textContent=r.error||'Erreur.';return}
+  try{if(r.data){const d=JSON.parse(r.data);const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('danxome_')&&!['danxome_profile','danxome_tips','danxome_son','danxome_voix','danxome_how'].includes(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));Object.entries(d).forEach(([k,v])=>localStorage.setItem(k,v))}}catch(x){}
+  setProf({id:r.id,token:r.token,code:r.code,pseudo:r.pseudo,city:r.city,saved:r.at});renderProf();refresh();};
 renderProf();refresh();setInterval(refresh,30000);
 </script>
 </body>
