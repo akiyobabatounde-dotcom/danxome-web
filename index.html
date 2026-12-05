@@ -262,4 +262,41 @@ function go(){var p=prof();if(!p||!p.id){open(false);return}
 var done=false,t=setTimeout(function(){if(!done){done=true;open(false)}},2500);
 fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'tinfo',id:p.id})}).then(function(r){return r.json()}).then(function(r){if(done)return;done=true;clearTimeout(t);var ins=!!(r&&r.me&&r.me.inscrit);open(ins);if(ins){var c=document.getElementById('lxBanCta');if(c)c.textContent='Tu es inscrit ✅'}}).catch(function(){if(!done){done=true;clearTimeout(t);open(false)}})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,1200)});else setTimeout(go,1200);
-}catch(e){console.warn('lancement',e)}})();</script></body></html>
+}catch(e){console.warn('lancement',e)}})();</script><script>/* Anti-triche : description de l'appareil jointe au début de chaque partie de Garde (aucune donnée personnelle) */
+(function(){try{
+var DEV={tp:navigator.maxTouchPoints||0,sw:screen.width,sh:screen.height,wd:navigator.webdriver?1:0,mob:(navigator.userAgentData&&navigator.userAgentData.mobile)?1:0};
+try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(['model','platformVersion']).then(function(h){DEV.m=h.model||'';DEV.pv=h.platformVersion||''}).catch(function(){})}catch(e){}
+var f0=window.fetch;window.fetch=function(u,o){try{if(o&&typeof o.body==='string'&&o.body.indexOf('"a":"run"')>=0){var b=JSON.parse(o.body);if(b&&b.a==='run'){b.dev=DEV;o=Object.assign({},o,{body:JSON.stringify(b)});return f0.call(this,u,o)}}}catch(e){}return f0.apply(this,arguments)};
+}catch(e){}})();</script>
+<script>/* Notifications « Le saviez-vous ? » — proposées après une victoire, jamais imposées. © 2026 Blessmax Digital */
+(function(){try{
+var API='https://danxome.alwaysdata.net/api.php',LS='dx_push';
+if(location.protocol!=='https:'||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+function g(){try{return JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){return{}}}
+function s(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
+function key(b){var p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function sub(){return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(x){if(x)return x;
+  return fetch(API+'?a=vapid').then(function(r){return r.json()}).then(function(k){if(!k.ok)throw 0;return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(k.key)})})})})
+  .then(function(x){return fetch(API,{method:'POST',body:JSON.stringify({a:'psub',endpoint:x.endpoint})})}).then(function(){var o=g();o.on=1;o.sync=Date.now();s(o)})}
+// Déjà accepté : on vérifie l'abonnement une fois par semaine
+if(Notification.permission==='granted'){var o0=g();if(!o0.sync||Date.now()-o0.sync>6*864e5)setTimeout(function(){sub().catch(function(){})},4000)}
+function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483646;background:#23804a;color:#fff;padding:10px 16px;border-radius:8px;font:700 15px "Alegreya Sans",system-ui,sans-serif;max-width:90%;text-align:center;box-shadow:0 6px 18px #000a';document.body.appendChild(d);setTimeout(function(){d.remove()},4500)}
+var shown=false;
+function ask(){if(shown||Notification.permission!=='default')return;var o=g();if(o.no||(o.later&&Date.now()<o.later))return;shown=true;
+  var w=document.createElement('div');w.id='dxPush';w.setAttribute('role','dialog');
+  w.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:2147483646;max-width:420px;margin:0 auto;background:#1f1a16;color:#f3ead8;border:2px solid #f0b429;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px #000c;font:16px/1.35 "Alegreya Sans",system-ui,sans-serif';
+  w.innerHTML='<b style="display:block;font-size:19px;color:#f0b429;margin-bottom:4px">🔔 Le saviez-vous ?</b>Chaque soir, reçois une courte anecdote sur l\'histoire du Danxomè. Une seule par jour, désactivable à tout moment.'
+   +'<div style="display:flex;gap:8px;margin-top:12px"><button id="dxPushY" style="flex:1;font:inherit;font-weight:900;border:0;border-radius:6px;padding:11px 8px;background:#f0b429;color:#14110f;cursor:pointer">Oui, chaque soir</button>'
+   +'<button id="dxPushN" style="flex:1;font:inherit;font-weight:700;border:2px solid #8b8174;border-radius:6px;padding:9px 8px;background:none;color:#f3ead8;cursor:pointer">Plus tard</button></div>';
+  document.body.appendChild(w);
+  document.getElementById('dxPushN').onclick=function(){var o=g();o.n=(o.n||0)+1;o.later=Date.now()+3*864e5;if(o.n>=3)o.no=1;s(o);w.remove()};
+  document.getElementById('dxPushY').onclick=function(){w.remove();Notification.requestPermission().then(function(p){
+    if(p==='granted'){sub().then(function(){toast('C\'est noté 👑 Ta première anecdote arrive ce soir vers 19 h.')}).catch(function(){toast('Impossible d\'activer les notifications pour le moment.')})}
+    else{var o=g();o.no=1;s(o)}})};
+}
+// On propose après une victoire (mission, bataille ou fin de saison), le temps de savourer l'écran de victoire
+var WIN=/"ev":"(mission_win|battle_win|season_end)"/;function chk(b){try{if(typeof b==='string'&&WIN.test(b))setTimeout(ask,3500)}catch(e){}}
+if(navigator.sendBeacon){var sb=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,b){chk(b);return sb(u,b)}}
+var f0=window.fetch;window.fetch=function(u,o){if(o&&o.body)chk(o.body);return f0.apply(this,arguments)};
+}catch(e){console.warn('notifications',e)}})();</script>
+</body></html>

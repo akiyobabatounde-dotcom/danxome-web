@@ -19,7 +19,7 @@ if (isset($_GET['assetlinks'])) {
 $__ah=@file_get_contents(dirname(__DIR__).'/data/admin.hash');
 define('ADMIN_HASH',($__ah&&preg_match('/^[a-f0-9]{64}$/',trim($__ah)))?trim($__ah):str_repeat('0',64));
 const CITIES=['Abomey','Cotonou','Porto-Novo','Ouidah','Parakou','Abomey-Calavi','Bohicon','Natitingou','Djougou','Lokossa','Kandi','Savalou','Dassa-Zoumè','Comè','Allada','Pobè','Malanville','Savè','Kétou','Grand-Popo','Autre ville','Hors du Bénin'];
-const EVENTS=['open','mission_start','mission_win','mission_loss','battle_win','battle_loss','inf_end','daily_end','profile','season_end'];
+const EVENTS=['open','mission_start','mission_win','mission_loss','battle_win','battle_loss','inf_end','daily_end','profile','season_end','push_sub','push_click'];
 function out($a,$code=200){http_response_code($code);echo json_encode($a,JSON_UNESCAPED_UNICODE);exit;}
 function fail($m,$code=400){out(['ok'=>false,'error'=>$m],$code);}
 $dir=dirname(__DIR__).'/data';if(!is_dir($dir))@mkdir($dir,0700,true);
@@ -62,7 +62,79 @@ function auth($db,$in){$id=$in['id']??'';$tk=$in['token']??'';if(!preg_match('/^
   if(!$p||!hash_equals($p['token'],hash('sha256',$tk)))fail('profil invalide',401);return $p;}
 function newcode(){$al='ABCDEFGHJKMNPQRSTUVWXYZ23456789';$c='';for($i=0;$i<8;$i++)$c.=$al[random_int(0,strlen($al)-1)];return 'DAN-'.substr($c,0,4).'-'.substr($c,4);}
 function addstat($db,$ev,$k){$db->prepare("INSERT INTO stats(day,ev,k,n) VALUES(?,?,?,1) ON CONFLICT(day,ev,k) DO UPDATE SET n=n+1")->execute([date('Y-m-d'),$ev,$k]);}
+// ---- Appareil utilisé pour chaque partie (anti-triche) : modèle, système, navigateur ; aucune donnée personnelle ----
+if(!in_array('dev',$db->query("PRAGMA table_info(runs)")->fetchAll(PDO::FETCH_COLUMN,1))){try{$db->exec("ALTER TABLE runs ADD COLUMN dev TEXT");}catch(Exception $e){}}
+function devlabel($in){$ua=substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,400);$d=is_array($in['dev']??null)?$in['dev']:[];
+  $cl=function($v,$n=40){return substr(trim(preg_replace('/[^\p{L}\p{N} ._\-\/()]/u','',(string)$v)),0,$n);};
+  $os='Autre';$ver='';
+  if(preg_match('/Android\s*([\d.]+)?/',$ua,$m)){$os='Android';$ver=$m[1]??'';}
+  elseif(preg_match('/iPhone|iPad|iPod/',$ua,$m)){$os=$m[0]==='iPad'?'iPad':'iPhone';if(preg_match('/OS (\d+)[_.](\d+)/',$ua,$m2))$ver=$m2[1].'.'.$m2[2];}
+  elseif(strpos($ua,'Windows')!==false)$os='Windows';elseif(strpos($ua,'Macintosh')!==false)$os='Mac';elseif(strpos($ua,'CrOS')!==false)$os='Chromebook';elseif(strpos($ua,'Linux')!==false)$os='Linux';
+  if(!empty($d['pv'])&&$os==='Android')$ver=$cl($d['pv'],12);
+  $br='Navigateur';foreach(['wv'=>'App Android','SamsungBrowser'=>'Samsung Internet','OPR'=>'Opera','Opera'=>'Opera','Edg'=>'Edge','Firefox'=>'Firefox','FxiOS'=>'Firefox','CriOS'=>'Chrome','Chrome'=>'Chrome','Safari'=>'Safari'] as $k=>$v){if($k==='wv'?preg_match('/; wv\)/',$ua):strpos($ua,$k.'/')!==false){$br=$v;break;}}
+  $model=$cl($d['m']??'');if($model===''&&preg_match('/Android [\d.]+; ([^;)]+)/',$ua,$m)&&strlen(trim($m[1]))>1&&trim($m[1])!=='K')$model=$cl($m[1]);
+  $tp=(int)($d['tp']??-1);$mob=!empty($d['mob'])||preg_match('/Mobi|Android|iPhone|iPad/',$ua);
+  $pc=in_array($os,['Windows','Mac','Linux','Chromebook'],true)&&!$mob&&$tp<=0;
+  $l=($pc?'💻 PC · ':'📱 ').$os.($ver!==''?' '.$ver:'').($model!==''?' · '.$model:'').' · '.$br;
+  if(!empty($d['sw'])&&!empty($d['sh']))$l.=' · écran '.(int)$d['sw'].'×'.(int)$d['sh'];
+  if(!empty($d['wd']))$l.=' · 🤖 automatisé';
+  return [$l,$pc];}
+// ---- Notifications « Le saviez-vous ? » : une anecdote d'histoire chaque soir vers 19 h (heure du Bénin) ----
+// Aucune donnée personnelle : on garde seulement l'adresse technique d'envoi fournie par le navigateur.
+// La clé privée VAPID est créée sur le serveur (data/vapid.pem) et ne figure jamais dans le dépôt public.
+const ANEC=[["Les Gedevi d'abord", "Avant le Danxomè, le plateau d'Abomey était habité par les Gedevi. Les gens venus d'Allada, vers 1600, ont dû négocier leur place."], ["« Dans le ventre de Dan »", "Selon la tradition, le chef Dan se moqua : « Faut-il m'ouvrir le ventre pour t'y bâtir une maison ? » Le palais fut bâti sur lui : Dan-xo-mè."], ["Un nom peut-être réinventé", "L'historienne Edna Bay pense que l'explication « ventre de Dan » a pu être construite après coup. Même l'histoire d'un nom se discute !"], ["Qui a tué Dan ?", "Les récits ne s'accordent pas : selon les versions, c'est Dakodonou, Houégbadja ou Akaba qui aurait vaincu le chef Dan."], ["L'ancêtre venu d'Allada", "Selon la tradition, une querelle de succession à Allada poussa Do-Aklin à s'installer avec les siens sur le plateau d'Abomey, vers 1600."], ["Le vrai premier roi ?", "Vers 1645, Houégbadja fait d'Abomey le cœur du pouvoir et organise le royaume. Beaucoup le considèrent comme le premier vrai roi."], ["Le premier palais", "Houégbadja bâtit le premier palais d'Abomey. Chaque roi suivant construisit le sien à côté : douze palais pour douze rois."], ["12 rois, 47 hectares", "De 1625 à 1900, douze rois se succèdent à Abomey. Leurs palais couvrent 47 hectares et sont au patrimoine mondial de l'UNESCO depuis 1985."], ["L'histoire écrite sur les murs", "Les bas-reliefs colorés des palais d'Abomey racontent les légendes et les batailles du royaume. Des familles d'artisans comme les Hountondji les réalisaient."], ["Des palais en danger", "Abîmés par une tornade en 1984, les palais d'Abomey furent inscrits sur la liste du patrimoine en péril. Restaurés, ils en sont sortis en 2007."], ["Les jumeaux royaux", "Akaba et Hangbè étaient jumeaux, enfants de Houégbadja. Le garçon né après eux reçut le nom de Dosu… le futur roi Agaja."], ["Le caméléon patient", "L'emblème d'Akaba est le caméléon, qui avance lentement mais sûrement. On le voit encore sur la place Goho, à l'entrée d'Abomey."], ["La campagne de l'Ouémé", "Akaba mène ses grandes guerres dans la vallée de l'Ouémé. Il y meurt vers 1716 : variole, poison ou combat, selon les récits."], ["Hangbè, la reine effacée", "Après la mort d'Akaba, sa jumelle Hangbè gouverne le royaume. Son nom fut longtemps retiré de la liste officielle des rois."], ["Hangbè et les Agojié", "Selon une tradition reprise par le gouvernement béninois, Hangbè aurait créé le corps des Agojié, réorganisé plus tard par Guézo. Les historiens en débattent."], ["La statue de l'Amazone", "Inaugurée le 30 juillet 2022 à Cotonou, la statue de 30 m rend hommage aux Agojié, les femmes guerrières du Danxomè."], ["Dosu devient Agaja", "En 1718, Dosu l'emporte sur Agbo Sassa, le fils d'Akaba, et devient le roi Agaja. (Certaines sources font commencer son règne en 1708.)"], ["Le piège d'Allada", "En 1724, Agaja propose son armée dans une querelle de succession à Allada… puis la retourne contre la ville et s'en empare."], ["Trois jours de combat", "Le 30 mars 1724, l'armée d'Agaja entre dans Allada. Après trois jours de bataille, le roi est tué et le palais incendié."], ["En route vers la mer", "En avril 1724, Agaja prend Godomey, sur la route de la côte. Le Danxomè se rapproche de l'Atlantique."], ["Abomey brûlée", "En 1726, l'armée d'Oyo envahit le Danxomè et brûle Abomey. Agaja et ses troupes se cachent dans les marais jusqu'à son départ."], ["Un roi administrateur", "Une fois son territoire en sécurité, Agaja s'attache à réorganiser le royaume : il crée une administration placée sous le contrôle du roi."], ["Savi, 1727", "En 1727, Agaja prend Savi, capitale du royaume de Ouidah. Le roi Huffon s'enfuit : le Danxomè atteint la mer."], ["Un témoin anglais", "En avril 1727, le capitaine anglais William Snelgrave rencontre Agaja. Son journal est l'un des plus anciens témoignages écrits sur le roi."], ["Le navire d'Agaja", "Pour rappeler l'arrivée du Danxomè à la mer et sa rencontre avec les Européens, Agaja prit un navire européen comme emblème."], ["Un royaume doublé", "Entre 1724 et 1727, Agaja a plus que doublé le territoire du Danxomè et lui a ouvert la côte atlantique."], ["Une page sombre", "Maître de Ouidah, le Danxomè entre au cœur de la traite atlantique, qui déporta des millions d'Africains. Les historiens débattent encore du rôle d'Agaja."], ["La terre brûlée", "Face à la cavalerie d'Oyo, Agaja cache son trésor, détruit les vivres et vide les villes. Affamée, l'armée ennemie finit par repartir."], ["Le tribut de 1730", "Après les invasions de 1728, 1729 et 1730, Agaja accepte de payer tribut à Oyo. Le Danxomè le restera jusqu'en 1823."], ["Le sacrifice de Hwanjile", "Selon la tradition, Oyo exigea un fils d'Agaja. Seule Hwanjile accepta de laisser partir le sien : Tegbessou, futur roi. Suite en Saison 2…"]];
+const ANEC_START='2026-12-05';const PUSH_H1=19;const PUSH_H2=22;
+const PUSH_HOSTS='/^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.\-]*push\.apple\.com|[a-z0-9.\-]*notify\.windows\.com|[a-z0-9.\-]*push\.services\.mozilla\.com)$/';
+$db->exec("CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY,created INTEGER,fails INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS push_log(day TEXT PRIMARY KEY,at INTEGER,n INTEGER DEFAULT 0,ok INTEGER DEFAULT 0,gone INTEGER DEFAULT 0,num INTEGER);");
+function bj_day(){return gmdate('Y-m-d',time()+3600);}
+function anec_today(){$n=intdiv(strtotime(bj_day().' 00:00:00 UTC')-strtotime(ANEC_START.' 00:00:00 UTC'),86400);$n=(($n%count(ANEC))+count(ANEC))%count(ANEC);return [$n,ANEC[$n]];}
+function b64u($s){return rtrim(strtr(base64_encode($s),'+/','-_'),'=');}
+function vapid_keys(){$f=dirname(__DIR__).'/data/vapid.pem';
+  if(!is_file($f)){$k=openssl_pkey_new(['curve_name'=>'prime256v1','private_key_type'=>OPENSSL_KEYTYPE_EC]);if(!$k)return null;openssl_pkey_export($k,$pem);
+    $h=@fopen($f,'x');if($h){fwrite($h,$pem);fclose($h);@chmod($f,0600);}}
+  $k=openssl_pkey_get_private((string)@file_get_contents($f));if(!$k)return null;$d=openssl_pkey_get_details($k);if(empty($d['ec']['x']))return null;
+  return [$k,"\x04".str_pad($d['ec']['x'],32,"\0",STR_PAD_LEFT).str_pad($d['ec']['y'],32,"\0",STR_PAD_LEFT)];}
+function der2raw($der){$o=2;if(ord($der[1])&0x80)$o+=ord($der[1])&0x7f;$out='';for($i=0;$i<2;$i++){$o++;$l=ord($der[$o]);$o++;$v=substr($der,$o,$l);$o+=$l;$out.=str_pad(ltrim($v,"\0"),32,"\0",STR_PAD_LEFT);}return $out;}
+function vapid_jwt($k,$aud){$h=b64u(json_encode(['typ'=>'JWT','alg'=>'ES256']));$c=b64u(json_encode(['aud'=>$aud,'exp'=>time()+12*3600,'sub'=>'mailto:contact@blessmaxdigital.com'],JSON_UNESCAPED_SLASHES));
+  if(!openssl_sign("$h.$c",$sig,$k,OPENSSL_ALGO_SHA256))return null;return "$h.$c.".b64u(der2raw($sig));}
+function push_ok_endpoint($e){$u=parse_url((string)$e);return strlen((string)$e)<1000&&($u['scheme']??'')==='https'&&preg_match(PUSH_HOSTS,strtolower($u['host']??''));}
+// Envoi sans contenu : le service worker du jeu récupère lui-même l'anecdote du jour (pas de chiffrement de données nécessaire)
+function push_send($db,$endpoints){$vk=vapid_keys();if(!$vk)return [0,0];[$k,$pub]=$vk;$jwts=[];$ok=0;$gone=0;
+  foreach(array_chunk($endpoints,50) as $chunk){$mh=curl_multi_init();$hs=[];
+    foreach($chunk as $e){$u=parse_url($e);$aud=$u['scheme'].'://'.$u['host'];$jwts[$aud]=$jwts[$aud]??vapid_jwt($k,$aud);if(!$jwts[$aud])continue;
+      $ch=curl_init($e);curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>'',CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>15,CURLOPT_CONNECTTIMEOUT=>8,
+        CURLOPT_HTTPHEADER=>['TTL: 43200','Urgency: normal','Topic: anecdote','Authorization: vapid t='.$jwts[$aud].', k='.b64u($pub),'Content-Length: 0']]);
+      curl_multi_add_handle($mh,$ch);$hs[$e]=$ch;}
+    do{$st=curl_multi_exec($mh,$run);if($run)curl_multi_select($mh,1);}while($run&&$st==CURLM_OK);
+    foreach($hs as $e=>$ch){$code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_multi_remove_handle($mh,$ch);curl_close($ch);
+      if($code>=200&&$code<300){$ok++;$db->prepare("UPDATE push_subs SET fails=0 WHERE endpoint=?")->execute([$e]);}
+      elseif($code===404||$code===410){$gone++;$db->prepare("DELETE FROM push_subs WHERE endpoint=?")->execute([$e]);}
+      else{$db->prepare("UPDATE push_subs SET fails=fails+1 WHERE endpoint=?")->execute([$e]);}}
+    curl_multi_close($mh);}
+  $db->exec("DELETE FROM push_subs WHERE fails>=6");return [$ok,$gone];}
+// Déclenchement automatique : la première requête reçue entre 19 h et 22 h (heure du Bénin) envoie l'anecdote du jour, une seule fois par jour
+function push_maybe($db){$hb=(int)gmdate('G',time()+3600);if($hb<PUSH_H1||$hb>=PUSH_H2)return;$day=bj_day();
+  $q=$db->prepare("INSERT OR IGNORE INTO push_log(day,at) VALUES(?,?)");$q->execute([$day,time()]);if($q->rowCount()!==1)return;
+  if(function_exists('fastcgi_finish_request'))@fastcgi_finish_request();ignore_user_abort(true);@set_time_limit(240);
+  $eps=$db->query("SELECT endpoint FROM push_subs")->fetchAll(PDO::FETCH_COLUMN);[$n]=anec_today();
+  [$ok,$gone]=$eps?push_send($db,$eps):[0,0];
+  $db->prepare("UPDATE push_log SET n=?,ok=?,gone=?,num=? WHERE day=?")->execute([count($eps),$ok,$gone,$n+1,$day]);}
+register_shutdown_function(function()use($db){try{push_maybe($db);}catch(Throwable $e){}});
 switch($a){
+case 'vapid':
+  $vk=vapid_keys();if(!$vk)fail('notifications indisponibles',503);out(['ok'=>true,'key'=>b64u($vk[1])]);
+case 'psub':
+  $e=(string)($in['endpoint']??'');if(!push_ok_endpoint($e))fail('abonnement invalide');
+  $q=$db->prepare("INSERT OR IGNORE INTO push_subs(endpoint,created) VALUES(?,?)");$q->execute([$e,time()]);if($q->rowCount())addstat($db,'push_sub','');out(['ok'=>true]);
+case 'punsub':
+  $db->prepare("DELETE FROM push_subs WHERE endpoint=?")->execute([(string)($in['endpoint']??'')]);out(['ok'=>true]);
+case 'anecdote':
+  [$n,$x]=anec_today();out(['ok'=>true,'n'=>$n+1,'title'=>$x[0],'body'=>$x[1]]);
+case 'ptest':
+  if(!isadmin($in))fail('clé invalide',403);$e=(string)($in['endpoint']??'');if(!push_ok_endpoint($e))fail('abonnement invalide');
+  $db->prepare("INSERT OR IGNORE INTO push_subs(endpoint,created) VALUES(?,?)")->execute([$e,time()]);[$ok,$gone]=push_send($db,[$e]);out(['ok'=>$ok===1,'envoye'=>$ok,'expire'=>$gone]);
+
 case 'register':
   $p=trim(preg_replace('/\s+/u',' ',(string)($in['pseudo']??'')));$c=(string)($in['city']??'');
   if(!preg_match('/^[\p{L}\p{N} _\-]{3,16}$/u',$p))fail('Le pseudo doit faire 3 à 16 lettres ou chiffres.');
@@ -98,6 +170,12 @@ case 'score':
         $gaps=[];$prev=0;foreach($wt as $t){$gaps[]=$t-$prev;$prev=$t;}
         if(count($gaps)>=3){$mn=min($gaps);if($mn<4)$warn[]='vague jouée en '.$mn.' s';}
         if(count($gaps)>=8){$avg=array_sum($gaps)/count($gaps);$var=0;foreach($gaps as $g)$var+=($g-$avg)*($g-$avg);$cv=$avg>0?sqrt($var/count($gaps))/$avg:0;if($cv<0.12)$warn[]='rythme trop régulier';}
+        // appareil : partie jouée sur ordinateur = à vérifier
+        if(strpos((string)($r['dev']??''),'💻')===0)$warn[]='jouée sur ordinateur';
+        // rythme inhabituel : beaucoup plus rapide que ses parties précédentes
+        if($v>=8){$q2=$db->prepare("SELECT ended-started d,value v FROM runs WHERE player=? AND rid!=? AND ended IS NOT NULL AND value>=8 ORDER BY started DESC LIMIT 20");$q2->execute([$p['id'],$rid]);
+          $sv=array_map(function($x){return $x['d']/$x['v'];},$q2->fetchAll(PDO::FETCH_ASSOC));
+          if(count($sv)>=3){sort($sv);$med=$sv[intdiv(count($sv),2)];$cur=$dur/$v;if($cur<0.55*$med)$warn[]='rythme inhabituel : '.round($cur).' s/vague contre '.round($med).' habituellement';}}
         $flag='';
         if((int)$r['started']<DEFI_START||$now>DEFI_END)$flag='hors_periode';
         elseif(!$s1)$flag='saison1';
@@ -143,7 +221,7 @@ case 'run':
   $q=$db->prepare("SELECT COUNT(*) FROM runs WHERE player=? AND started>?");$q->execute([$p['id'],time()-3600]);
   if((int)$q->fetchColumn()>=30)fail('Trop de parties en une heure. Fais une pause et reviens plus tard.',429);
   $db->prepare("DELETE FROM runs WHERE player=? AND ended IS NULL AND started<?")->execute([$p['id'],time()-6*3600]);
-  $db->prepare("INSERT INTO runs(rid,player,started,wt,iph) VALUES(?,?,?,'[]',?)")->execute([$rid,$p['id'],time(),$h]);
+  [$dl]=devlabel($in);$db->prepare("INSERT INTO runs(rid,player,started,wt,iph,dev) VALUES(?,?,?,'[]',?,?)")->execute([$rid,$p['id'],time(),$h,$dl]);
   out(['ok'=>true,'rid'=>$rid]);
 case 'wave':
   $p=auth($db,$in);$rid=(string)($in['rid']??'');$n=(int)($in['n']??0);
@@ -176,7 +254,7 @@ case 'joueur':
     $q3=$db->prepare("SELECT pseudo FROM players WHERE iph=? AND id!=? AND iph IS NOT NULL");$q3->execute([$pl['iph']??'',$pl['id']]);
     $j=['meme_connexion'=>$q3->fetchAll(PDO::FETCH_COLUMN),'pseudo'=>$pl['pseudo'],'city'=>$pl['city'],'created'=>(int)$pl['created'],'save_at'=>(int)$pl['save_at'],'s1'=>s1done($pl['save']),'inf_save'=>(int)($ago['inf']??0),'parties_garde'=>(int)($ago['games']??0)];
     $q2=$db->prepare("SELECT mode,period,value,at FROM scores WHERE player=? AND mode IN ('inf','defi')");$q2->execute([$pl['id']]);$j['scores']=$q2->fetchAll(PDO::FETCH_ASSOC);
-    if($i<3){$q2=$db->prepare("SELECT started,ended,value,s1,flag,waves,wt,taps,untr,wd,warn FROM runs WHERE player=? ORDER BY started DESC LIMIT 300");$q2->execute([$pl['id']]);$j['parties']=$q2->fetchAll(PDO::FETCH_ASSOC);}
+    if($i<3){$q2=$db->prepare("SELECT started,ended,value,s1,flag,waves,wt,taps,untr,wd,warn,dev FROM runs WHERE player=? ORDER BY started DESC LIMIT 300");$q2->execute([$pl['id']]);$j['parties']=$q2->fetchAll(PDO::FETCH_ASSOC);}
     $L[]=$j;}
   out(['ok'=>true,'joueurs'=>$L]);
 case 'save':
@@ -220,6 +298,7 @@ case 'admin':
   $r['parties_defi']=(int)$db->query("SELECT COUNT(*) FROM runs WHERE ended IS NOT NULL AND started>=".DEFI_START)->fetchColumn();
   // liste des joueurs : jamais le jeton ni le code de sauvegarde
   $r['liste']=$db->query("SELECT p.pseudo,p.city,p.created,p.save_at,(p.pkey IN ('".implode("','",ORGA)."')) orga,(SELECT value FROM scores WHERE player=p.id AND mode='inf') inf,(SELECT COUNT(*) FROM scores WHERE player=p.id AND mode='jour') defis FROM players p ORDER BY p.created DESC LIMIT 5000")->fetchAll(PDO::FETCH_ASSOC);
+  $r['push']=['abonnes'=>(int)$db->query("SELECT COUNT(*) FROM push_subs")->fetchColumn(),'envois'=>$db->query("SELECT * FROM push_log ORDER BY day DESC LIMIT 14")->fetchAll(PDO::FETCH_ASSOC)];
   out($r);
 case 'tinfo':
   $T=tstate($db);$r=['ok'=>true,'now'=>time(),'open'=>topen($T),'round'=>$T['round'],'start'=>$T['start'],'end'=>$T['end']];

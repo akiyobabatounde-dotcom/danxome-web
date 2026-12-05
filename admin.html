@@ -53,7 +53,7 @@ th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;let
 <div class="card" id="defiCard" style="border-color:var(--gold)"><div class="row"><h2>💰 Défi 5 000 F · classement en direct</h2><span class="sp"></span><span class="mute" id="dfInfo"></span>
  <input id="fq" placeholder="Fiche d'un joueur (pseudo)…" style="min-width:200px"><button class="pri" id="fgo">Voir l'historique</button></div>
  <div class="grid"><div class="scroll"><table id="dfRank"></table></div><div><h2 style="font-size:14px">🤖 Parties exclues ou à vérifier</h2><div class="scroll"><table id="dfSus"></table></div>
- <p class="mute" style="margin:8px 0 0">Clique sur un joueur pour voir toutes ses parties. Une partie compte pour le défi seulement si elle est jouée pendant le défi, avec la Saison 1 terminée, et chronométrée par le serveur (au moins 8 s par vague). 🤖 = robot détecté (navigateur automatisé, actions simulées, pas assez de vrais touchers) : exclue. ⚠️ = à vérifier toi-même (rythme trop régulier, vague trop rapide) : comptée.</p></div></div></div>
+ <p class="mute" style="margin:8px 0 0">Clique sur un joueur pour voir toutes ses parties. Une partie compte pour le défi seulement si elle est jouée pendant le défi, avec la Saison 1 terminée, et chronométrée par le serveur (au moins 8 s par vague). 🤖 = robot détecté (navigateur automatisé, actions simulées, pas assez de vrais touchers) : exclue. ⚠️ = à vérifier toi-même (rythme trop régulier ou inhabituel, vague trop rapide, partie sur ordinateur) : comptée. La colonne Appareil indique le téléphone ou l'ordinateur utilisé (enregistré depuis le 5 décembre).</p></div></div></div>
 
 <div class="grid">
  <div class="card"><div class="row"><h2>Inscriptions par jour</h2><span class="sp"></span><span class="tabs" id="rng"><button data-d="14">14 j</button><button data-d="30" class="on">30 j</button><button data-d="90">90 j</button></span></div>
@@ -109,11 +109,25 @@ async function load(silent){
   D=r;$('login').hidden=true;$('app').hidden=false;render();loadTr();
   clearInterval(timer);timer=setInterval(()=>load(true),30000);
 }
+function pushInfo(){const P=D.push||{envois:[]};let el=$('pushCard');if(!el){el=document.createElement('section');el.id='pushCard';el.className='card';$('kpis').after(el)}
+  const L=(P.envois||[]).slice(0,7).map(x=>`<tr><td>${x.day}</td><td>n° ${x.num||'—'}</td><td>${x.ok}/${x.n}</td></tr>`).join('');
+  el.innerHTML=`<h2>🔔 Anecdotes du soir</h2><p style="margin:4px 0 8px">Envoi automatique chaque soir à partir de 19 h (heure du Bénin) aux joueurs qui l'ont accepté.</p>`
+   +(L?`<table><tr><th>Jour</th><th>Anecdote</th><th>Reçues</th></tr>${L}</table>`:'<p>Aucun envoi pour l\'instant.</p>')
+   +`<button id="pushTest" style="margin-top:10px">Recevoir un test sur cet appareil</button> <span id="pushMsg"></span>`;
+  $('pushTest').onclick=async()=>{const m=$('pushMsg');m.textContent='…';try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window))throw 'Ce navigateur ne gère pas les notifications.';
+    if(await Notification.requestPermission()!=='granted')throw 'Notifications refusées sur cet appareil.';
+    const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+    let x=await reg.pushManager.getSubscription();if(!x){const k=await fetch(API+'?a=vapid').then(r=>r.json());const b=k.key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.key.length%4)%4);x=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(b),c=>c.charCodeAt(0))})}
+    const r=await fetch(API,{method:'POST',body:JSON.stringify({a:'ptest',key:KEY,endpoint:x.endpoint})}).then(r=>r.json());
+    m.textContent=r.ok?'Envoyé ✅ (la notification arrive en quelques secondes)':'Échec : '+(r.error||'service de notification');
+  }catch(e){m.textContent=typeof e==='string'?e:'Erreur : '+e}};}
 function act(day,evs){return D.activite_par_jour.filter(x=>x.day===day&&evs.includes(x.ev)).reduce((s,x)=>s+ +x.n,0)}
 function render(){
   $('upd').textContent='Mis à jour : '+dt(D.now);
   const T=D.totaux||{},parties=(+T.mission_start||0)+(+T.inf_end||0)+(+T.daily_end||0);
-  const k=[[D.joueurs,'joueurs inscrits'],[D.aujourdhui,"inscrits aujourd'hui"],[D.actifs_7j,'actifs ces 7 jours'],[T.open,'ouvertures du jeu'],[parties,'parties jouées'],[T.season_end,'Saisons 1 terminées']];
+  const k=[[D.joueurs,'joueurs inscrits'],[D.aujourdhui,"inscrits aujourd'hui"],[D.actifs_7j,'actifs ces 7 jours'],[T.open,'ouvertures du jeu'],[parties,'parties jouées'],[T.season_end,'Saisons 1 terminées'],[(D.push||{}).abonnes,'abonnés aux anecdotes 🔔'],[T.push_click,'clics sur les anecdotes']];
+  pushInfo();
   $('kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><b>${fmt(v)}</b><span>${l}</span></div>`).join('');
   charts();defi();
   const max=Math.max(1,...D.villes.map(x=>+x.n));
@@ -146,7 +160,7 @@ async function fiche(q){
     h+=`<div class="card" style="margin-top:10px"><h2>${esc(j.pseudo)} · 📍 ${esc(j.city)}</h2>
     <p style="margin:4px 0">Inscrit le <b>${dt(j.created)}</b> · dernière sauvegarde ${dt(j.save_at)} · Saison 1 : ${j.s1?'<span class="ok">✅ terminée</span>':'<span class="bad">❌ non terminée</span>'}</p>
     ${j.meme_connexion&&j.meme_connexion.length?`<p class="warn" style="margin:4px 0">⚠️ Autres comptes créés depuis la même connexion le même jour : ${j.meme_connexion.map(esc).join(', ')}</p>`:''}<p style="margin:4px 0">Score au défi : <b>${sc('defi')}</b> · record général : ${sc('inf')} · record dans sa sauvegarde : ${j.inf_save} vagues · ${j.parties_garde} parties de Garde au total</p>`;
-    if(j.parties){h+=`<div class="scroll"><table><tr><th>Début</th><th>Fin</th><th class="n">Vagues</th><th class="n">Durée</th><th class="n">s / vague</th><th class="n">Vrais touchers</th><th>Défi</th></tr>`+(j.parties.map(x=>{const d=x.ended?x.ended-x.started:null;return `<tr><td>${dt(x.started)}</td><td>${x.ended?dt(x.ended):'<span class="mute">abandonnée</span>'}</td><td class="n">${x.value??'—'}</td><td class="n">${dur(d)}</td><td class="n">${d!=null&&x.value?Math.round(d/x.value):'—'}</td><td class="n">${x.taps??'—'}${+x.untr?' <span class="bad">+'+x.untr+' simulés</span>':''}</td><td>${x.ended?(FLAG[x.flag||'']||esc(x.flag)):'—'}${x.warn?'<br><small class="warn">⚠️ '+esc(x.warn)+'</small>':''}</td></tr>`}).join('')||'<tr><td colspan=7 class="mute">Aucune partie de Garde éternelle enregistrée depuis le début du défi</td></tr>')+'</table></div>'}
+    if(j.parties){h+=`<div class="scroll"><table><tr><th>Début</th><th>Fin</th><th class="n">Vagues</th><th class="n">Durée</th><th class="n">s / vague</th><th class="n">Vrais touchers</th><th>Appareil</th><th>Défi</th></tr>`+(j.parties.map(x=>{const d=x.ended?x.ended-x.started:null;return `<tr><td>${dt(x.started)}</td><td>${x.ended?dt(x.ended):'<span class="mute">abandonnée</span>'}</td><td class="n">${x.value??'—'}</td><td class="n">${dur(d)}</td><td class="n">${d!=null&&x.value?Math.round(d/x.value):'—'}</td><td class="n">${x.taps??'—'}${+x.untr?' <span class="bad">+'+x.untr+' simulés</span>':''}</td><td><small${x.dev&&x.dev.indexOf('💻')===0?' class="warn"':''}>${x.dev?esc(x.dev):'<span class="mute">non enregistré</span>'}</small></td><td>${x.ended?(FLAG[x.flag||'']||esc(x.flag)):'—'}${x.warn?'<br><small class="warn">⚠️ '+esc(x.warn)+'</small>':''}</td></tr>`}).join('')||'<tr><td colspan=8 class="mute">Aucune partie de Garde éternelle enregistrée depuis le début du défi</td></tr>')+'</table></div>'}
     else if(i>=3)h+='<p class="mute">Cherche ce pseudo exact pour voir ses parties.</p>';
     h+='</div>'});
   box.innerHTML=h+'</div>';document.body.appendChild(box);box.querySelector('#fx').onclick=()=>box.remove();
