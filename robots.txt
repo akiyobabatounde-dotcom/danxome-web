@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin/
+Disallow: /stats.html
+Disallow: /api.php
+
+Sitemap: https://jeudanxome.com/sitemap.xml
