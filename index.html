@@ -299,4 +299,4 @@ var WIN=/"ev":"(mission_win|battle_win|season_end)"/;function chk(b){try{if(type
 if(navigator.sendBeacon){var sb=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,b){chk(b);return sb(u,b)}}
 var f0=window.fetch;window.fetch=function(u,o){if(o&&o.body)chk(o.body);return f0.apply(this,arguments)};
 }catch(e){console.warn('notifications',e)}})();</script>
-</body></html>
+<script>/* Voix off : sur danxome.alwaysdata.net les fichiers voix/ ne sont pas copiés ; on les lit depuis jeudanxome.com */(function(){try{if(location.hostname==="jeudanxome.com"||location.hostname==="www.jeudanxome.com")return;var A=window.Audio;function V(s){if(typeof s==="string"&&/^(\.\/)?voix\//.test(s))s="https://jeudanxome.com/"+s.replace(/^\.\//,"");return arguments.length?new A(s):new A()}V.prototype=A.prototype;window.Audio=V}catch(e){}})();</script></body></html>
