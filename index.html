@@ -310,4 +310,15 @@ d.innerHTML='<div style="background:#1f1a16;border:2px solid #f0b429;border-radi
 document.body.appendChild(d);function off(){try{localStorage.setItem(K,'1')}catch(e){}d.remove()}
 document.getElementById('dxAnnX').onclick=off;document.getElementById('dxAnnGo').onclick=function(){try{localStorage.setItem(K,'1')}catch(e){}};d.onclick=function(e){if(e.target===d)off()}}
 if(document.readyState==='complete')setTimeout(show,2500);else window.addEventListener('load',function(){setTimeout(show,2500)});
+}catch(e){}})();</script><script>/* dxBgm : musique de fond (chanson) en ambiance calme ; la musique de guerre du jeu reste en bataille */(function(){try{
+var SRC=(/jeudanxome\.com$/.test(location.hostname)?'':'https://jeudanxome.com/')+'musique-fond.mp3',VOL=0.3,DUCK=0.07;
+var bg=new Audio();bg.src=SRC;bg.loop=true;bg.preload='auto';bg.volume=0;var ok=false,touched=false,ducks=0,target=0;
+bg.addEventListener('canplaythrough',function(){ok=true});bg.addEventListener('error',function(){ok=false});
+window.dxBgm=bg;
+try{var orig=musicTick;musicTick=function(){if(ok&&MUSIC.mood!=='guerre')return;return orig.apply(this,arguments)}}catch(e){}
+var pp=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this!==bg&&!this.__dxd){var me=this;me.__dxd=1;ducks++;var un=function(){if(me.__dxd){me.__dxd=0;ducks=Math.max(0,ducks-1)}};me.addEventListener('ended',un);me.addEventListener('pause',un);me.addEventListener('error',un)}return pp.apply(this,arguments)};
+function want(){try{return ok&&touched&&MUSIC.on&&MUSIC.timer&&MUSIC.mood!=='guerre'&&!document.hidden}catch(e){return false}}
+['pointerdown','keydown','touchstart'].forEach(function(ev){window.addEventListener(ev,function(){touched=true},{capture:true,passive:true})});
+setInterval(function(){var w=want();target=w?(ducks>0?DUCK:VOL):0;if(w&&bg.paused){bg.play().catch(function(){})}
+var v=bg.volume,d=target-v;bg.volume=Math.max(0,Math.min(1,v+Math.sign(d)*Math.min(Math.abs(d),0.04)));if(!w&&bg.volume<0.01&&!bg.paused)bg.pause()},100);
 }catch(e){}})();</script></body></html>
