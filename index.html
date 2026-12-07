@@ -312,13 +312,14 @@ document.getElementById('dxAnnX').onclick=off;document.getElementById('dxAnnGo')
 if(document.readyState==='complete')setTimeout(show,2500);else window.addEventListener('load',function(){setTimeout(show,2500)});
 }catch(e){}})();</script><script>/* dxBgm : musique de fond (chanson) en ambiance calme ; la musique de guerre du jeu reste en bataille */(function(){try{
 var SRC=(/jeudanxome\.com$/.test(location.hostname)?'':'https://jeudanxome.com/')+'musique-fond.mp3',VOL=0.3,DUCK=0.07;
-var bg=new Audio();bg.src=SRC;bg.loop=true;bg.preload='auto';bg.volume=0;var ok=false,touched=false,ducks=0,target=0;
-bg.addEventListener('canplaythrough',function(){ok=true});bg.addEventListener('error',function(){ok=false});
+var bg=new Audio();bg.src=SRC;bg.loop=true;bg.preload='auto';bg.volume=0;var ok=true,touched=false,ducks=0,target=0;
+bg.addEventListener('canplay',function(){ok=true});bg.addEventListener('error',function(){ok=false});
 window.dxBgm=bg;
-try{var orig=musicTick;musicTick=function(){if(ok&&MUSIC.mood!=='guerre')return;return orig.apply(this,arguments)}}catch(e){}
+try{var orig=musicTick;function calm(){try{var o=document.getElementById('sOpen');return MUSIC.mood!=='guerre'||(o&&o.classList.contains('on'))}catch(e){return MUSIC.mood!=='guerre'}}
+musicTick=function(){if(ok&&!bg.paused&&calm())return;return orig.apply(this,arguments)}}catch(e){}
 var pp=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this!==bg&&!this.__dxd){var me=this;me.__dxd=1;ducks++;var un=function(){if(me.__dxd){me.__dxd=0;ducks=Math.max(0,ducks-1)}};me.addEventListener('ended',un);me.addEventListener('pause',un);me.addEventListener('error',un)}return pp.apply(this,arguments)};
-function want(){try{return ok&&touched&&MUSIC.on&&MUSIC.timer&&MUSIC.mood!=='guerre'&&!document.hidden}catch(e){return false}}
-['pointerdown','keydown','touchstart'].forEach(function(ev){window.addEventListener(ev,function(){touched=true},{capture:true,passive:true})});
+function want(){try{return ok&&touched&&MUSIC.on&&MUSIC.timer&&calm()&&!document.hidden}catch(e){return false}}
+['pointerdown','keydown','touchstart','click'].forEach(function(ev){window.addEventListener(ev,function(){touched=true;try{if(ok&&bg.paused&&MUSIC.on&&calm()){if(bg.readyState===0)bg.load();bg.play().catch(function(){})}}catch(e){}},{capture:true,passive:true})});
 setInterval(function(){var w=want();target=w?(ducks>0?DUCK:VOL):0;if(w&&bg.paused){bg.play().catch(function(){})}
 var v=bg.volume,d=target-v;bg.volume=Math.max(0,Math.min(1,v+Math.sign(d)*Math.min(Math.abs(d),0.04)));if(!w&&bg.volume<0.01&&!bg.paused)bg.pause()},100);
 }catch(e){}})();</script><script>/* Garde éternelle : nouveau terrain toutes les 10 vagues (pause, soin, bonus) */
