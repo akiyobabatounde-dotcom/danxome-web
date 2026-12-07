@@ -363,7 +363,7 @@ function place(){
  ps.forEach(function(u,i){if(spots[i]){u.r=spots[i][0];u.c=spots[i][1];}u.moved=false;u.acted=false;});
 }
 async function change(){
- var waves=B.turn-1,n=Math.floor(waves/EVERY);
+ var waves=B.turn-1;B._dxTerN=(B._dxTerN||0)+1;var n=B._dxTerN;
  var t=TER[(day()+n)%TER.length];
  for(var i=B.u.length-1;i>=0;i--){if(B.u[i].side==='e')B.u.splice(i,1);}
  B.u.forEach(function(u){if(u.side==='p'&&u.hp>0)u.hp=Math.min(u.max,u.hp+HEAL);});
@@ -378,8 +378,92 @@ async function change(){
 }
 var _et=enemyTurn;
 enemyTurn=async function(){
- try{if(typeof M!=='undefined'&&M&&M.arena&&B&&B.turn>1&&(B.turn-1)%EVERY===0&&B._dxTurn!==B.turn&&B.u.some(function(u){return u.side==='p'&&u.hp>0;})){B._dxTurn=B.turn;await change();}}catch(e){}
+ try{if(typeof M!=='undefined'&&M&&M.arena&&B&&B.turn>1&&(B.turn-1)>=(B._dxNextTer||EVERY)&&B._dxTurn!==B.turn&&!B.u.some(function(u){return u.dxBoss&&u.hp>0;})&&B.u.some(function(u){return u.side==='p'&&u.hp>0;})){B._dxTurn=B.turn;await change();B._dxNextTer=(B.turn-1)+EVERY;}}catch(e){}
  return _et.apply(this,arguments);
 };
+}catch(e){}})();
+</script><script>/* Garde éternelle : un boss historique à chaque 10e vague */
+(function(){try{
+var BOSSES=[
+ {t:'BA',n:"Le champion d'Allada",hp:10,atk:4,mv:2,rg:1,f:"En 1724, le roi Agaja conquit Allada, le royaume d'où étaient partis les fondateurs du Danxomè."},
+ {t:'BS',n:"Le général de Savi",hp:11,atk:4,mv:2,rg:1,f:"En 1727, Agaja prit Savi, capitale du royaume de Ouidah : le Danxomè atteignait la mer."},
+ {t:'BO',n:"Le chef des cavaliers d'Oyo",hp:10,atk:4,mv:3,rg:1,f:"Sous Agaja, la cavalerie de l'empire d'Oyo envahit plusieurs fois le Danxomè, qui dut ensuite lui payer tribut."},
+ {t:'BW',n:"Le chef de guerre de l'Ouémé",hp:12,atk:4,mv:2,rg:1,f:"Le roi Akaba mena de longues campagnes dans la vallée de l'Ouémé, où il mourut vers 1716."},
+ {t:'BF',n:"Le capitaine aux mousquets",hp:9,atk:4,mv:2,rg:2,f:"Au XVIIIe siècle, les armes à feu venues de la traite transformèrent les guerres de toute la région."}
+];
+var REWARD=40;
+BOSSES.forEach(function(b){UT[b.t]={n:b.n,hp:b.hp,atk:b.atk,mv:b.mv,rg:b.rg,d:"Boss : très résistant, frappe fort. Quand il est au contact, son coup de massue blesse les guerrières autour de lui."};});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var st=document.createElement('style');
+st.textContent='.unit3.dxboss{transform:scale(1.55);transform-origin:50% 92%;filter:drop-shadow(0 0 6px #f0b429) drop-shadow(0 0 2px #f0b429);z-index:60!important}'
++'.unit3.dxboss::after{content:"👑";position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:13px}'
++'#dxBossBar{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:9000;width:min(92vw,380px);background:#1f1a16ee;border:2px solid #c4282b;border-radius:10px;padding:6px 10px 8px;color:#f3ead8;font-family:inherit;box-shadow:0 0 18px #c4282b88;pointer-events:none}'
++'#dxBossBar b{display:block;font-size:14px;text-align:center;color:#f0b429;margin-bottom:4px}'
++'#dxBossBar .t{height:10px;border-radius:5px;background:#3a2a20;overflow:hidden}#dxBossBar .f{height:100%;background:linear-gradient(90deg,#c4282b,#f05a28);transition:width .3s}'
++'@keyframes dxShake{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-1px)}}.dxshake{animation:dxShake .35s 2}';
+document.head.appendChild(st);
+function boss(){try{return B&&B.u?B.u.find(function(u){return u.dxBoss&&u.hp>0;}):null;}catch(e){return null;}}
+function bar(){
+ var b=boss(),el=document.getElementById('dxBossBar');
+ var inBattle=false;try{inBattle=typeof M!=='undefined'&&M&&M.arena&&document.querySelector('.unit3');}catch(e){}
+ if(!b||!inBattle){if(el)el.remove();return;}
+ if(!el){el=document.createElement('div');el.id='dxBossBar';el.innerHTML='<b></b><div class="t"><div class="f"></div></div>';document.body.appendChild(el);}
+ el.querySelector('b').textContent='👑 '+b.dxName+' · '+b.hp+'/'+b.max;
+ el.querySelector('.f').style.width=Math.max(0,100*b.hp/b.max)+'%';
+}
+function deco(){
+ try{
+  var b=boss();
+  document.querySelectorAll('.unit3.dxboss').forEach(function(e){e.classList.remove('dxboss');});
+  if(b){var e=document.querySelector('.unit3[data-id="'+b.id+'"]');if(e)e.classList.add('dxboss');}
+  bar();check();
+ }catch(e){}
+}
+function toastMsg(h){try{if(typeof toast==='function'){toast(h);return;}}catch(e){}}
+function check(){
+ try{
+  if(!B||!B.u)return;
+  var refs=B._dxBossRefs||[];
+  refs.forEach(function(u){
+   if(!u.dxDone&&(u.hp<=0||B.u.indexOf(u)<0)){
+    u.dxDone=true;try{addC(REWARD);}catch(e){}
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9500;background:#1f1a16f2;border:2px solid #f0b429;border-radius:12px;padding:14px 16px;color:#f3ead8;width:min(88vw,340px);text-align:center;font-family:inherit;box-shadow:0 0 24px #f0b42988';
+    d.innerHTML='<div style="font-size:30px">🏆</div><div style="font-weight:900;font-size:19px;color:#f0b429;margin:4px 0">Boss vaincu !</div><div style="font-size:15px;margin-bottom:8px">'+esc(u.dxName)+' est tombé · +'+REWARD+' cauris</div><div style="font-size:13.5px;line-height:1.4;text-align:left;background:#2a211b;border-left:4px solid #23804a;border-radius:6px;padding:8px 10px"><b style="color:#f0b429">Le savais-tu ?</b><br>'+esc(u.dxFact)+'</div>';
+    document.body.appendChild(d);setTimeout(function(){d.style.transition='opacity .6s';d.style.opacity='0';setTimeout(function(){d.remove();},700);},4200);
+   }
+  });
+ }catch(e){}
+}
+function spawn(){
+ var cycle=(B._dxTerN||0);var spec=BOSSES[((cycle%BOSSES.length)+BOSSES.length)%BOSSES.length];
+ var hp=spec.hp+3*Math.floor(cycle/BOSSES.length)+Math.min(6,cycle);
+ var cs=[3,2,4,1,5,0,6],pos=null;
+ for(var r=0;r<3&&!pos;r++)for(var i=0;i<cs.length;i++){var c=cs[i],t=MAP[r][c];if(t!=='R'&&t!=='P'&&t!=='A'&&t!=='O'&&t!=='X'&&!at(r,c)){pos=[r,c];break;}}
+ if(!pos)return;
+ var before=B.u.length;B.add('e',spec.t,pos[0],pos[1],hp);
+ var u=B.u[B.u.length-1];if(B.u.length===before||!u)return;
+ u.dxBoss=true;u.dxName=spec.n;u.dxFact=spec.f;(B._dxBossRefs=B._dxBossRefs||[]).push(u);
+ try{if(typeof drum==='function')drum(true);}catch(e){}
+ toastMsg('👑 <b>'+esc(spec.n)+'</b> entre dans la bataille !');
+ var g=document.querySelector('.unit3')&&document.querySelector('.unit3').parentElement;if(g){g.classList.add('dxshake');setTimeout(function(){g.classList.remove('dxshake');},800);}
+}
+function smash(){
+ var b=boss();if(!b)return;
+ var hit=0;
+ B.u.forEach(function(u){if(u.side==='p'&&u.hp>1&&Math.abs(u.r-b.r)+Math.abs(u.c-b.c)===1){u.hp-=1;hit++;}});
+ if(hit){toastMsg('💥 Coup de massue de <b>'+esc(b.dxName)+'</b> : -1 ❤️ autour de lui !');var g=document.querySelector('.unit3')&&document.querySelector('.unit3').parentElement;if(g){g.classList.add('dxshake');setTimeout(function(){g.classList.remove('dxshake');},800);}}
+}
+var _rb=renderBattle;
+renderBattle=function(){var r=_rb.apply(this,arguments);deco();return r;};
+var _et2=enemyTurn;
+enemyTurn=async function(){
+ var isA=false;try{isA=typeof M!=='undefined'&&M&&M.arena&&B;}catch(e){}
+ if(isA){try{if(B.turn===(B._dxNextTer||10)&&B._dxBossTurn!==B.turn&&!boss()){B._dxBossTurn=B.turn;spawn();renderBattle('<b>👑 Un boss approche…</b>');}}catch(e){}}
+ var res=await _et2.apply(this,arguments);
+ if(isA){try{if(B.turn%2===0)smash();deco();}catch(e){}}
+ return res;
+};
+setInterval(function(){try{bar();check();}catch(e){}},700);
 }catch(e){}})();
 </script></body></html>
