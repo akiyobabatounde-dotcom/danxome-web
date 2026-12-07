@@ -321,4 +321,64 @@ function want(){try{return ok&&touched&&MUSIC.on&&MUSIC.timer&&MUSIC.mood!=='gue
 ['pointerdown','keydown','touchstart'].forEach(function(ev){window.addEventListener(ev,function(){touched=true},{capture:true,passive:true})});
 setInterval(function(){var w=want();target=w?(ducks>0?DUCK:VOL):0;if(w&&bg.paused){bg.play().catch(function(){})}
 var v=bg.volume,d=target-v;bg.volume=Math.max(0,Math.min(1,v+Math.sign(d)*Math.min(Math.abs(d),0.04)));if(!w&&bg.volume<0.01&&!bg.paused)bg.pause()},100);
-}catch(e){}})();</script></body></html>
+}catch(e){}})();</script><script>/* Garde éternelle : nouveau terrain toutes les 10 vagues (pause, soin, bonus) */
+(function(){try{
+var TER=[
+ ["La plaine des Agojié",["F.....F","...F...",".......","F..F..F",".......",".F...F.",".......","..F.F..","......."],"Les Agojié formaient un corps d’élite de l’armée du Danxomè, redouté dans toute la région."],
+ ["Le bois de Cana",["..F.F..","F.....F","...F...",".......","F...F..",".......","...F...","..F.F..","......."],"Cana, entre Abomey et la côte, fut en 1892 le théâtre des derniers grands combats du royaume."],
+ ["Les gués de l’Ouémé",["...F...","F.....F",".......",".F.F.F.",".......","F.....F",".......","..F.F..","......."],"Le roi Akaba mena ses grandes campagnes dans la vallée de l’Ouémé ; il y mourut vers 1716."],
+ ["La lisière d’Allada",["F..F..F",".......",".F...F.",".......","..F.F..",".......",".F.....","..F.F..","......."],"En 1724, le roi Agaja s’empara d’Allada, ouvrant au Danxomè la route vers la mer."],
+ ["Les collines de Dassa",[".F...F.","...F...",".......","F.....F","...F...","F.....F",".......","..F.F..","......."],"Dassa-Zoumè est célèbre pour ses nombreuses collines, qui servaient autrefois de refuges."],
+ ["La route de Ouidah",["F.....F",".......","..F.F..",".......",".F...F.","...F...",".F.....","..F.F..","......."],"En 1727, Agaja prit Savi, capitale du royaume de Ouidah : le Danxomè atteignait l’Atlantique."]
+];
+var EVERY=10,HEAL=2,BONUS=15;
+function day(){var d=Math.floor((Date.now()+3600000)/86400000);return((d%TER.length)+TER.length)%TER.length;}
+var _tdj=window.terrainDuJour;
+window.terrainDuJour=function(){try{if(typeof M!=='undefined'&&M&&M.arena&&B&&B._dxTer)return B._dxTer;}catch(e){}return _tdj?_tdj():TER[day()][0];};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function pause(waves,t){return new Promise(function(res){
+ var d=document.createElement('div');d.id='dxTer';
+ d.style.cssText='position:fixed;inset:0;z-index:2147483640;background:#000d;display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
+ d.innerHTML='<div style="max-width:380px;width:100%;background:#1f1a16;border:2px solid #f0b429;border-radius:14px;padding:20px;color:#f3ead8;text-align:center;box-shadow:0 0 30px #f0b42955">'
+ +'<div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#23804a 33%,#f0b429 33% 66%,#c4282b 66%);margin-bottom:14px"></div>'
+ +'<div style="font-size:40px;line-height:1">🗺️</div>'
+ +'<div style="font-family:Alegreya,serif;font-weight:900;font-size:24px;color:#f0b429;margin:6px 0 2px">Vague '+waves+' tenue !</div>'
+ +'<div style="font-size:16px;opacity:.9">La Garde part défendre un nouveau terrain :</div>'
+ +'<div style="font-weight:900;font-size:21px;margin:8px 0 10px">'+esc(t[0])+'</div>'
+ +'<div style="background:#2a211b;border-left:4px solid #23804a;border-radius:6px;padding:9px 11px;font-size:14.5px;line-height:1.4;text-align:left;margin-bottom:12px"><b style="color:#f0b429">Le savais-tu ?</b><br>'+esc(t[2])+'</div>'
+ +'<div style="font-size:15px;line-height:1.5;margin-bottom:14px">❤️ Tes guerrières reprennent des forces (+'+HEAL+')<br>🐚 +'+BONUS+' cauris · les vagues continuent de grossir</div>'
+ +'<button id="dxTerGo" style="font:inherit;font-weight:900;font-size:18px;border:0;border-radius:8px;padding:13px 18px;width:100%;cursor:pointer;background:#f0b429;color:#14110f;box-shadow:0 4px 0 #a37212">Continuer ⚔️</button></div>';
+ document.body.appendChild(d);
+ document.getElementById('dxTerGo').onclick=function(){d.remove();res();};
+});}
+function place(){
+ var ps=B.u.filter(function(u){return u.side==='p'&&u.hp>0;});
+ var spots=[];
+ for(var r=ROWS-1;r>=0&&spots.length<ps.length;r--){
+  var cs=[3,2,4,1,5,0,6];
+  for(var i=0;i<cs.length&&spots.length<ps.length;i++){var c=cs[i];var t=MAP[r][c];if(t!=='R'&&t!=='P'&&t!=='A'&&t!=='O'&&t!=='X')spots.push([r,c]);}
+ }
+ ps.sort(function(a,b){return b.r-a.r||a.c-b.c;});
+ ps.forEach(function(u,i){if(spots[i]){u.r=spots[i][0];u.c=spots[i][1];}u.moved=false;u.acted=false;});
+}
+async function change(){
+ var waves=B.turn-1,n=Math.floor(waves/EVERY);
+ var t=TER[(day()+n)%TER.length];
+ for(var i=B.u.length-1;i>=0;i--){if(B.u[i].side==='e')B.u.splice(i,1);}
+ B.u.forEach(function(u){if(u.side==='p'&&u.hp>0)u.hp=Math.min(u.max,u.hp+HEAL);});
+ try{addC(BONUS);}catch(e){}
+ MAP=t[1].slice();ROWS=MAP.length;try{MISSIONS.arena.map=MAP;}catch(e){}
+ B._dxTer=t[0];
+ place();
+ try{renderBattle('<b>🗺️ Nouveau terrain : '+esc(t[0])+'</b>');}catch(e){}
+ try{if(typeof drum==='function')drum(true);}catch(e){}
+ await pause(waves,t);
+ try{renderBattle('<b>🗺️ '+esc(t[0])+'</b> : l’ennemi arrive…');}catch(e){}
+}
+var _et=enemyTurn;
+enemyTurn=async function(){
+ try{if(typeof M!=='undefined'&&M&&M.arena&&B&&B.turn>1&&(B.turn-1)%EVERY===0&&B._dxTurn!==B.turn&&B.u.some(function(u){return u.side==='p'&&u.hp>0;})){B._dxTurn=B.turn;await change();}}catch(e){}
+ return _et.apply(this,arguments);
+};
+}catch(e){}})();
+</script></body></html>
