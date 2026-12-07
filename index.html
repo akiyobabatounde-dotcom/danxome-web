@@ -300,9 +300,9 @@ if(navigator.sendBeacon){var sb=navigator.sendBeacon.bind(navigator);navigator.s
 var f0=window.fetch;window.fetch=function(u,o){if(o&&o.body)chk(o.body);return f0.apply(this,arguments)};
 }catch(e){console.warn('notifications',e)}})();</script>
 <script>/* Voix off : sur danxome.alwaysdata.net les fichiers voix/ ne sont pas copiés ; on les lit depuis jeudanxome.com */(function(){try{if(location.hostname==="jeudanxome.com"||location.hostname==="www.jeudanxome.com")return;var A=window.Audio;function V(s){if(typeof s==="string"&&/^(\.\/)?voix\//.test(s))s="https://jeudanxome.com/"+s.replace(/^\.\//,"");return arguments.length?new A(s):new A()}V.prototype=A.prototype;window.Audio=V}catch(e){}})();</script><script>/* Annonce dans le jeu (modifiable : changer ANN.id et le texte) */(function(){try{
-var ANN={id:'defi-fin-20261206',until:Date.parse('2026-12-08T12:00:00+01:00'),
-titre:'⏰ Le défi 5 000 F est terminé !',
-texte:'Merci à tous : <b>327 parties jouées</b> pendant le défi ! 🔥<br>Le classement final est en cours de vérification : chaque partie est contrôlée pour garantir un concours juste. <b>Le gagnant sera annoncé demain.</b> 🏆<br><br>Tu as raté le défi ? Ta revanche : le <b>tournoi en direct du mercredi 23 décembre</b>, 10 h, amphi Etisalat de l’UAC. 👑',
+var ANN={id:'defi-gagnant-20261207',until:Date.parse('2026-12-10T23:59:00+01:00'),
+titre:'🏆 Escaliduse remporte le défi !',
+texte:'Bravo à <b>Escaliduse</b> (Cotonou), vainqueur du <b>Défi 5 000 F</b> avec <b>34 vagues</b> à la Garde éternelle ! ✅ Ses 5 000 F lui ont été versés.<br>🥈 Isidore229 (22) · 🥉 Emmanuel09 (18)<br><br>🔧 Escaliduse nous a montré une faille du jeu : merci à lui, elle est <b>corrigée</b> pour un tournoi 100 % équitable.<br><br>Ta revanche : le <b>tournoi en direct du mercredi 23 décembre</b>, 10 h, amphi Etisalat de l’UAC, <b>18 000 F à gagner</b>. 👑',
 btn:'S’inscrire au tournoi',lien:'tournoi.html'};
 if(Date.now()>ANN.until)return;var K='dx_ann_'+ANN.id;try{if(localStorage.getItem(K))return}catch(e){}
 function show(){if(document.getElementById('dxAnn'))return;if(document.getElementById('lxModal')){setTimeout(show,1200);return}var d=document.createElement('div');d.id='dxAnn';d.style.cssText='position:fixed;inset:0;z-index:2147483645;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px';
