@@ -200,12 +200,22 @@ case 'score':
     }
   }
   elseif($mode==='jour'){if($v<0||$v>3000||!preg_match('/^\d{1,8}$/',$per))fail('score invalide');}
+  elseif($mode==='b3d'){ // Batailles 3D (campagne historique) : partie chronométrée par le serveur
+    $per='all';$won=max(0,min(9,(int)($in['won']??0)));$rid=(string)($in['rid']??'');
+    if($v<0||$v>1000*($won+1))fail('score invalide');
+    if(!preg_match('/^[a-f0-9]{24}$/',$rid))fail('partie inconnue');
+    $q=$db->prepare("SELECT started FROM runs WHERE rid=? AND player=? AND ended IS NULL");$q->execute([$rid,$p['id']]);$st=$q->fetchColumn();
+    if($st===false)fail('partie inconnue');$dur=time()-(int)$st;
+    $db->prepare("UPDATE runs SET ended=?,value=?,flag=? WHERE rid=?")->execute([time(),$v,'b3d',$rid]);
+    if($dur<25*$won+10)fail('partie trop rapide');
+    if(in_array($p['pkey'],ORGA,true)){out(['ok'=>true,'orga'=>true]);}
+  }
   else fail('mode inconnu');
   $db->prepare("INSERT INTO scores(player,mode,period,value,at) VALUES(?,?,?,?,?) ON CONFLICT(player,mode,period) DO UPDATE SET value=excluded.value,at=excluded.at WHERE excluded.value>scores.value")->execute([$p['id'],$mode,$per,$v,time()]);
   out(['ok'=>true]);
 case 'top':
-  $mode=(string)($in['mode']??'inf');$per=$mode==='inf'?'all':(string)($in['period']??'');$city=(string)($in['city']??'');$lim=max(1,min(50,(int)($in['limit']??20)));
-  if(!in_array($mode,['inf','jour'],true))fail('mode inconnu');
+  $mode=(string)($in['mode']??'inf');$per=($mode==='inf'||$mode==='b3d')?'all':(string)($in['period']??'');$city=(string)($in['city']??'');$lim=max(1,min(50,(int)($in['limit']??20)));
+  if(!in_array($mode,['inf','jour','b3d'],true))fail('mode inconnu');
   $sql="SELECT p.pseudo,p.city,s.value,(p.pkey IN ('".implode("','",ORGA)."')) orga FROM scores s JOIN players p ON p.id=s.player WHERE s.mode=? AND s.period=?";$args=[$mode,$per];
   if($city!==''){if(!in_array($city,CITIES,true))fail('Ville inconnue.');$sql.=" AND p.city=?";$args[]=$city;}
   $sql.=" ORDER BY s.value DESC,s.at ASC LIMIT $lim";$q=$db->prepare($sql);$q->execute($args);
