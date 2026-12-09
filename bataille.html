@@ -4356,7 +4356,12 @@ const TER=[
 const FIN="Béhanzin résista encore plus d'un an. Il se rendit le 15 janvier 1894 et fut exilé en Martinique. Le Danxomè passa sous domination coloniale française, mais la mémoire des Agojié et des rois reste vivante au Bénin.";
 const FAC={aja:[['aja_spear',.45],['aja_club',.35],['aja_bow',.2]],egba:[['egba_spear',.3],['egba_club',.3],['egba_musket',.4]],fr:[['fr_rifle',.5],['fr_bayonet',.5]]};
 function stars(d){const n=Math.round((d-1)/0.35)+1;return '★'.repeat(Math.min(5,n))+'☆'.repeat(Math.max(0,5-n));}
-const TD=()=>TER[ter%TER.length].d;
+const GMODE=new URLSearchParams(location.search).get('mode')==='garde';
+let cauris=0,taps=0,untr=0;
+document.addEventListener('pointerdown',e=>{if(e.isTrusted)taps++;else untr++;},true);
+document.addEventListener('keydown',e=>{if(e.isTrusted)taps++;else untr++;},true);
+const TD=()=>GMODE?Math.min(2.6,1+(Math.max(1,wave)-1)*.035):TER[ter%TER.length].d;
+function gDay(){return Math.floor((Date.now()+3600000)/86400000)%9;}
 function terLabel(i){const t=TER[i];return t.n+' · '+t.y;}
 let terGroup=null;
 function buildTerrain(i){
@@ -4501,7 +4506,7 @@ function dealDmg(a,b,mul,heavy){if(b.ko)return;let dmg=a.d.atk*mul*(a.atkM||1)*(
  if(order==='circle'&&b.side==='p'&&b!==leader)dmg*=.65;if(b===leader)dmg*=(a===boss?.27:.5);else if(b.side==='p')dmg*=.8;if(b===leader&&!b.blocking)hitFlash();
  b.hp-=dmg;sfx(heavy?'heavy':'hit');if(a===leader){energy=Math.min(100,energy+7);}
  if(b===leader&&!b.ko)shake=Math.max(shake,.15);
- if(b.hp<=0){b.ko=true;b.koT=0;if(b.side==='e'){score+=Math.round((b===boss?50:5)*TD());if(a===leader)energy=Math.min(100,energy+10);}if(b===boss){slow=.25;setTimeout(()=>slow=1,1000);}}}
+ if(b.hp<=0){b.ko=true;b.koT=0;if(b.side==='e'){if(GMODE)cauris+=b===boss?10:1;score+=Math.round((b===boss?50:5)*TD());if(a===leader)energy=Math.min(100,energy+10);}if(b===boss){slow=.25;setTimeout(()=>slow=1,1000);}}}
 function resolve(u){const a=ATK[u.act];
  if(u.act==='spin'){U.forEach(o=>{if(o.side!==u.side&&!o.ko&&dist(u,o)<2.4)dealDmg(u,o,a.mul,true);});shake=.4;return;}
  if(u.act==='shoot'){const t=u.tgt;sfx('shot');const mz=new T.Vector3(u.x+Math.cos(u.face)*.6,1.45,u.z-Math.sin(u.face)*.6);smoke(mz);if(t&&!t.ko&&dist(u,t)<=u.d.rg+.5){if(Math.random()<.75)dealDmg(u,t,1,false);}return;}
@@ -4524,18 +4529,38 @@ function act(k){if(state!=='play'||!leader||leader.ko)return;
  if(k!=='S'){const t=nearest(leader,'e',3.6);if(t)leader.face=Math.atan2(-(t.z-leader.z),t.x-leader.x);}
  if(k==='A')startAtk(leader,'strike');else if(k==='B')startAtk(leader,'kick');else if(k==='S'&&energy>=100){if(startAtk(leader,'spin')){energy=0;sfx('drum');}}}
 // ---------- waves ----------
-function spawnWave(){wave++;const n=2+wave+Math.round((TD()-1)*3);const cx=leader.x,cz=leader.z;
+function spawnWave(){if(GMODE)return gWave();wave++;const n=2+wave+Math.round((TD()-1)*3);const cx=leader.x,cz=leader.z;
  const allies=U.filter(u=>u.side==='p'&&!u.ko&&u!==leader).length;for(let i=allies;i<4;i++){const a=Math.random()*6.283;unit(i%3===2?'fusil':'agojie','p',leader.x+Math.cos(a)*2.2,leader.z+Math.sin(a)*2.2);}if(allies<4)toast('🛡 '+(4-allies)+' guerrière(s) en renfort');
  const n1=Math.ceil(n/2);setTimeout(()=>{if(state!=='play'||mode!=='battle')return;for(let i=n1;i<n;i++)spawnFoe(cx,cz);},7000);
  for(let i=0;i<n1;i++)spawnFoe(cx,cz);
  banner('Vague '+wave+' / 3',terLabel(ter%TER.length)+' · roi '+TER[ter%TER.length].k+' · '+stars(TD()),1500);sfx('drum');pendingT=performance.now()+7200;}
+function gPing(){const p=prof();if(p&&p.id&&RID&&wave>=2)api('wave',{id:p.id,token:p.token,rid:RID,n:wave});}
+function gWave(){wave++;gPing();const n=Math.min(13,2+Math.ceil(wave*.45));const cx=leader.x,cz=leader.z;
+ const allies=U.filter(u=>u.side==='p'&&!u.ko&&u!==leader).length;for(let i=allies;i<2;i++){const a=Math.random()*6.283;unit('agojie','p',leader.x+Math.cos(a)*2.2,leader.z+Math.sin(a)*2.2);}
+ const n1=Math.ceil(n/2);if(n>4)setTimeout(()=>{if(state!=='play'||mode!=='battle')return;for(let i=n1;i<n;i++)spawnFoe(cx,cz);},6000);
+ for(let i=0;i<(n>4?n1:n);i++)spawnFoe(cx,cz);
+ banner('Vague '+wave,TER[ter].n+' · '+TER[ter].y,1300);sfx('drum');pendingT=performance.now()+(n>4?6200:800);}
+function gBuy(){const al=U.filter(u=>u.side==='p'&&!u.ko&&u!==leader).length;if(cauris<20){toast('Il faut 20 🐚 cauris');return;}if(al>=8){toast('Ta troupe est au complet');return;}cauris-=20;const a=Math.random()*6.283;unit(Math.random()<.35?'fusil':'agojie','p',leader.x+Math.cos(a)*2,leader.z+Math.sin(a)*2);toast('🛡 Une guerrière rejoint la Garde');sfx('drum');}
+function gNext(){cauris+=15;const prev=TER[ter];const nt=(ter+1)%TER.length;
+ showPanel('🗺 Vague '+wave+' tenue !','<span class="fact"><b>'+prev.n+' · '+prev.y+' — </b>'+prev.t+'</span>La Garde part défendre un nouveau terrain : <b>'+TER[nt].n+' ('+TER[nt].y+')</b><br>+15 🐚 cauris · tout le monde récupère des forces','Continuer ⚔',()=>{
+  U.filter(u=>u.side==='e'||u.ko).forEach(u=>scene.remove(u.F.root));U=U.filter(u=>u.side==='p'&&!u.ko);ter=nt;mode='battle';boss=null;$('bossbar').classList.remove('on');document.body.classList.remove('duel');
+  buildTerrain(ter);U.forEach((u,i)=>{u.hp=Math.min(u.max,u.hp+u.max*.5);if(u!==leader){const a=i/U.length*6.283;u.x=Math.cos(a)*2;u.z=Math.sin(a)*2;}else{u.x=0;u.z=0;}});state='play';spawnWave();});}
+async function gEnd(){const v=Math.max(0,wave-1);const p=prof();let h='';
+ if(p&&p.id&&RID){const rid=RID;RID=null;let s1=0;try{s1=(JSON.parse(localStorage.getItem('danxome_succes')||'null')||{}).saison?1:0;}catch(e){}
+  const r=await api('score',{id:p.id,token:p.token,mode:'inf',value:v,rid,waves:[],taps,untr,wd:navigator.webdriver?1:0,s1});
+  if(r&&r.ok){h+='✅ '+v+' vague(s) enregistrée(s) au classement de la Garde.';const T={ok:'🏆 Comptée pour le tournoi en salle.',non_inscrit:'Tournoi : tu n\'es pas inscrit à cette manche.',code_salle:'Tournoi : entre le code de la salle avant de jouer.',organisateur:'Tournoi : compte organisateur, hors concours.',robot:'Tournoi : partie refusée (actions suspectes).',trop_rapide:'Tournoi : partie refusée (trop rapide).'};if(r.tournoi&&T[r.tournoi])h+='<br>'+T[r.tournoi];}
+  else h+='⚠️ Score non enregistré : '+esc((r&&r.error)||'erreur');}
+ else if(!p||!p.id)h+='<a href="index.html" style="color:#f0b429">Crée ton profil joueur</a> pour entrer au classement.';
+ const t=await api('top',{mode:'inf',limit:10,id:p&&p.id});
+ if(t&&t.ok&&t.top&&t.top.length){h+='<div style="margin-top:8px;text-align:left;font-size:13px"><b>🏆 Classement de la Garde éternelle</b>';t.top.forEach((x,i)=>{h+='<div style="display:flex;justify-content:space-between;border-bottom:1px solid #ffffff18;padding:2px 0"><span>'+(i+1)+'. '+esc(x.pseudo)+' <small style="opacity:.6">'+esc(x.city||'')+'</small></span><b>'+x.value+'</b></div>';});if(t.me)h+='<div style="margin-top:4px">Ta place : <b>'+t.me.rank+'</b> / '+t.total+'</div>';h+='</div>';}
+ const e=document.getElementById('lb');if(e)e.innerHTML=h;}
 let pendingT=0;function spawnFoe(cx,cz){{const a=-Math.PI/2+(Math.random()-.5)*2.2,r=11+Math.random()*4;const fac=FAC[TER[ter%TER.length].foe];let x=Math.random(),kind=fac[0][0];for(const [k,w] of fac){if(x<w){kind=k;break;}x-=w;}const u=unit(kind,'e',leader.x+Math.cos(a)*r,leader.z+Math.sin(a)*r);u.hp=u.max=u.d.hp*(.7+.35*TD());u.atkM=.6+.35*TD();}}
 function spawnBoss(){
  mode='duel';const b=TER[ter%TER.length].boss;
  const def=Object.assign({},DEF.club,{hp:420+25*ter,atk:20+ter*.5},b,{scale:1.35,rg:1.35,cd:1.35,spd:2.6});
  // clear field: allies step back, remaining enemies flee
  U.forEach(u=>{if(u.side==='e'&&!u.ko){u.ko=true;u.koT=1.5;u.flee=true;}});
- boss=unit('boss','e',leader.x+6,leader.z,def);boss.kind='boss';boss.hp=boss.max=def.hp*.42*(.7+.35*TD())/(1+.06*ter);boss.atkM=.7+.3*TD();leader.hp=leader.max;energy=100;
+ boss=unit('boss','e',leader.x+6,leader.z,def);boss.kind='boss';boss.hp=boss.max=GMODE?420*.42*(.7+.35*TD()):def.hp*.42*(.7+.35*TD())/(1+.06*ter);boss.atkM=.7+.3*TD();leader.hp=leader.max;energy=100;
  duelT=0;$('bossbar').classList.add('on');$('bossname').textContent='👑 '+b.n;
  banner('👑 DUEL !',b.n+' te défie — la cheffe reprend son souffle',1900);sfx('drum');setTimeout(()=>sfx('horn'),400);document.body.classList.add('duel');}
 function nextTerrain(){
@@ -4579,7 +4604,7 @@ function leaderCtl(dt){const u=leader;if(u.ko)return;if(mode==='battle'&&!neares
 // ---------- update ----------
 // ---------- artillerie (batailles contre la France, 1890-1892) ----------
 let shellT=6,SH=[];
-function shells(dt){const t=TER[ter%TER.length];if(t.foe!=='fr'||mode!=='battle'||state!=='play'){SH.forEach(s=>scene.remove(s.m));SH=[];return;}
+function shells(dt){const t=TER[ter%TER.length];if(t.foe!=='fr'||mode!=='battle'||state!=='play'||(GMODE&&wave<45)){SH.forEach(s=>scene.remove(s.m));SH=[];return;}
  shellT-=dt;if(shellT<=0){shellT=Math.max(4.5,10-(t.d-1.8)*9)*(.8+Math.random()*.4);
   const a=Math.random()*6.283,r=Math.random()*3.5;const x=leader.x+Math.cos(a)*r,z=leader.z+Math.sin(a)*r;
   const m=new T.Mesh(new T.RingGeometry(1.7,2.2,32),new T.MeshBasicMaterial({color:0xff2a1a,transparent:true,opacity:.9,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.05,z);scene.add(m);SH.push({m,x,z,t:1.5});sfx('whoosh');}
@@ -4623,7 +4648,7 @@ async function onlineEnd(won){const p=prof();let h='';
 function lbFill(won){const el=document.getElementById('lb');if(el)onlineEnd(won).then(h=>{const e=document.getElementById('lb');if(e)e.innerHTML=h;});}
 function showPanel(t,txt,btn,cb){state='panel';const p=$('panel');p.querySelector('h2').innerHTML=t;p.querySelector('p').innerHTML=txt;const b=p.querySelector('button');b.textContent=btn;b.onclick=()=>{p.classList.remove('on');cb();};p.classList.add('on');}
 function hud(){$('hpL').style.width=Math.max(0,100*leader.hp/leader.max)+'%';$('enL').style.width=energy+'%';$('bS').classList.toggle('ready',energy>=100);
- const al=U.filter(u=>u.side==='p'&&!u.ko&&u!==leader).length,en=U.filter(u=>u.side==='e'&&!u.ko).length;$('troop').textContent='👥 '+al+'  ·  ⚔ '+en;$('terName').textContent=terLabel(ter%TER.length)+(mode==='duel'?' · DUEL':' · vague '+wave+'/3');
+ const al=U.filter(u=>u.side==='p'&&!u.ko&&u!==leader).length,en=U.filter(u=>u.side==='e'&&!u.ko).length;$('troop').textContent='👥 '+al+'  ·  ⚔ '+en;$('terName').textContent=GMODE?(TER[ter].n+' · vague '+wave+(mode==='duel'?' · BOSS':'')+' · 🐚 '+cauris):terLabel(ter%TER.length)+(mode==='duel'?' · DUEL':' · vague '+wave+'/3');
  if(boss)$('bossfill').style.width=Math.max(0,100*boss.hp/boss.max)+'%';}
 // ---------- camera ----------
 const cpos=new T.Vector3(0,12,14);
@@ -4641,13 +4666,14 @@ function loop(){const now=performance.now();let dt=Math.min(.05,(now-last)/1000)
   if(state==='play'){leaderCtl(dt);U.forEach(u=>{if(!u.ko)aiUnit(u,dt);});}
   U.forEach(u=>updUnit(u,dt));U=U.filter(u=>!u.gone);shells(dt);separate();hud();camera(dt);
   if(state==='play'){
-   if(leader.ko){state='over';setTimeout(()=>{showPanel('Tu es tombée…','Tu es tombée à <b>'+terLabel(ter%TER.length)+'</b>, après '+ter+' bataille(s) gagnée(s) · '+score+' points.<br>Astuce : donne l\'ordre <b>« Formez le cercle »</b> quand tu es encerclée, et garde le <b>spécial</b> pour les groupes.<div id="lb">Classement…</div>','Recommencer',()=>start());lbFill(ter);},1300);}
-   else if(mode==='battle'&&performance.now()>pendingT&&!U.some(u=>u.side==='e'&&!u.ko)){if(wave<3)spawnWave();else spawnBoss();}
-   else if(mode==='duel'&&boss&&boss.ko){state='wait';setTimeout(()=>{if(leader.F.mixer)leader.F.play(mx('MX_Power')?'MX_Power':'Dance_Loop',{loop:false});else pose(leader.F,P.win,1);nextTerrain();},1600);}}}
+   if(leader.ko&&GMODE){state='over';setTimeout(()=>{showPanel('La Garde est tombée…','Tu as tenu <b>'+Math.max(0,wave-1)+' vague(s)</b> · '+TER[ter].n+' ('+TER[ter].y+').<div id="lb">Envoi du score…</div>','Rejouer',()=>start());gEnd();},1300);}
+   else if(leader.ko){state='over';setTimeout(()=>{showPanel('Tu es tombée…','Tu es tombée à <b>'+terLabel(ter%TER.length)+'</b>, après '+ter+' bataille(s) gagnée(s) · '+score+' points.<br>Astuce : donne l\'ordre <b>« Formez le cercle »</b> quand tu es encerclée, et garde le <b>spécial</b> pour les groupes.<div id="lb">Classement…</div>','Recommencer',()=>start());lbFill(ter);},1300);}
+   else if(mode==='battle'&&performance.now()>pendingT&&!U.some(u=>u.side==='e'&&!u.ko)){if(GMODE){if((wave+1)%10===0){wave++;gPing();spawnBoss();}else spawnWave();}else if(wave<3)spawnWave();else spawnBoss();}
+   else if(mode==='duel'&&boss&&boss.ko){state='wait';setTimeout(()=>{if(leader.F.mixer)leader.F.play(mx('MX_Power')?'MX_Power':'Dance_Loop',{loop:false});else pose(leader.F,P.win,1);if(GMODE)gNext();else nextTerrain();},1600);}}}
  for(let i=fx.length-1;i>=0;i--){const m=fx[i];m.userData.l-=dt;m.userData.v.y-=9*dt;m.position.addScaledVector(m.userData.v,dt);m.material.opacity=Math.max(0,m.userData.l*1.6);if(m.userData.l<=0){scene.remove(m);fx.splice(i,1);}}
  renderer.render(scene,cam);requestAnimationFrame(loop);}
-function start(){U.forEach(u=>scene.remove(u.F.root));U=[];boss=null;ter=0;wave=0;score=0;energy=0;mode='battle';order='follow';
- $('bossbar').classList.remove('on');document.body.classList.remove('duel');buildTerrain(0);
+function start(){U.forEach(u=>scene.remove(u.F.root));U=[];boss=null;ter=0;wave=0;score=0;energy=0;cauris=0;taps=0;untr=0;mode='battle';order='follow';
+ $('bossbar').classList.remove('on');document.body.classList.remove('duel');buildTerrain(ter);
  leader=unit('leader','p',0,0);for(let i=0;i<5;i++)unit(i<4?'agojie':'fusil','p',Math.cos(i)*2,Math.sin(i)*2);
  document.querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('on',b.dataset.o==='follow'));state='play';spawnWave();onlineStart();}
 $('start').onclick=()=>{ac();try{music.play().catch(()=>{});}catch(e){}$('menu').classList.remove('on');start();};
@@ -4778,6 +4804,9 @@ function animHuman(u,dt){const F=u.F;if(window.__nona_&&u===leader){F.mixer.upda
   else F.play(M?(gun?'MX_RifleIdle':'MX_Idle'):(u.d.ranged?'Pistol_Idle_Loop':'Sword_Idle'),{fade:.25});}
  F.mixer.update(dt);}
 
+if(GMODE){document.title='Danxomè · La Garde éternelle 3D';const c=$('menu').querySelector('.card');const ps=c.querySelectorAll('p');if(ps[0])ps[0].innerHTML='Tu es la <b>cheffe des Agojié</b>. Tiens le plus de <b>vagues</b> possible. Toutes les <b>10 vagues</b> : un boss historique, puis un nouveau terrain de l\'histoire. Gagne des <b>🐚 cauris</b> et achète des renforts. Ton score compte pour le <b>classement</b> et le <b>tournoi</b>.';const sub=c.querySelector('div');if(sub)sub.textContent='La Garde éternelle · 3D';
+ const o=$('orders');const bb=document.createElement('button');bb.textContent='🛡 +1 · 20🐚';bb.onclick=e=>{e.stopPropagation();gBuy();};o.appendChild(bb);
+ window.addEventListener('keydown',e=>{if(e.key==='4')gBuy();});}
 $('start').disabled=true;$('start').textContent='Chargement…';
 loadHum().then(()=>{buildTerrain(0);leader=unit('leader','p',0,0);for(let i=0;i<4;i++)unit('agojie','p',Math.cos(i*1.6)*2,Math.sin(i*1.6)*2);$('start').disabled=false;$('start').textContent='Combattre ⚔';requestAnimationFrame(loop);}).catch(e=>{$('start').textContent='Erreur de chargement';console.error(e);});
 window.HUMCLIP=n=>HUM.clips[n];window.__nob_={unit,buildTerrain,DEF,TER,set ter(v){ter=v},get U(){return U},get leader(){return leader},get boss(){return boss},get state(){return state},get mode(){return mode},act,setOrder,joy,start};
