@@ -469,4 +469,22 @@ setInterval(function(){try{bar();check();}catch(e){}},700);
 </script><script>/* Garde éternelle en 3D : le bouton ouvre la version 3D (repli en 2D si le téléphone ne gère pas la 3D) */
 (function(){function gl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));}catch(e){return false;}}
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#bAgo');if(!b)return;if(!gl()||/[?&]garde2d=1/.test(location.search))return;e.preventDefault();e.stopPropagation();location.href='bataille.html?mode=garde';},true);
-document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('bAgo');if(b&&gl())b.innerHTML='⚔️ La Garde des Agojié <small style="display:block;font-size:11px;font-weight:600;opacity:.9">EN 3D · classement & tournoi</small>';});})();</script></body></html>
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('bAgo');if(b&&gl())b.innerHTML='⚔️ La Garde des Agojié <small style="display:block;font-size:11px;font-weight:600;opacity:.9">EN 3D · classement & tournoi</small>';});})();</script><script>/* Batailles des missions en 3D : après la préparation, la bataille se joue dans le moteur 3D ; le résultat revient au jeu (repli en 2D si pas de 3D, ou avec ?b2d=1) */
+(function(){function gl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));}catch(e){return false;}}
+var K=['allada','ouidah','abeo','oueme','oyo','nuit','revanche'],fr=null,mus=null,aud=[];
+function launch(){try{if(typeof M==='undefined'||!M||M.arena||K.indexOf(M.key)<0||typeof B==='undefined'||!B||B.phase==='over')return;
+ var al=B.u.filter(function(u){return u.side==='p'&&u.hp>0;}).map(function(u){return u.t;}).join('')||'jjjjf';
+ var q={mode:'mission',m:M.key,d:(typeof diff!=='undefined'&&diff==='royal')?'royal':'dec',al:al,k:M.king||'Agaja'};
+ if(M.key==='revanche'){q.n=(typeof S!=='undefined'&&S.courtBattle&&S.courtBattle.name)||'Révolte';q.y=M.year||'';}
+ var qs=Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k]);}).join('&');
+ try{mus=MUSIC.on;MUSIC.on=false;}catch(e){}aud=[].slice.call(document.querySelectorAll('audio')).filter(function(a){return !a.paused;});aud.forEach(function(a){a.pause();});
+ fr=document.createElement('iframe');fr.src='bataille.html?'+qs;fr.setAttribute('allow','autoplay; fullscreen');
+ fr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2147483000;background:#000';document.body.appendChild(fr);}catch(e){console.warn('3D',e);}}
+window.addEventListener('message',function(e){var d=e.data;if(!d||d.b3d!=='mission'||!fr)return;fr.remove();fr=null;
+ try{if(mus!==null)MUSIC.on=mus;}catch(x){}aud.forEach(function(a){try{a.play();}catch(x){}});
+ try{document.getElementById('ov').classList.remove('on');}catch(x){}
+ try{var T=M.turns||9,fast=d.secs<=200;B.lost=d.lost|0;B.turn=fast?Math.max(1,T-2):T;if(B.homeMax)B.home=d.won?(fast||d.lost<=1?B.homeMax:Math.floor(B.homeMax/2)):0;
+  if(d.won){B.u.forEach(function(u){if(u.side==='e')u.hp=0;});}
+  battleEnd(!!d.won,d.won?'':'anéantie');}catch(x){console.warn(x);}});
+document.addEventListener('click',function(e){if(!e.target||!e.target.closest||!e.target.closest('#pGo'))return;if(!gl()||/[?&]b2d=1/.test(location.search))return;setTimeout(launch,60);},true);})();</script>
+</body></html>

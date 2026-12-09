@@ -4356,7 +4356,25 @@ const TER=[
 const FIN="Béhanzin résista encore plus d'un an. Il se rendit le 15 janvier 1894 et fut exilé en Martinique. Le Danxomè passa sous domination coloniale française, mais la mémoire des Agojié et des rois reste vivante au Bénin.";
 const FAC={aja:[['aja_spear',.45],['aja_club',.35],['aja_bow',.2]],egba:[['egba_spear',.3],['egba_club',.3],['egba_musket',.4]],fr:[['fr_rifle',.5],['fr_bayonet',.5]]};
 function stars(d){const n=Math.round((d-1)/0.35)+1;return '★'.repeat(Math.min(5,n))+'☆'.repeat(Math.max(0,5-n));}
-const GMODE=new URLSearchParams(location.search).get('mode')==='garde';
+const QS=new URLSearchParams(location.search);const GMODE=QS.get('mode')==='garde';
+// ---------- mode « mission » : une bataille de l'histoire lancée depuis le jeu ----------
+const MMODE=QS.get('mode')==='mission',MK=QS.get('m')||'allada',MROY=QS.get('d')==='royal';
+FAC.weme=[['aja_spear',.55],['aja_bow',.45]];FAC.oyo=[['egba_spear',.55],['egba_club',.45]];
+if(MMODE){const MT={
+ allada:()=>Object.assign({},TER[0]),ouidah:()=>Object.assign({},TER[1]),abeo:()=>Object.assign({},TER[2]),
+ oueme:()=>({n:"Vallée de l'Ouémé",y:"vers 1716",d:1.0,k:"Akaba",g:'#5e6a34',g2:'#7a8644',sky:['#24324a','#6a9ab0','#e8dcb0'],trees:'palm',nT:16,river:true,deco:'grass',foe:'weme',boss:{n:"Le chef de guerre du Wémè",look:'aja',weapon:'spear',hat:'chief'}}),
+ oyo:()=>({n:"Abomey",y:"1728",d:1.25,k:"Agaja",g:'#9a4a2a',g2:'#b5603a',sky:['#2a1a2a','#9a4a3a','#e8a060'],trees:'mixed',nT:10,deco:'abomey',foe:'oyo',boss:{n:"Le chef de guerre d'Oyo",look:'egba',weapon:'spear',hat:'chief'}}),
+ nuit:()=>({n:"Marais de Savi (nuit)",y:"vers 1729",d:1.2,k:"Agaja",g:'#33402c',g2:'#44543a',sky:['#02040a','#0a1428','#1a2438'],trees:'palm',nT:18,deco:'grass',foe:'aja',night:true,boss:{n:"Le chef des exilés",look:'aja',weapon:'club',hat:'chief'}}),
+ revanche:()=>Object.assign({},TER[0],{n:QS.get('n')||'Révolte',y:QS.get('y')||'',deco:'grass',boss:{n:'Le chef des révoltés',look:'aja',weapon:'club',hat:'chief'}})};
+ const t=(MT[MK]||MT.allada)();if(QS.get('k'))t.k=QS.get('k');t.d=Math.min(2.6,t.d*(MROY?1.2:1));TER.length=0;TER.push(t);}
+let mStart=0,mAllies=0,mLost=0;
+function mPost(won){const lost=mLost;const msg={b3d:'mission',m:MK,won:!!won,lost,secs:Math.round((performance.now()-mStart)/1000)};
+ try{if(parent&&parent!==window)parent.postMessage(msg,'*');else location.href='index.html';}catch(e){}}
+function mEnd(won){state='over';$('bossbar').classList.remove('on');document.body.classList.remove('duel');const t=TER[0];const lost=mLost;
+ if(won)showPanel('🏆 Victoire !','<b>'+t.n+(t.y?' · '+t.y:'')+'</b><br>Les Agojié du roi '+t.k+' l\'emportent.<br>Guerrières tombées : <b>'+lost+'</b>','Retour au jeu ➜',()=>mPost(true));
+ else showPanel('Tu es tombée…','La bataille de <b>'+t.n+'</b> est perdue.<br>Astuce : donne l\'ordre <b>« Formez le cercle »</b> quand tu es encerclée, et garde le <b>spécial</b> pour les groupes.','Retour au jeu',()=>mPost(false));
+ if(!won){const p=$('panel');let r=p.querySelector('#mRetry');if(!r){r=document.createElement('button');r.id='mRetry';r.textContent='Réessayer ⚔';r.style.marginTop='8px';p.querySelector('button').after(r);}r.style.display='';r.onclick=()=>{p.classList.remove('on');r.style.display='none';start();};}
+ else{const r=document.getElementById('mRetry');if(r)r.style.display='none';}}
 let cauris=0,taps=0,untr=0;
 document.addEventListener('pointerdown',e=>{if(e.isTrusted)taps++;else untr++;},true);
 document.addEventListener('keydown',e=>{if(e.isTrusted)taps++;else untr++;},true);
@@ -4367,7 +4385,7 @@ let terGroup=null;
 function buildTerrain(i){
  if(terGroup)scene.remove(terGroup);terGroup=new T.Group();scene.add(terGroup);const t=TER[i];
  scene.background=ctex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,t.sky[0]);gr.addColorStop(.55,t.sky[1]);gr.addColorStop(1,t.sky[2]);g.fillStyle=gr;g.fillRect(0,0,w,h);});
- scene.fog=new T.Fog(new T.Color(t.sky[2]),28,70);
+ scene.fog=new T.Fog(new T.Color(t.sky[2]),28,70);hemi.intensity=t.night?.5:1.1;sun.intensity=t.night?.7:2.1;if(t.night){scene.fog=new T.Fog(new T.Color('#0b1222'),9,30);sun.color.set(0x9ab4ff);}else sun.color.set(0xffd9a0);
  const tx=ctex(512,512,(g,w,h)=>{g.fillStyle=t.g;g.fillRect(0,0,w,h);for(let k=0;k<5000;k++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':t.g2;g.globalAlpha=.35;g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*4,2+Math.random()*4);}g.globalAlpha=1;});
  tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(14,14);
  const gr=new T.Mesh(new T.PlaneGeometry(160,160),new T.MeshStandardMaterial({map:tx,roughness:1}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;terGroup.add(gr);
@@ -4483,6 +4501,8 @@ const DEF={
  leader:{n:'Cheffe des Agojié',hp:160,atk:16,spd:4.2,rg:1.3,cd:.38,fem:true,look:'agojie',chief:true,weapon:'machete',shield:'gold'},
  agojie:{n:'Agojié',hp:60,atk:9,spd:3.6,rg:1.25,cd:.7,fem:true,look:'agojie',weapon:'machete'},
  fusil:{n:'Agojié fusilière',hp:45,atk:10,spd:3.2,rg:6,cd:2.2,fem:true,ranged:true,look:'agojie',weapon:'musket'},
+ lance:{n:'Agojié lancière',hp:58,atk:9,spd:3.4,rg:1.6,cd:.85,fem:true,look:'agojie',weapon:'spear',shield:0x6a2a18},
+ arc:{n:'Agojié archère',hp:40,atk:8,spd:3.2,rg:7,cd:2.3,fem:true,ranged:true,look:'agojie',weapon:'bow'},
  aja_spear:{n:'Lancier',hp:50,atk:8,spd:3.0,rg:1.6,cd:.9,look:'aja',weapon:'spear',shield:0x7a5530},
  aja_club:{n:'Guerrier',hp:55,atk:9,spd:3.1,rg:1.25,cd:.85,look:'aja',weapon:'club'},
  aja_bow:{n:'Archer',hp:35,atk:7,spd:3.0,rg:7,cd:2.4,ranged:true,look:'aja',weapon:'bow'},
@@ -4506,7 +4526,7 @@ function dealDmg(a,b,mul,heavy){if(b.ko)return;let dmg=a.d.atk*mul*(a.atkM||1)*(
  if(order==='circle'&&b.side==='p'&&b!==leader)dmg*=.65;if(b===leader)dmg*=(a===boss?.27:.5);else if(b.side==='p')dmg*=.8;if(b===leader&&!b.blocking)hitFlash();
  b.hp-=dmg;sfx(heavy?'heavy':'hit');if(a===leader){energy=Math.min(100,energy+7);}
  if(b===leader&&!b.ko)shake=Math.max(shake,.15);
- if(b.hp<=0){b.ko=true;b.koT=0;if(b.side==='e'){if(GMODE)cauris+=b===boss?10:1;score+=Math.round((b===boss?50:5)*TD());if(a===leader)energy=Math.min(100,energy+10);}if(b===boss){slow=.25;setTimeout(()=>slow=1,1000);}}}
+ if(b.hp<=0){b.ko=true;b.koT=0;if(b.side==='p'&&b!==leader)mLost++;if(b.side==='e'){if(GMODE)cauris+=b===boss?10:1;score+=Math.round((b===boss?50:5)*TD());if(a===leader)energy=Math.min(100,energy+10);}if(b===boss){slow=.25;setTimeout(()=>slow=1,1000);}}}
 function resolve(u){const a=ATK[u.act];
  if(u.act==='spin'){U.forEach(o=>{if(o.side!==u.side&&!o.ko&&dist(u,o)<2.4)dealDmg(u,o,a.mul,true);});shake=.4;return;}
  if(u.act==='shoot'){const t=u.tgt;sfx('shot');const mz=new T.Vector3(u.x+Math.cos(u.face)*.6,1.45,u.z-Math.sin(u.face)*.6);smoke(mz);if(t&&!t.ko&&dist(u,t)<=u.d.rg+.5){if(Math.random()<.75)dealDmg(u,t,1,false);}return;}
@@ -4530,7 +4550,7 @@ function act(k){if(state!=='play'||!leader||leader.ko)return;
  if(k==='A')startAtk(leader,'strike');else if(k==='B')startAtk(leader,'kick');else if(k==='S'&&energy>=100){if(startAtk(leader,'spin')){energy=0;sfx('drum');}}}
 // ---------- waves ----------
 function spawnWave(){if(GMODE)return gWave();wave++;const n=2+wave+Math.round((TD()-1)*3);const cx=leader.x,cz=leader.z;
- const allies=U.filter(u=>u.side==='p'&&!u.ko&&u!==leader).length;for(let i=allies;i<4;i++){const a=Math.random()*6.283;unit(i%3===2?'fusil':'agojie','p',leader.x+Math.cos(a)*2.2,leader.z+Math.sin(a)*2.2);}if(allies<4)toast('🛡 '+(4-allies)+' guerrière(s) en renfort');
+ const allies=U.filter(u=>u.side==='p'&&!u.ko&&u!==leader).length;const tgt=MMODE?Math.min(3,mAllies):4;for(let i=allies;i<tgt;i++){const a=Math.random()*6.283;unit(i%3===2?'fusil':'agojie','p',leader.x+Math.cos(a)*2.2,leader.z+Math.sin(a)*2.2);}if(allies<tgt)toast('🛡 '+(4-allies)+' guerrière(s) en renfort');
  const n1=Math.ceil(n/2);setTimeout(()=>{if(state!=='play'||mode!=='battle')return;for(let i=n1;i<n;i++)spawnFoe(cx,cz);},7000);
  for(let i=0;i<n1;i++)spawnFoe(cx,cz);
  banner('Vague '+wave+' / 3',terLabel(ter%TER.length)+' · roi '+TER[ter%TER.length].k+' · '+stars(TD()),1500);sfx('drum');pendingT=performance.now()+7200;}
@@ -4667,15 +4687,16 @@ function loop(){const now=performance.now();let dt=Math.min(.05,(now-last)/1000)
   U.forEach(u=>updUnit(u,dt));U=U.filter(u=>!u.gone);shells(dt);separate();hud();camera(dt);
   if(state==='play'){
    if(leader.ko&&GMODE){state='over';setTimeout(()=>{showPanel('La Garde est tombée…','Tu as tenu <b>'+Math.max(0,wave-1)+' vague(s)</b> · '+TER[ter].n+' ('+TER[ter].y+').<div id="lb">Envoi du score…</div>','Rejouer',()=>start());gEnd();},1300);}
+   else if(leader.ko&&MMODE){state='over';setTimeout(()=>mEnd(false),1300);}
    else if(leader.ko){state='over';setTimeout(()=>{showPanel('Tu es tombée…','Tu es tombée à <b>'+terLabel(ter%TER.length)+'</b>, après '+ter+' bataille(s) gagnée(s) · '+score+' points.<br>Astuce : donne l\'ordre <b>« Formez le cercle »</b> quand tu es encerclée, et garde le <b>spécial</b> pour les groupes.<div id="lb">Classement…</div>','Recommencer',()=>start());lbFill(ter);},1300);}
    else if(mode==='battle'&&performance.now()>pendingT&&!U.some(u=>u.side==='e'&&!u.ko)){if(GMODE){if((wave+1)%10===0){wave++;gPing();spawnBoss();}else spawnWave();}else if(wave<3)spawnWave();else spawnBoss();}
-   else if(mode==='duel'&&boss&&boss.ko){state='wait';setTimeout(()=>{if(leader.F.mixer)leader.F.play(mx('MX_Power')?'MX_Power':'Dance_Loop',{loop:false});else pose(leader.F,P.win,1);if(GMODE)gNext();else nextTerrain();},1600);}}}
+   else if(mode==='duel'&&boss&&boss.ko){state='wait';setTimeout(()=>{if(leader.F.mixer)leader.F.play(mx('MX_Power')?'MX_Power':'Dance_Loop',{loop:false});else pose(leader.F,P.win,1);if(GMODE)gNext();else if(MMODE)mEnd(true);else nextTerrain();},1600);}}}
  for(let i=fx.length-1;i>=0;i--){const m=fx[i];m.userData.l-=dt;m.userData.v.y-=9*dt;m.position.addScaledVector(m.userData.v,dt);m.material.opacity=Math.max(0,m.userData.l*1.6);if(m.userData.l<=0){scene.remove(m);fx.splice(i,1);}}
  renderer.render(scene,cam);requestAnimationFrame(loop);}
 function start(){U.forEach(u=>scene.remove(u.F.root));U=[];boss=null;ter=0;wave=0;score=0;energy=0;cauris=0;taps=0;untr=0;mode='battle';order='follow';
  $('bossbar').classList.remove('on');document.body.classList.remove('duel');buildTerrain(ter);
- leader=unit('leader','p',0,0);for(let i=0;i<5;i++)unit(i<4?'agojie':'fusil','p',Math.cos(i)*2,Math.sin(i)*2);
- document.querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('on',b.dataset.o==='follow'));state='play';spawnWave();onlineStart();}
+ leader=unit('leader','p',0,0);if(MMODE){const al=(QS.get('al')||'jjjjf').slice(0,7);mAllies=al.length;mLost=0;[...al].forEach((c,i)=>unit({f:'fusil',g:'lance',a:'arc'}[c]||'agojie','p',Math.cos(i)*2,Math.sin(i)*2));mStart=performance.now();}else for(let i=0;i<5;i++)unit(i<4?'agojie':'fusil','p',Math.cos(i)*2,Math.sin(i)*2);
+ document.querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('on',b.dataset.o==='follow'));state='play';spawnWave();if(!MMODE)onlineStart();}
 $('start').onclick=()=>{ac();try{music.play().catch(()=>{});}catch(e){}$('menu').classList.remove('on');start();};
 $('q').onclick=()=>{LOW=!LOW;renderer.setPixelRatio(LOW?1:Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=!LOW;$('q').textContent=LOW?'Qualité : basse':'Qualité : haute';};$('q').textContent=LOW?'Qualité : basse':'Qualité : haute';
 // ---------- vrais corps humains (Quaternius Universal Animation Library, CC0) ----------
@@ -4804,6 +4825,7 @@ function animHuman(u,dt){const F=u.F;if(window.__nona_&&u===leader){F.mixer.upda
   else F.play(M?(gun?'MX_RifleIdle':'MX_Idle'):(u.d.ranged?'Pistol_Idle_Loop':'Sword_Idle'),{fade:.25});}
  F.mixer.update(dt);}
 
+if(MMODE){const t=TER[0];document.title='Danxomè · '+t.n+' en 3D';const c=$('menu').querySelector('.card');const ps=c.querySelectorAll('p');if(ps[0])ps[0].innerHTML='<b>'+t.n+(t.y?' · '+t.y:'')+'</b> · roi '+t.k+'<br>Tu es la <b>cheffe des Agojié</b>. Repousse <b>3 vagues</b>, puis affronte en duel <b>'+t.boss.n+'</b>.<br>Difficulté : <b style="color:#f0b429">'+stars(t.d)+'</b>';const sub=c.querySelector('div');if(sub)sub.textContent='Bataille historique · 3D';document.querySelectorAll('#menu a,.proto a').forEach(a=>{a.textContent='← Retour au jeu';a.onclick=e=>{e.preventDefault();mPost(false);};});}
 if(GMODE){document.title='Danxomè · La Garde éternelle 3D';const c=$('menu').querySelector('.card');const ps=c.querySelectorAll('p');if(ps[0])ps[0].innerHTML='Tu es la <b>cheffe des Agojié</b>. Tiens le plus de <b>vagues</b> possible. Toutes les <b>10 vagues</b> : un boss historique, puis un nouveau terrain de l\'histoire. Gagne des <b>🐚 cauris</b> et achète des renforts. Ton score compte pour le <b>classement</b> et le <b>tournoi</b>.';const sub=c.querySelector('div');if(sub)sub.textContent='La Garde éternelle · 3D';
  const o=$('orders');const bb=document.createElement('button');bb.textContent='🛡 +1 · 20🐚';bb.onclick=e=>{e.stopPropagation();gBuy();};o.appendChild(bb);
  window.addEventListener('keydown',e=>{if(e.key==='4')gBuy();});}
