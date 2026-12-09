@@ -466,4 +466,7 @@ enemyTurn=async function(){
 };
 setInterval(function(){try{bar();check();}catch(e){}},700);
 }catch(e){}})();
-</script></body></html>
+</script><script>/* Garde éternelle en 3D : le bouton ouvre la version 3D (repli en 2D si le téléphone ne gère pas la 3D) */
+(function(){function gl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));}catch(e){return false;}}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#bAgo');if(!b)return;if(!gl()||/[?&]garde2d=1/.test(location.search))return;e.preventDefault();e.stopPropagation();location.href='bataille.html?mode=garde';},true);
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('bAgo');if(b&&gl())b.innerHTML='⚔️ La Garde des Agojié <small style="display:block;font-size:11px;font-weight:600;opacity:.9">EN 3D · classement & tournoi</small>';});})();</script></body></html>
