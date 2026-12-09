@@ -9,6 +9,15 @@ header('X-Content-Type-Options: nosniff');
 // CORS : autorise le jeu servi depuis jeudanxome.com (GitHub Pages)
 $o=$_SERVER['HTTP_ORIGIN']??'';if(in_array($o,['https://jeudanxome.com','https://www.jeudanxome.com'],true)){header('Access-Control-Allow-Origin: '.$o);header('Vary: Origin');header('Access-Control-Allow-Methods: GET, POST, OPTIONS');header('Access-Control-Allow-Headers: Content-Type');header('Access-Control-Max-Age: 86400');}
 if(($_SERVER['REQUEST_METHOD']??'')==='OPTIONS'){http_response_code(204);exit;}
+// Batailles 3D : bataille.html n'est pas dans la liste du script de mise à jour du serveur ;
+// l'API la récupère elle-même depuis le dépôt public à chaque nouvelle version (une seule fois).
+(function(){$d=__DIR__;$v=trim((string)@file_get_contents($d.'/version.txt'));if($v==='')return;
+  $mk=$d.'/.b3d_version';if(@file_get_contents($mk)===$v&&is_file($d.'/bataille.html'))return;
+  if(is_file($d.'/.b3d_lock')&&time()-filemtime($d.'/.b3d_lock')<120)return;@touch($d.'/.b3d_lock');
+  $ctx=stream_context_create(['http'=>['timeout'=>20],'https'=>['timeout'=>20]]);
+  $h=@file_get_contents('https://raw.githubusercontent.com/akiyobabatounde-dotcom/danxome-web/main/bataille.html?v='.$v,false,$ctx);
+  if($h!==false&&strlen($h)>1000000&&strpos($h,'Batailles 3D')!==false){@file_put_contents($d.'/bataille.html.tmp',$h);@rename($d.'/bataille.html.tmp',$d.'/bataille.html');@file_put_contents($mk,$v);}
+  @unlink($d.'/.b3d_lock');})();
 // Fichier de vérification Android (Digital Asset Links) servi pour /.well-known/assetlinks.json (voir .htaccess)
 if (isset($_GET['assetlinks'])) {
   header('Cache-Control: public, max-age=3600');
