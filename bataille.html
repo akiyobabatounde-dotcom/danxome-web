@@ -4427,7 +4427,7 @@ function decor(t){
 // ---------- palais (le palais ennemi à prendre, ou le palais d'Abomey à défendre) ----------
 let PAL=null;
 function label(txt,col){const c=document.createElement('canvas');c.width=640;c.height=100;const g=c.getContext('2d');g.font='bold 46px system-ui,sans-serif';g.textAlign='center';const w=Math.min(620,g.measureText(txt).width+44);g.fillStyle='rgba(20,13,10,.78)';g.fillRect(320-w/2,10,w,80);g.strokeStyle=col;g.lineWidth=5;g.strokeRect(320-w/2,10,w,80);g.fillStyle='#fff';g.fillText(txt,320,66);
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true,fog:false}));sp.scale.set(9.6,1.5,1);sp.renderOrder=10;return sp;}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true,fog:false}));sp.scale.set(6.4,1,1);sp.userData.lbl=1;sp.renderOrder=10;return sp;}
 function palace(t){PAL=null;const p=t.pal;if(!p)return;const g=new T.Group();
  const D=(c,r)=>new T.MeshStandardMaterial({color:c,roughness:r??.95,flatShading:true});
  const earth=D(0xa0502e),earth2=D(0x8a4026),thatch=D(0xb89a58),wood=D(0x4a2c16),white=D(0xe8dcc8,.8);

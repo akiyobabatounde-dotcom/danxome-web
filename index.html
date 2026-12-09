@@ -466,10 +466,11 @@ enemyTurn=async function(){
 };
 setInterval(function(){try{bar();check();}catch(e){}},700);
 }catch(e){}})();
-</script><script>/* Garde éternelle en 3D : le bouton ouvre la version 3D (repli en 2D si le téléphone ne gère pas la 3D) */
+</script><script>/* Toutes les batailles sont en 3D (plus de version 2D) */
+window.no3d=function(){var o=document.getElementById('no3dOv');if(!o){o=document.createElement('div');o.id='no3dOv';o.style.cssText='position:fixed;inset:0;z-index:2147483001;background:#000d;display:flex;align-items:center;justify-content:center;padding:22px';o.innerHTML='<div style="background:#1f1a16;border:2px solid #f0b429;border-radius:10px;padding:20px;max-width:360px;text-align:center;color:#f3ead8;font-family:inherit"><h3 style="color:#f0b429;margin-bottom:8px">Batailles en 3D</h3><p style="font-size:16px;line-height:1.4;margin-bottom:14px">Ton téléphone ne gère pas la 3D. Les batailles de Danxomè se jouent uniquement en 3D.<br><br>Essaie de mettre à jour Chrome, ou joue sur un autre téléphone. Les décisions du roi, le Défi du jour et le Duel restent jouables.</p><button class="btn" style="width:100%">D\'accord</button></div>';o.querySelector('button').onclick=function(){o.remove();};document.body.appendChild(o);}};
 (function(){function gl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));}catch(e){return false;}}
-document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#bAgo');if(!b)return;if(!gl()||/[?&]garde2d=1/.test(location.search))return;e.preventDefault();e.stopPropagation();location.href='bataille.html?mode=garde';},true);
-document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('bAgo');if(b&&gl())b.innerHTML='⚔️ La Garde des Agojié <small style="display:block;font-size:11px;font-weight:600;opacity:.9">EN 3D · classement & tournoi</small>';});})();</script><script>/* Batailles des missions en 3D : après la préparation, la bataille se joue dans le moteur 3D ; le résultat revient au jeu (repli en 2D si pas de 3D, ou avec ?b2d=1) */
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#bAgo');if(!b)return;e.preventDefault();e.stopPropagation();if(!gl()){no3d();return;}location.href='bataille.html?mode=garde';},true);
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('bAgo');if(b)b.innerHTML='⚔️ La Garde des Agojié <small style="display:block;font-size:11px;font-weight:600;opacity:.9">EN 3D · classement & tournoi</small>';});})();</script><script>/* Batailles des missions en 3D : après la préparation, la bataille se joue dans le moteur 3D ; le résultat revient au jeu (3D uniquement) */
 (function(){function gl(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));}catch(e){return false;}}
 var K=['allada','ouidah','abeo','oueme','oyo','nuit','revanche'],fr=null,mus=null,aud=[];
 function launch(){try{if(typeof M==='undefined'||!M||M.arena||K.indexOf(M.key)<0||typeof B==='undefined'||!B||B.phase==='over')return;
@@ -486,5 +487,5 @@ window.addEventListener('message',function(e){var d=e.data;if(!d||d.b3d!=='missi
  try{var T=M.turns||9,fast=d.secs<=200;B.lost=d.lost|0;B.turn=fast?Math.max(1,T-2):T;if(B.homeMax)B.home=d.won?(fast||d.lost<=1?B.homeMax:Math.floor(B.homeMax/2)):0;
   if(d.won){B.u.forEach(function(u){if(u.side==='e')u.hp=0;});}
   battleEnd(!!d.won,d.won?'':'anéantie');}catch(x){console.warn(x);}});
-document.addEventListener('click',function(e){if(!e.target||!e.target.closest||!e.target.closest('#pGo'))return;if(!gl()||/[?&]b2d=1/.test(location.search))return;setTimeout(launch,60);},true);})();</script>
+document.addEventListener('click',function(e){if(!e.target||!e.target.closest||!e.target.closest('#pGo'))return;if(!gl()){e.preventDefault();e.stopPropagation();no3d();return;}if(typeof M!=='undefined'&&M&&M.arena){e.preventDefault();e.stopPropagation();location.href='bataille.html?mode=garde';return;}setTimeout(launch,60);},true);})();</script>
 </body></html>
