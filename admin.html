@@ -44,6 +44,11 @@ th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;let
 
 <div class="kpis" id="kpis"></div>
 
+<div class="card" id="lvCard" style="border-color:#c4282b"><div class="row"><h2>🔴 Lives TikTok · Défi des Vagues</h2><span class="sp"></span><span class="mute" id="lvState">…</span></div>
+ <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="pri" id="lvOpen">▶ Ouvrir une manche (nouveau live)</button><button class="ghost" id="lvClose">⏹ Fermer la manche</button><button class="ghost" id="lvCode">🔄 Nouveau code</button><a class="ghost" href="https://jeudanxome.com/live-ecran.html?prix=3000" target="_blank" style="padding:8px 12px;border-radius:10px;text-decoration:none">📺 Écran du live</a></div>
+ <div class="kpis" id="lvKpis" style="margin-top:10px"></div>
+ <div class="scroll"><table id="lvTop"></table></div>
+ <p class="mute" style="margin:8px 0 0">Annonce le <b>code</b> pendant le live (ne montre jamais cette page à l'écran). Ferme la manche au bout d'une heure : le 1er du classement gagne. Les joueurs s'inscrivent sur jeudanxome.com/live.</p></div>
 <div class="card" id="trCard" style="border-color:var(--gold)"><div class="row"><h2>🏆 Tournoi du 23 décembre · inscrits</h2><span class="sp"></span><span class="mute" id="trInfo"></span>
  <input id="tq" placeholder="Rechercher un inscrit…" style="min-width:180px"><button class="pri" id="trCsv">⬇ Exporter les inscrits (CSV)</button><a class="ghost" href="/tournoi-ecran.html?regie" target="_blank" style="padding:8px 12px;border-radius:10px;text-decoration:none">🎛 Régie du tournoi</a></div>
  <div class="kpis" id="trKpis" style="margin-top:10px"></div>
@@ -106,7 +111,7 @@ async function load(silent){
   $('err').textContent=silent?'':'Chargement…';
   let r;try{r=await fetch(API+'?a=admin&key='+encodeURIComponent(KEY)+'&_='+Date.now(),{cache:'no-store'}).then(x=>x.json())}catch(e){r={ok:false,error:'connexion impossible'}}
   if(!r.ok){if(silent){try{localStorage.removeItem('dx_admin');sessionStorage.removeItem('dx_admin')}catch(e){};$('err').textContent='';$('login').hidden=false;return}$('err').textContent=r.error==='clé invalide'?'Clé incorrecte.':'Erreur : '+r.error;$('login').hidden=false;$('app').hidden=true;return}
-  D=r;$('login').hidden=true;$('app').hidden=false;render();loadTr();
+  D=r;$('login').hidden=true;$('app').hidden=false;render();loadTr();lvLoad();
   clearInterval(timer);timer=setInterval(()=>load(true),30000);
 }
 function pushInfo(){const P=D.push||{envois:[]};let el=$('pushCard');if(!el){el=document.createElement('section');el.id='pushCard';el.className='card';$('kpis').after(el)}
@@ -225,4 +230,22 @@ function tr(){
 }
 $('tq').oninput=tr;
 $('trCsv').onclick=()=>csv('inscrits_tournoi',['Pseudo','Prénom','Ville','Université / filière','WhatsApp','Inscrit le'],trF().map(x=>[x.pseudo,x.prenom,x.city,x.univ,x.wa,dt(x.at)]));
+
+/* ---- Lives TikTok ---- */
+let LV=null;
+async function lvLoad(){let r;try{r=await fetch(API+'?a=tadmin&key='+encodeURIComponent(KEY)+'&_='+Date.now(),{cache:'no-store'}).then(x=>x.json())}catch(e){r={ok:false}}
+ let c;try{c=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'tlive',key:KEY})}).then(x=>x.json())}catch(e){c={ok:false}}
+ if(!r.ok||!c.ok){$('lvState').textContent='Impossible de charger le live.';return}LV={r,c};lvRender()}
+function lvRender(){const {r,c}=LV,s=r.state||{};const open=!!c.open;const now=c.now||Date.now()/1000;
+ const el=s.start?Math.max(0,Math.floor(((open?now:(s.end||now))-s.start)/60)):0;
+ $('lvState').innerHTML=open?'<b style="color:#2fbf6a">● MANCHE OUVERTE</b> depuis '+el+' min'+(el>=60?' · <b style="color:#ff8a7a">l\'heure est passée : ferme la manche</b>':''):(s.start?'Manche fermée ('+el+' min)':'Aucune manche ouverte');
+ $('lvKpis').innerHTML=[[open?(c.code||'—'):'—','code à annoncer'],[c.presents||0,'joueurs dans la manche'],[(r.classement||[]).length,'joueurs classés'],[c.inscrits||0,'inscrits au total']].map(([v,l])=>`<div class="kpi"><b style="${l==='code à annoncer'?'font-size:34px;letter-spacing:6px;color:var(--gold)':''}">${esc(v)}</b><span>${l}</span></div>`).join('');
+ const L=(r.classement||[]).slice(0,10);
+ $('lvTop').innerHTML='<tr><th>#</th><th>Pseudo</th><th>Ville</th><th>Vagues</th><th>Prénom</th><th>WhatsApp</th></tr>'+(L.length?L.map((x,i)=>`<tr${i===0?' style="background:#3a2a0a"':''}><td>${i===0?'🏆':i+1}</td><td><b>${esc(x.pseudo)}</b></td><td>${esc(x.city)}</td><td><b>${esc(x.value)}</b></td><td>${esc(x.prenom||'')}</td><td>${x.wa?`<a href="https://wa.me/${esc(String(x.wa).replace(/[^0-9]/g,'').replace(/^(?!229)/,'229'))}" target="_blank">${esc(x.wa)}</a>`:'<span class="mute">—</span>'}</td></tr>`).join(''):'<tr><td colspan="6" class="mute">Pas encore de score dans cette manche.</td></tr>');
+ $('lvOpen').disabled=open;$('lvClose').disabled=!open;$('lvCode').disabled=!open;}
+async function lvCtl(op){if(op==='open'&&!confirm('Ouvrir une nouvelle manche ? Le classement repart à zéro et un nouveau code est créé.'))return;if(op==='close'&&!confirm('Fermer la manche ? Les parties suivantes ne compteront plus.'))return;
+ let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'tctl',key:KEY,op})}).then(x=>x.json())}catch(e){r={ok:false,error:'Pas de connexion'}}
+ if(!r.ok){alert(r.error||'Erreur');return}lvLoad()}
+$('lvOpen').onclick=()=>lvCtl('open');$('lvClose').onclick=()=>lvCtl('close');$('lvCode').onclick=()=>lvCtl('code');
+setInterval(()=>{if(KEY&&!$('app').hidden)lvLoad()},15000);
 </script></body></html>
