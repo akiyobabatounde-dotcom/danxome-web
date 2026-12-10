@@ -338,7 +338,7 @@ case 'tjoin':
   $q=$db->prepare("SELECT 1 FROM tournoi WHERE player=?");$q->execute([$p['id']]);if(!$q->fetch())fail('Inscris-toi d\'abord au tournoi (formulaire ci-dessus).');
   $c=preg_replace('/\D/','',(string)($in['code']??''));
   $q=$db->prepare("SELECT COUNT(*) FROM tcode WHERE player=? AND at>?");$q->execute([$p['id'],time()-600]);if((int)$q->fetchColumn()>=8)fail('Trop d\'essais. Demande le code à l\'organisateur.',429);
-  if(!hash_equals($T['code'],$c)){$db->prepare("INSERT INTO tcode(player,at) VALUES(?,?)")->execute([$p['id'],time()]);fail('Code incorrect. Regarde l\'écran de la salle.');}
+  if(!hash_equals($T['code'],$c)){$db->prepare("INSERT INTO tcode(player,at) VALUES(?,?)")->execute([$p['id'],time()]);fail('Code incorrect. Vérifie le code annoncé (écran ou live).');}
   $db->prepare("UPDATE tournoi SET joined=? WHERE player=?")->execute([$T['round'],$p['id']]);out(['ok'=>true,'pseudo'=>$p['pseudo']]);
 case 'tlive':
   $T=tstate($db);$per='t'.$T['round'];$r=['ok'=>true,'now'=>time(),'open'=>topen($T),'start'=>$T['start'],'end'=>$T['end'],'grace'=>T_GRACE];

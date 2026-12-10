@@ -107,6 +107,10 @@ ol.rk li.g3{border:.25vw solid var(--bronze)}ol.rk li.g3 .r{color:var(--bronze)}
   <button id="kPub" class="gh">Affichage public seulement</button>
 </div></div>
 
+<script>(function(){var q=new URLSearchParams(location.search);if(!(q.get("mode")==="live"||/\/live-ecran\/?$/.test(location.pathname)))return;window.LIVE=1;
+var s=document.querySelector(".steps");if(s){s.querySelector("img").src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATYAAAE2AQAAAADDx4MEAAACkElEQVR4Xu1aS26DQAx9LkhdEqkHyFHIDXqkqjeDo/QAlYZlJZArfyZEVdIiFYYFfotRPohJ8Oc920OMJZiellwFIK67j6XPBdzlG3CHihVAM4K7ZsxfNePS+8V1/7PHE9CoDUagTQAJuBtqu63Zpwu/f4Qt/G8iohOA/jSRhgZdUDG9JfmMiCIPPcYW9shoeQRzkqhIYplbbLnvbzj0vpKleqpBF+WPsMff2MJfhMU1N52VymUR9JLDWqX34I9S/FEDw5yappohS3/6tB/gXzWb+MESbOF/S7DXvq6gHCJwVeVqkJjwMvW11+872r5WZsx691blilGU47uoP0rlK4sPIJeCWV9VVhQ6f4Q9CtpDnr2EAdpUMVtUCL3rIoj4eIy182luiyhXWOmhTRM3j9ko+KNYfIh9Ve9OhP6spbk0TU4Voz9/WbkuyndtP4j73Yf0qUTgviYmoAYDI7h/nbyBZaI39G5Z/vBU5b1DyWFZ78qr4I9y+coJww3wo/5wfRX8Uc4ekse1d6iLKK2P2lpX8xL8Uc4e3tD1UZR3Ea0mMdHrNXvw732s/1x60VJovkinHtolISKl84r5nZ5jHlU2PnTqoQFhUaFFoXZJ/LPgj5L5SlJVLsi1EnF7ZFj1vn5cLsPR9r3t77q2ze0sexv9kl+xvr/IhFyhIovePoicxVVz+Xhq/X2X4Wj71kCjfcOpRpsmnX/IPCpJVS70LmhTnL8qpK+sXwI0MhAcXpgwyJhWYYPDeiQ0n0fz073+77W/ez1aogWHcbwwe/BHYf6YIQcY6DI8S5aayM+XSDlyifMMpfKVlRk68JhHH7fSygaHoXcL8cfP87vzlDZPCq0c2SufHm1fivPtd7GXH3wDhyvZ8F8rv50AAAAASUVORK5CYII=";s.querySelector("ol").innerHTML='<li>Va sur <b>jeudanxome.com/live</b></li><li>Inscris-toi (gratuit)</li><li>Entre le <b>code du live</b></li><li>Joue à la <b>Garde éternelle</b></li>';}
+document.querySelectorAll(".stats span").forEach(function(x){if(x.textContent==="dans la salle")x.textContent="dans le défi"});
+var p=q.get("prix");var b=document.querySelector("#empty b");if(b)b.textContent=(p&&/^\d{3,6}$/.test(p)?(+p).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g," "):"2 000")+" F à gagner";})();</script>
 <script>
 const API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'api.php':'https://danxome.alwaysdata.net/api.php';
 const $=id=>document.getElementById(id);
@@ -130,7 +134,7 @@ function render(){
   const top=L.top||[];
   const finished=st==='closed'&&(Date.now()/1000+skew)>L.end+L.grace;
   $('title').textContent=finished?'🏆 Podium du tournoi':'Classement en direct';
-  $('empty').classList.toggle('hide',top.length>0);$('emptyTxt').textContent=st==='open'?'Le tournoi est ouvert ! Entre le code de la salle et lance une partie de la Garde éternelle.':'Le tournoi commence bientôt. Inscris-toi et entraîne-toi en attendant !';
+  $('empty').classList.toggle('hide',top.length>0);$('emptyTxt').textContent=window.LIVE?(st==='open'?'Le défi est ouvert ! Entre le code du live et lance une partie de la Garde éternelle.':'Le défi commence bientôt. Inscris-toi sur jeudanxome.com/live'):(st==='open'?'Le tournoi est ouvert ! Entre le code de la salle et lance une partie de la Garde éternelle.':'Le tournoi commence bientôt. Inscris-toi et entraîne-toi en attendant !');
   $('pod').classList.toggle('hide',!(finished&&top.length));$('rk').classList.toggle('hide',finished&&top.length>0);
   if(finished&&top.length){const o=[1,0,2],h=['38vh','48vh','30vh'],c=['var(--argent)','linear-gradient(#f3cf6a,#b8862a)','var(--bronze)'];
     $('pod').innerHTML=o.map((i,k)=>top[i]?`<div><div class="nm">${esc(top[i].pseudo)}</div><div class="sc">${esc(top[i].city)} · ${top[i].value} vagues</div><div class="pz">${PRIX[i]}</div><div class="bar" style="height:${h[k]};background:${c[k]}">${i+1}</div></div>`:'<div></div>').join('');return}

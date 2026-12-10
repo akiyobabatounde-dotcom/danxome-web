@@ -146,6 +146,87 @@ footer{text-align:center;font-size:12.5px;color:var(--gris);margin-top:22px}
   <footer>Organisé par BLESS MAX avec la FNEB · Infos : <a href="https://wa.me/2290146972565">+229 01 46 97 25 65</a><br><a href="privacy.html">Confidentialité</a> · <a href="index.html">Jouer à Danxomè</a></footer>
 </main>
 <div class="kente"></div>
+<template id="liveMain">
+  <div class="pill">LIVE TIKTOK @JEUDANXOME</div>
+  <h1>DANXOMÈ</h1>
+  <div class="sub">L'Héritage des Rois</div>
+  <div class="when">Défi des Vagues · en direct sur TikTok</div>
+  <div class="where">Le plus de vagues en 1 heure gagne · Participation gratuite</div>
+
+  <div class="prize"><small>★ À CHAQUE LIVE ★</small><b>2 000 à 3 000 F à gagner</b></div>
+    <div class="count" id="count">&nbsp;</div>
+
+  <!-- Jour J : entrée du code de la salle -->
+  <section class="card hide" id="salle">
+    <h2>📺 Je suis dans le live</h2>
+    <p style="margin:0">Le défi est ouvert ! Entre le code annoncé dans le live TikTok pour que tes parties comptent.</p>
+    <input class="codein" id="tcode" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+    <div class="err" id="tcodeErr"></div>
+    <button class="btn" id="tcodeGo">Valider le code</button>
+  </section>
+  <section class="card ok hide" id="present">
+    <div class="big">🛡️</div>
+    <h2>Tu es dans le défi !</h2>
+    <p>Joue à la <b>Garde éternelle</b> : ton meilleur score s'affiche en direct dans le live.</p>
+    <a class="btn" href="index.html">▶ Jouer maintenant</a>
+  </section>
+
+  <!-- Formulaire d'inscription -->
+  <section class="card" id="form">
+    <h2>📝 Inscription (une seule fois)</h2>
+    <p style="margin:0 0 4px;font-size:15px">Gratuit. Une fois inscrit, tu es <b>connecté au jeu</b> et tu peux t'entraîner tout de suite.</p>
+    <div id="newProf">
+      <label for="pseudo">Pseudo de joueur <small>(3 à 16 caractères, affiché dans le live)</small></label>
+      <input id="pseudo" maxlength="16" placeholder="Ex. : Agojie229" autocomplete="nickname">
+      <label for="city">Ta ville</label>
+      <select id="city"></select>
+      <div class="me" style="margin-top:14px">🔑 <b>Tu as déjà un profil dans le jeu ?</b> Connecte-toi avec ton code de sauvegarde :
+        <input id="lcode" placeholder="DAN-XXXX-XXXX" maxlength="13" autocapitalize="characters" style="margin-top:8px">
+        <div class="err" id="lerr"></div>
+        <button class="btn ghost" id="lgo" style="margin-top:6px;padding:10px;font-size:15px">Me connecter</button>
+      </div>
+    </div>
+    <div class="me hide" id="haveProf"></div>
+    <label for="prenom">Ton prénom <small>(non affiché publiquement)</small></label>
+    <input id="prenom" maxlength="30" autocomplete="given-name" placeholder="Ex. : Aïcha">
+    <label for="univ">Université, école ou filière <small>(facultatif)</small></label>
+    <input id="univ" maxlength="60" placeholder="Ex. : UAC · FLLAC, Histoire">
+    <label for="wa">Numéro WhatsApp <small>(pour recevoir ton prix par Mobile Money)</small></label>
+    <input id="wa" type="tel" inputmode="tel" maxlength="20" placeholder="Ex. : 01 46 97 25 65" autocomplete="tel">
+    <label class="chk"><input type="checkbox" id="consent"><span>J'accepte d'être contacté sur WhatsApp au sujet des lives et du lancement du jeu. Mon numéro sera supprimé après le lancement du 23 décembre.</span></label>
+    <label class="chk"><input type="checkbox" id="rules"><span>J'ai lu le <a href="#reglement" id="openRules">règlement du défi</a>.</span></label>
+    <div class="err" id="err"></div>
+    <button class="btn" id="go">Je m'inscris</button>
+  </section>
+
+  <!-- Inscription réussie -->
+  <section class="card ok hide" id="done">
+    <div class="big">✅</div>
+    <h2>Inscription réussie !</h2>
+    <p id="doneTxt"></p>
+    <a class="btn" href="index.html">▶ Commencer à jouer</a>
+    <a class="btn ghost" href="https://www.tiktok.com/@jeudanxome" target="_blank" rel="noopener">🎥 Suivre @jeudanxome sur TikTok</a><a id="photoBtn" hidden></a>
+    <a class="btn green" id="shareBtn" target="_blank" rel="noopener">📲 Inviter mes amis sur WhatsApp</a>
+    <p class="note" id="saveCode"></p>
+    <button class="btn ghost" id="edit" style="font-size:14px;padding:9px">Modifier mes informations</button>
+  </section>
+
+  <details id="reglement">
+    <summary>📜 Règlement du Défi des Vagues</summary>
+    <ol>
+      <li>Le défi se joue pendant les lives TikTok de <b>@jeudanxome</b>, avec ton propre téléphone et ta propre connexion internet. La participation est gratuite.</li>
+      <li>Il faut être <b>inscrit</b> avec un profil de joueur, puis entrer le <b>code annoncé dans le live</b> au début du défi.</li>
+      <li>Le défi se joue dans le mode <b>Garde éternelle</b>. Seules comptent les parties commencées pendant l'heure du défi. Ton meilleur score est retenu.</li>
+      <li>En cas d'égalité, le joueur qui a atteint le score en premier passe devant.</li>
+      <li>Le prix du soir est annoncé au début du live. Il est payé au gagnant par <b>Mobile Money sous 24 h</b>, sur le numéro WhatsApp indiqué à l'inscription.</li>
+      <li>Un seul compte par personne. Les parties suspectes (robot, script, triche, comptes multiples) sont exclues. Les comptes de l'organisateur ne participent pas.</li>
+      <li>En cas de litige, la décision de l'organisateur est définitive.</li>
+    </ol>
+  </details>
+
+  <footer>Organisé par BLESS MAX · Infos : <a href="https://wa.me/2290146972565">+229 01 46 97 25 65</a><br><a href="privacy.html">Confidentialité</a> · <a href="index.html">Jouer à Danxomè</a></footer>
+</template>
+<script>const LIVE=/[?&]mode=live\b/.test(location.search)||/\/live\/?$/.test(location.pathname);if(LIVE){document.querySelector("main").innerHTML=document.getElementById("liveMain").innerHTML;document.title="Défi des Vagues · LIVE TikTok · Danxomè";}</script>
 <script>
 const API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'api.php':'https://danxome.alwaysdata.net/api.php';
 const CITIES=['Abomey','Cotonou','Porto-Novo','Ouidah','Parakou','Abomey-Calavi','Bohicon','Natitingou','Djougou','Lokossa','Kandi','Savalou','Dassa-Zoumè','Comè','Allada','Pobè','Malanville','Savè','Kétou','Grand-Popo','Autre ville','Hors du Bénin'];
@@ -163,12 +244,12 @@ $('openRules').onclick=e=>{e.preventDefault();$('reglement').open=true;$('reglem
 $('wa').oninput=()=>{if($('wa').value.trim())$('consent').checked=$('consent').checked};
 
 function renderProf(){const p=getProf();show('newProf',!p);show('haveProf',!!p);
-  if(p)$('haveProf').innerHTML=`👤 Tu es connecté en tant que <b>${esc(p.pseudo)}</b> (${esc(p.city)}). Ce profil sera inscrit au tournoi.`;}
+  if(p)$('haveProf').innerHTML=`👤 Tu es connecté en tant que <b>${esc(p.pseudo)}</b> (${esc(p.city)}). ${LIVE?'Ce profil sera inscrit au défi.':'Ce profil sera inscrit au tournoi.'}`;}
 
 function renderDone(){const p=getProf();if(!p)return;
-  $('doneTxt').innerHTML=`Tu es connecté au jeu en tant que <b>${esc(p.pseudo)}</b>.<br>Entraîne-toi dès maintenant à la <b>Garde éternelle</b> et rendez-vous le <b>mercredi 23 décembre à 10 h</b>, amphi Etisalat.`;
-  $('photoBtn').href='jyserai.html?p='+encodeURIComponent(p.pseudo);
-  const msg=`🏆 Je participe au tournoi Danxomè le mercredi 23 décembre à 10 h, amphi Etisalat (UAC) ! 18 000 F à gagner, entrée gratuite. Inscris-toi et entraîne-toi : https://jeudanxome.com/tournoi.html`;
+  $('doneTxt').innerHTML=`Tu es connecté au jeu en tant que <b>${esc(p.pseudo)}</b>.<br>${LIVE?'Entraîne-toi à la <b>Garde éternelle</b> et rejoins le prochain live sur TikTok <b>@jeudanxome</b>. Ton inscription vaut aussi pour le grand tournoi du 23 décembre.':'Entraîne-toi dès maintenant à la <b>Garde éternelle</b> et rendez-vous le <b>mercredi 23 décembre à 10 h</b>, amphi Etisalat.'}`;
+  if($('photoBtn'))$('photoBtn').href='jyserai.html?p='+encodeURIComponent(p.pseudo);
+  const msg=LIVE?`🔥 Défi des Vagues Danxomè en LIVE sur TikTok @jeudanxome : le plus de vagues en 1 heure gagne le prix du soir ! Gratuit. Inscris-toi : https://jeudanxome.com/live`:`🏆 Je participe au tournoi Danxomè le mercredi 23 décembre à 10 h, amphi Etisalat (UAC) ! 18 000 F à gagner, entrée gratuite. Inscris-toi et entraîne-toi : https://jeudanxome.com/tournoi.html`;
   $('shareBtn').href='https://wa.me/?text='+encodeURIComponent(msg);
   $('saveCode').innerHTML=p.code?`🔑 Ton code de sauvegarde : <span class="code">${esc(p.code)}</span><br>Note-le : il permet de retrouver ton profil sur un autre téléphone.`:'';}
 
@@ -188,6 +269,7 @@ async function refresh(){const p=getProf();INFO=await api('tinfo',p?{id:p.id}:{}
 $('go').onclick=async()=>{const e=$('err');e.textContent='';
   const prenom=$('prenom').value.trim(),wa=$('wa').value.trim(),consent=$('consent').checked;
   if(prenom.length<2){e.textContent='Indique ton prénom.';return}
+  if(LIVE&&!wa){e.textContent='Indique ton numéro WhatsApp : il sert à te payer ton prix si tu gagnes.';return}
   if(wa&&!consent){e.textContent='Coche la case WhatsApp, ou laisse le numéro vide.';return}
   if(!$('rules').checked){e.textContent='Coche la case du règlement pour continuer.';return}
   $('go').disabled=true;$('go').textContent='Inscription en cours…';

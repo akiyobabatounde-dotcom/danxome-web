@@ -1,5 +1,23 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
+<html lang="fr"><head><meta charset="utf-8"><script>/* Coupe tout le son quand le joueur quitte le jeu (autre appli, écran verrouillé, onglet caché) et le remet au retour */
+(function(){if(window.__dxMute)return;window.__dxMute=1;
+var ctxs=[],media=new Set(),pm=[],pc=[],off=false;
+function wrap(n){var A=window[n];if(!A)return;try{var W=function(a,b){var c=new A(a,b);ctxs.push(c);return c};W.prototype=A.prototype;Object.setPrototypeOf(W,A);window[n]=W;}catch(e){}}
+wrap('AudioContext');wrap('webkitAudioContext');
+var P=HTMLMediaElement.prototype,op=P.play;P.play=function(){media.add(this);if(off){try{this.pause()}catch(e){}pm.indexOf(this)<0&&pm.push(this);return Promise.resolve();}return op.apply(this,arguments)};
+function hide(){if(off)return;off=true;pm=[];pc=[];
+ media.forEach(function(m){if(!m.paused){try{m.pause()}catch(e){}pm.push(m)}});
+ document.querySelectorAll('audio,video').forEach(function(m){if(!m.paused&&pm.indexOf(m)<0){try{m.pause()}catch(e){}pm.push(m)}});
+ ctxs.forEach(function(c){if(c.state==='running'){try{c.suspend()}catch(e){}pc.push(c)}});
+ try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function show(){if(!off)return;off=false;
+ pc.forEach(function(c){try{c.resume()}catch(e){}});
+ pm.forEach(function(m){try{var r=op.call(m);r&&r.catch&&r.catch(function(){})}catch(e){}});pm=[];pc=[];}
+document.addEventListener('visibilitychange',function(){document.visibilityState==='hidden'?hide():show()});
+window.addEventListener('pagehide',hide);window.addEventListener('pageshow',function(){document.visibilityState!=='hidden'&&show()});
+window.addEventListener('message',function(e){if(e.data==='dxMute')hide();else if(e.data==='dxUnmute')show();});
+document.addEventListener('visibilitychange',function(){var h=document.visibilityState==='hidden';document.querySelectorAll('iframe').forEach(function(f){try{f.contentWindow.postMessage(h?'dxMute':'dxUnmute','*')}catch(e){}})});
+})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Danxomè · Batailles 3D – Campagne historique</title>
 <meta name="claude:search" content="Prototype jouable d'un jeu de bataille en 3D dans le navigateur. Le joueur dirige une cheffe de guerrières agojié et son escouade avec un joystick et des boutons d'attaque et d'ordres, affronte des vagues d'ennemis puis un boss en duel, et change de terrain après chaque victoire. Style jeu d'action mobile en terre rouge, palmiers et forêts.">
