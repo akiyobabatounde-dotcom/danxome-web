@@ -328,7 +328,7 @@ case 'tinfo':
 case 'tinscr':
   $p=auth($db,$in);
   $pn=trim(preg_replace('/\s+/u',' ',(string)($in['prenom']??'')));if(!preg_match('/^[\p{L}\' \-]{2,30}$/u',$pn))fail('Indique ton prénom (2 à 30 lettres).');
-  $un=trim(preg_replace('/\s+/u',' ',(string)($in['univ']??'')));if(mb_strlen($un,'UTF-8')>60)fail('Université ou filière : 60 caractères au maximum.');
+  $un=trim(preg_replace('/\s+/u',' ',(string)($in['univ']??'')));if(mb_strlen($un,'UTF-8')>60)fail('Université, filière ou profession : 60 caractères au maximum.');
   $wa=preg_replace('/[^0-9+]/','',(string)($in['wa']??''));$ok=!empty($in['consent']);
   if($wa!==''){if(!preg_match('/^\+?[0-9]{8,15}$/',$wa))fail('Numéro WhatsApp invalide. Exemple : 01 46 97 25 65');if(!$ok)fail('Coche la case pour accepter d\'être contacté sur WhatsApp, ou laisse le numéro vide.');}
   $db->prepare("INSERT INTO tournoi(player,prenom,wa,univ,consent,at) VALUES(?,?,?,?,?,?) ON CONFLICT(player) DO UPDATE SET prenom=excluded.prenom,wa=excluded.wa,univ=excluded.univ,consent=excluded.consent")->execute([$p['id'],$pn,$wa,$un,$wa!==''?1:0,time()]);

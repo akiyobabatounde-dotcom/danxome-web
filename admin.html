@@ -226,10 +226,10 @@ function tr(){
   $('trKpis').innerHTML=[[L.length,'inscrits au tournoi'],[auj,"inscrits aujourd'hui"],[wa,'joignables sur WhatsApp'],[villes,'villes représentées']].map(([v,l])=>`<div class="kpi"><b>${fmt(v)}</b><span>${l}</span></div>`).join('');
   $('trInfo').textContent=TR.state&&TR.state.open?'🟢 Manche en cours':'';
   const F=trF();
-  $('trList').innerHTML='<tr><th>#</th><th>Pseudo</th><th>Prénom</th><th>Ville</th><th>Université / filière</th><th>WhatsApp</th><th>Inscrit le</th></tr>'+(F.map((x,i)=>`<tr><td>${F.length-i}</td><td><b>${esc(x.pseudo)}</b></td><td>${esc(x.prenom)}</td><td>${esc(x.city)}</td><td>${esc(x.univ)||'—'}</td><td>${x.wa?`<a href="https://wa.me/${waL(x.wa)}" target="_blank">${esc(x.wa)}</a>`:'—'}</td><td>${dt(x.at)}</td></tr>`).join('')||'<tr><td colspan=7 class="mute">Aucun inscrit pour l\'instant.</td></tr>');
+  $('trList').innerHTML='<tr><th>#</th><th>Pseudo</th><th>Prénom</th><th>Ville</th><th>Université / profession</th><th>WhatsApp</th><th>Inscrit le</th></tr>'+(F.map((x,i)=>`<tr><td>${F.length-i}</td><td><b>${esc(x.pseudo)}</b></td><td>${esc(x.prenom)}</td><td>${esc(x.city)}</td><td>${esc(x.univ)||'—'}</td><td>${x.wa?`<a href="https://wa.me/${waL(x.wa)}" target="_blank">${esc(x.wa)}</a>`:'—'}</td><td>${dt(x.at)}</td></tr>`).join('')||'<tr><td colspan=7 class="mute">Aucun inscrit pour l\'instant.</td></tr>');
 }
 $('tq').oninput=tr;
-$('trCsv').onclick=()=>csv('inscrits_tournoi',['Pseudo','Prénom','Ville','Université / filière','WhatsApp','Inscrit le'],trF().map(x=>[x.pseudo,x.prenom,x.city,x.univ,x.wa,dt(x.at)]));
+$('trCsv').onclick=()=>csv('inscrits_tournoi',['Pseudo','Prénom','Ville','Université / filière / profession','WhatsApp','Inscrit le'],trF().map(x=>[x.pseudo,x.prenom,x.city,x.univ,x.wa,dt(x.at)]));
 
 /* ---- Lives TikTok ---- */
 let LV=null;

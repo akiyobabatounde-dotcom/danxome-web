@@ -153,8 +153,8 @@ $('bHide').onclick=()=>$('regie').classList.add('hide');
 document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&KEY)$('regie').classList.toggle('hide')});
 function csv(name,head,rows){const c=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const t='﻿'+[head,...rows].map(r=>r.map(c).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='danxome_tournoi_'+name+'.csv';a.click()}
 const dt=s=>s?new Date((+s+3600)*1000).toISOString().slice(0,16).replace('T',' '):'';
-$('bIns').onclick=async()=>{const r=await api('tadmin',{key:KEY});if(!r.ok)return alert(r.error);csv('inscrits',['Pseudo','Ville','Prénom','Université / filière','WhatsApp','Inscrit le','Dans la salle'],r.inscrits.map(x=>[x.pseudo,x.city,x.prenom,x.univ,x.wa,dt(x.at),r.state.round&&+x.joined===r.state.round?'oui':'']))};
-$('bRank').onclick=async()=>{const r=await api('tadmin',{key:KEY});if(!r.ok)return alert(r.error);csv('classement',['Rang','Pseudo','Ville','Prénom','Université / filière','WhatsApp','Vagues','Heure'],r.classement.map((x,i)=>[i+1,x.pseudo,x.city,x.prenom,x.univ,x.wa,x.value,dt(x.at)]))};
+$('bIns').onclick=async()=>{const r=await api('tadmin',{key:KEY});if(!r.ok)return alert(r.error);csv('inscrits',['Pseudo','Ville','Prénom','Université / filière / profession','WhatsApp','Inscrit le','Dans la salle'],r.inscrits.map(x=>[x.pseudo,x.city,x.prenom,x.univ,x.wa,dt(x.at),r.state.round&&+x.joined===r.state.round?'oui':'']))};
+$('bRank').onclick=async()=>{const r=await api('tadmin',{key:KEY});if(!r.ok)return alert(r.error);csv('classement',['Rang','Pseudo','Ville','Prénom','Université / filière / profession','WhatsApp','Vagues','Heure'],r.classement.map((x,i)=>[i+1,x.pseudo,x.city,x.prenom,x.univ,x.wa,x.value,dt(x.at)]))};
 
 async function startRegie(k){const r=await api('tadmin',{key:k});if(!r.ok){alert('Clé invalide.');return false}
   KEY=k;try{sessionStorage.setItem('dx_tkey',k)}catch(e){}$('login').classList.add('hide');$('regie').classList.remove('hide');load();return true}
