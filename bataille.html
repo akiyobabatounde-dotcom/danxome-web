@@ -47,6 +47,7 @@ body.duel #orders{opacity:.25;pointer-events:none}
 .card small{display:block;opacity:.75;font-size:12px;margin-top:10px;line-height:1.4}
 #q{margin-top:10px;background:transparent!important;color:#f3ead8!important;border:1px solid #f0b42966!important;box-shadow:none!important;font-size:13px!important;padding:8px!important}
 .proto{position:fixed;left:10px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 132px);font-size:10px;opacity:.6;pointer-events:none}
+@media (orientation:landscape) and (max-height:560px){.top{right:auto;width:min(58%,560px)}#radar{right:calc(8px + env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));width:82px;height:82px}#orders{flex-direction:row;top:auto;transform:none;right:calc(168px + env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}#orders button{width:70px}}
 </style></head><body>
 <div id="stage"></div>
 <div id="hud"><div class="flag"></div>
