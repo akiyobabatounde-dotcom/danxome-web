@@ -337,7 +337,7 @@ case 'tinscr':
 case 'tjoin':
   $p=auth($db,$in);$T=tstate($db);if(!topen($T))fail('Le tournoi n\'est pas ouvert pour le moment.');
   $q=$db->prepare("SELECT 1 FROM tournoi WHERE player=?");$q->execute([$p['id']]);if(!$q->fetch())fail('Inscris-toi d\'abord au tournoi (formulaire ci-dessus).');
-  if(true){$q=$db->prepare("SELECT save FROM players WHERE id=?");$q->execute([$p['id']]);$nc=chaps((string)$q->fetchColumn());if($nc<3)fail('Pour participer au défi, joue d\'abord au moins 3 chapitres de la Saison 1 (tu en as '.$nc.'). L\'histoire du Danxomè avant tout !');}
+  if(false){$q=$db->prepare("SELECT save FROM players WHERE id=?");$q->execute([$p['id']]);$nc=chaps((string)$q->fetchColumn());if($nc<3)fail('Pour participer au défi, joue d\'abord au moins 3 chapitres de la Saison 1 (tu en as '.$nc.'). L\'histoire du Danxomè avant tout !');}
   $c=preg_replace('/\D/','',(string)($in['code']??''));
   $q=$db->prepare("SELECT COUNT(*) FROM tcode WHERE player=? AND at>?");$q->execute([$p['id'],time()-600]);if((int)$q->fetchColumn()>=8)fail('Trop d\'essais. Demande le code à l\'organisateur.',429);
   if(!hash_equals($T['code'],$c)){$db->prepare("INSERT INTO tcode(player,at) VALUES(?,?)")->execute([$p['id'],time()]);fail('Code incorrect. Vérifie le code annoncé (écran ou live).');}

@@ -217,7 +217,6 @@ footer{text-align:center;font-size:12.5px;color:var(--gris);margin-top:22px}
     <ol>
       <li>Le défi se joue pendant les lives TikTok de <b>@jeudanxome</b>, avec ton propre téléphone et ta propre connexion internet. La participation est gratuite.</li>
       <li>Il faut être <b>inscrit</b> avec un profil de joueur, puis entrer le <b>code annoncé dans le live</b> au début du défi.</li>
-      <li>Pour participer, il faut avoir joué <b>au moins 3 chapitres de la Saison 1</b> (l'histoire du Danxomè avant tout !).</li>
       <li>Le défi se joue dans le mode <b>Garde éternelle</b>. Seules comptent les parties commencées pendant l'heure du défi. Ton meilleur score est retenu.</li>
       <li>En cas d'égalité, le joueur qui a atteint le score en premier passe devant.</li>
       <li>Le prix du soir est annoncé au début du live. Il est payé au gagnant par <b>Mobile Money sous 24 h</b>, sur le numéro WhatsApp indiqué à l'inscription.</li>
@@ -256,7 +255,7 @@ function renderDone(){const p=getProf();if(!p)return;
   if($('photoBtn'))$('photoBtn').href='jyserai.html?p='+encodeURIComponent(p.pseudo);
   const msg=LIVE?`🔥 Défi des Vagues Danxomè en LIVE sur TikTok @jeudanxome : le plus de vagues en 1 heure gagne le prix du soir ! Gratuit. Inscris-toi : https://jeudanxome.com/live`:`🏆 Je participe au tournoi Danxomè le mercredi 23 décembre à 10 h, amphi Etisalat (UAC) ! 18 000 F à gagner, entrée gratuite. Inscris-toi et entraîne-toi : https://jeudanxome.com/tournoi.html`;
   $('shareBtn').href='https://wa.me/?text='+encodeURIComponent(msg);
-  if(true){const n=chapN();$('doneTxt').insertAdjacentHTML('beforeend',n>=3?'<br><br>📜 Saison 1 : <b>'+n+' chapitres joués</b> ✅ Tu pourras entrer le code et jouer la Garde éternelle.':'<br><br>📜 <b>Condition pour jouer :</b> avoir joué au moins <b>3 chapitres de la Saison 1</b> pour découvrir l\'histoire du Danxomè (tu en as <b>'+n+'</b>).')}
+  if(false){const n=chapN();$('doneTxt').insertAdjacentHTML('beforeend',n>=3?'<br><br>📜 Saison 1 : <b>'+n+' chapitres joués</b> ✅ Tu pourras entrer le code et jouer la Garde éternelle.':'<br><br>📜 <b>Condition pour jouer :</b> avoir joué au moins <b>3 chapitres de la Saison 1</b> pour découvrir l\'histoire du Danxomè (tu en as <b>'+n+'</b>).')}
   $('saveCode').innerHTML=p.code?`🔑 Ton code de sauvegarde : <span class="code">${esc(p.code)}</span><br>Note-le : il permet de retrouver ton profil sur un autre téléphone.`:'';}
 
 function renderCount(n){$('count').innerHTML=n>0?`<b>${n}</b> joueur${n>1?'s':''} déjà inscrit${n>1?'s':''} 🔥`:'Sois parmi les premiers inscrits !'}
@@ -293,7 +292,7 @@ $('go').onclick=async()=>{const e=$('err');e.textContent='';
 $('edit').onclick=()=>{show('done',false);show('form',true);$('rules').checked=true;};
 
 $('tcodeGo').onclick=async()=>{const p=getProf();$('tcodeErr').textContent='';if(!p)return;
-  $('tcodeGo').disabled=true;if(true){if(chapN()<3){$('tcodeGo').disabled=false;$('tcodeErr').innerHTML='Pour participer, joue d\'abord <b>au moins 3 chapitres de la Saison 1</b> (tu en as '+chapN()+'). <a href="index.html" style="color:var(--or)">▶ Jouer la Saison 1</a>';return}await pushSave(p);}const r=await api('tjoin',{id:p.id,token:p.token,code:$('tcode').value});$('tcodeGo').disabled=false;
+  $('tcodeGo').disabled=true;if(false){if(chapN()<3){$('tcodeGo').disabled=false;$('tcodeErr').innerHTML='Pour participer, joue d\'abord <b>au moins 3 chapitres de la Saison 1</b> (tu en as '+chapN()+'). <a href="index.html" style="color:var(--or)">▶ Jouer la Saison 1</a>';return}await pushSave(p);}const r=await api('tjoin',{id:p.id,token:p.token,code:$('tcode').value});$('tcodeGo').disabled=false;
   if(!r.ok){$('tcodeErr').textContent=r.error;return}
   show('salle',false);show('present',true);};
 
