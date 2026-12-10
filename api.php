@@ -249,6 +249,12 @@ case 'wave':
   if(!$r)out(['ok'=>false]);
   $wt=json_decode((string)$r['wt'],true)?:[];
   if(count($wt)<400&&$n===count($wt)+2){$wt[]=time()-(int)$r['started'];$db->prepare("UPDATE runs SET wt=? WHERE rid=?")->execute([json_encode($wt),$rid]);}
+  // Classement du tournoi / du live en direct : vagues tenues pendant la partie en cours
+  $T=tstate($db);$held=$n-1;
+  if($held>0&&topen($T)&&(int)$r['started']>=$T['start']&&!in_array($p['pkey'],ORGA,true)){
+    $q=$db->prepare("SELECT joined FROM tournoi WHERE player=?");$q->execute([$p['id']]);$jn=$q->fetchColumn();
+    if($jn!==false&&(int)$jn===$T['round'])$db->prepare("INSERT INTO scores(player,mode,period,value,at) VALUES(?,'tournoi',?,?,?) ON CONFLICT(player,mode,period) DO UPDATE SET value=excluded.value,at=excluded.at WHERE excluded.value>scores.value")->execute([$p['id'],'t'.$T['round'],$held,time()]);
+  }
   out(['ok'=>true]);
 case 'defi':
   $db->exec("DELETE FROM scores WHERE mode='defi' AND player IN (SELECT id FROM players WHERE pkey IN ('".implode("','",ORGA)."'))");
