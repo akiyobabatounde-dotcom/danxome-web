@@ -48,7 +48,7 @@ th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;let
  <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="pri" id="lvOpen">▶ Ouvrir une manche (nouveau live)</button><button class="ghost" id="lvClose">⏹ Fermer la manche</button><button class="ghost" id="lvCode">🔄 Nouveau code</button><a class="ghost" href="https://jeudanxome.com/live-ecran.html?prix=3000" target="_blank" style="padding:8px 12px;border-radius:10px;text-decoration:none">📺 Écran du live</a></div>
  <div class="kpis" id="lvKpis" style="margin-top:10px"></div>
  <div class="scroll"><table id="lvTop"></table></div>
- <p class="mute" style="margin:8px 0 0">Annonce le <b>code</b> pendant le live (ne montre jamais cette page à l'écran). Ferme la manche au bout d'une heure : le 1er du classement gagne. Les joueurs s'inscrivent sur jeudanxome.com/live.</p></div>
+ <p class="mute" style="margin:8px 0 0">Annonce le <b>code</b> pendant le live (ne montre jamais cette page à l'écran). Ferme la manche au bout d'une heure : le 1er du classement gagne. Les joueurs s'inscrivent sur jeudanxome.com/live et doivent avoir joué au moins 3 chapitres de la Saison 1 pour entrer le code.</p></div>
 <div class="card" id="trCard" style="border-color:var(--gold)"><div class="row"><h2>🏆 Tournoi du 23 décembre · inscrits</h2><span class="sp"></span><span class="mute" id="trInfo"></span>
  <input id="tq" placeholder="Rechercher un inscrit…" style="min-width:180px"><button class="pri" id="trCsv">⬇ Exporter les inscrits (CSV)</button><a class="ghost" href="/tournoi-ecran.html?regie" target="_blank" style="padding:8px 12px;border-radius:10px;text-decoration:none">🎛 Régie du tournoi</a></div>
  <div class="kpis" id="trKpis" style="margin-top:10px"></div>
@@ -243,9 +243,9 @@ function lvRender(){const {r,c}=LV,s=r.state||{};const open=!!c.open;const now=c
  const L=(r.classement||[]).slice(0,10);
  $('lvTop').innerHTML='<tr><th>#</th><th>Pseudo</th><th>Ville</th><th>Vagues</th><th>Prénom</th><th>WhatsApp</th></tr>'+(L.length?L.map((x,i)=>`<tr${i===0?' style="background:#3a2a0a"':''}><td>${i===0?'🏆':i+1}</td><td><b>${esc(x.pseudo)}</b></td><td>${esc(x.city)}</td><td><b>${esc(x.value)}</b></td><td>${esc(x.prenom||'')}</td><td>${x.wa?`<a href="https://wa.me/${esc(String(x.wa).replace(/[^0-9]/g,'').replace(/^(?!229)/,'229'))}" target="_blank">${esc(x.wa)}</a>`:'<span class="mute">—</span>'}</td></tr>`).join(''):'<tr><td colspan="6" class="mute">Pas encore de score dans cette manche.</td></tr>');
  $('lvOpen').disabled=open;$('lvClose').disabled=!open;$('lvCode').disabled=!open;}
-async function lvCtl(op){if(op==='open'&&!confirm('Ouvrir une nouvelle manche ? Le classement repart à zéro et un nouveau code est créé.'))return;if(op==='close'&&!confirm('Fermer la manche ? Les parties suivantes ne compteront plus.'))return;
+async function lvCtl(op){if(op==='open_live'&&!confirm('Ouvrir une nouvelle manche ? Le classement repart à zéro et un nouveau code est créé.'))return;if(op==='close'&&!confirm('Fermer la manche ? Les parties suivantes ne compteront plus.'))return;
  let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'tctl',key:KEY,op})}).then(x=>x.json())}catch(e){r={ok:false,error:'Pas de connexion'}}
  if(!r.ok){alert(r.error||'Erreur');return}lvLoad()}
-$('lvOpen').onclick=()=>lvCtl('open');$('lvClose').onclick=()=>lvCtl('close');$('lvCode').onclick=()=>lvCtl('code');
+$('lvOpen').onclick=()=>lvCtl('open_live');$('lvClose').onclick=()=>lvCtl('close');$('lvCode').onclick=()=>lvCtl('code');
 setInterval(()=>{if(KEY&&!$('app').hidden)lvLoad()},15000);
 </script></body></html>

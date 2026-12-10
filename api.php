@@ -52,10 +52,11 @@ if(!in_array('iph',$db->query("PRAGMA table_info(runs)")->fetchAll(PDO::FETCH_CO
 // Tournoi de lancement (19 déc. 2026, amphi Etisalat) : session ouverte et fermée par l'organisateur depuis l'écran de régie
 function kvget($db,$k,$d=''){$q=$db->prepare("SELECT v FROM kv WHERE k=?");$q->execute([$k]);$v=$q->fetchColumn();return $v===false?$d:$v;}
 function kvset($db,$k,$v){$db->prepare("INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v")->execute([$k,(string)$v]);}
-function tstate($db){return ['round'=>(int)kvget($db,'t_round','0'),'start'=>(int)kvget($db,'t_start','0'),'end'=>(int)kvget($db,'t_end','0'),'code'=>kvget($db,'t_code','')];}
+function tstate($db){return ['round'=>(int)kvget($db,'t_round','0'),'start'=>(int)kvget($db,'t_start','0'),'end'=>(int)kvget($db,'t_end','0'),'code'=>kvget($db,'t_code',''),'live'=>(int)kvget($db,'t_live','0')];}
 function topen($t){return $t['round']>0&&$t['end']===0;}
 function isadmin($in){return hash_equals(ADMIN_HASH,hash('sha256',(string)($in['key']??'')));}
 const T_GRACE=180; // secondes laissées après la fermeture pour finir la partie en cours
+function chaps($save){$d=json_decode((string)$save,true);if(!is_array($d))return 0;$n=0;foreach(['0','1','2','a0','a1','h0','g0','g1','g2'] as $k){if((int)($d['danxome_cour_s'.$k]??0)>0)$n++;}return $n;}
 function s1done($save){$d=json_decode((string)$save,true);if(!is_array($d))return false;$a=json_decode((string)($d['danxome_succes']??''),true);return is_array($a)&&!empty($a['saison']);}
 // limitation de débit : 90 requêtes par minute et par appareil (IP hachée, jamais stockée en clair)
 $m=intdiv(time(),60);$h=hash('sha256',($_SERVER['REMOTE_ADDR']??'').'|'.date('Y-m-d').'|danxome');
@@ -320,7 +321,7 @@ case 'admin':
   $r['push']=['abonnes'=>(int)$db->query("SELECT COUNT(*) FROM push_subs")->fetchColumn(),'envois'=>$db->query("SELECT * FROM push_log ORDER BY day DESC LIMIT 14")->fetchAll(PDO::FETCH_ASSOC)];
   out($r);
 case 'tinfo':
-  $T=tstate($db);$r=['ok'=>true,'now'=>time(),'open'=>topen($T),'round'=>$T['round'],'start'=>$T['start'],'end'=>$T['end']];
+  $T=tstate($db);$r=['ok'=>true,'now'=>time(),'live'=>$T['live'],'open'=>topen($T),'round'=>$T['round'],'start'=>$T['start'],'end'=>$T['end']];
   $r['inscrits']=(int)$db->query("SELECT COUNT(*) FROM tournoi")->fetchColumn();$r['me']=null;
   if(!empty($in['id'])&&preg_match('/^[a-f0-9]{16}$/',$in['id'])){$q=$db->prepare("SELECT prenom,univ,(wa!='') wa,joined FROM tournoi WHERE player=?");$q->execute([$in['id']]);$m=$q->fetch(PDO::FETCH_ASSOC);
     if($m)$r['me']=['inscrit'=>true,'prenom'=>$m['prenom'],'univ'=>$m['univ'],'wa'=>(bool)$m['wa'],'present'=>$T['round']>0&&(int)$m['joined']===$T['round']];}
@@ -336,6 +337,7 @@ case 'tinscr':
 case 'tjoin':
   $p=auth($db,$in);$T=tstate($db);if(!topen($T))fail('Le tournoi n\'est pas ouvert pour le moment.');
   $q=$db->prepare("SELECT 1 FROM tournoi WHERE player=?");$q->execute([$p['id']]);if(!$q->fetch())fail('Inscris-toi d\'abord au tournoi (formulaire ci-dessus).');
+  if(!empty($T['live'])){$q=$db->prepare("SELECT save FROM players WHERE id=?");$q->execute([$p['id']]);$nc=chaps((string)$q->fetchColumn());if($nc<3)fail('Pour participer au défi, joue d\'abord au moins 3 chapitres de la Saison 1 (tu en as '.$nc.'). L\'histoire du Danxomè avant tout !');}
   $c=preg_replace('/\D/','',(string)($in['code']??''));
   $q=$db->prepare("SELECT COUNT(*) FROM tcode WHERE player=? AND at>?");$q->execute([$p['id'],time()-600]);if((int)$q->fetchColumn()>=8)fail('Trop d\'essais. Demande le code à l\'organisateur.',429);
   if(!hash_equals($T['code'],$c)){$db->prepare("INSERT INTO tcode(player,at) VALUES(?,?)")->execute([$p['id'],time()]);fail('Code incorrect. Vérifie le code annoncé (écran ou live).');}
@@ -349,7 +351,7 @@ case 'tlive':
   out($r);
 case 'tctl':
   if(!isadmin($in))fail('clé invalide',403);$op=(string)($in['op']??'');$T=tstate($db);
-  if($op==='open'){$now=time();kvset($db,'t_round',$now);kvset($db,'t_start',$now);kvset($db,'t_end',0);kvset($db,'t_code',str_pad((string)random_int(0,9999),4,'0',STR_PAD_LEFT));}
+  if($op==='open'||$op==='open_live'){$now=time();kvset($db,'t_live',$op==='open_live'?'1':'0');kvset($db,'t_round',$now);kvset($db,'t_start',$now);kvset($db,'t_end',0);kvset($db,'t_code',str_pad((string)random_int(0,9999),4,'0',STR_PAD_LEFT));}
   elseif($op==='close'){if(topen($T))kvset($db,'t_end',time());}
   elseif($op==='code'){if(topen($T))kvset($db,'t_code',str_pad((string)random_int(0,9999),4,'0',STR_PAD_LEFT));}
   elseif($op==='purge_wa'){$db->exec("UPDATE tournoi SET wa='',consent=0");}
