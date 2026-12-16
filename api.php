@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS tcode(player TEXT,at INTEGER);
 CREATE TABLE IF NOT EXISTS tournoi(player TEXT PRIMARY KEY,prenom TEXT,wa TEXT,univ TEXT,consent INTEGER,at INTEGER,joined INTEGER DEFAULT 0);");
 // Défi 5 000 F : du ven. 27 nov. 2026 0h au dim. 6 déc. 2026 21h (heure du Bénin)
 const ORGA=['bless','bless229','luxe229']; // comptes de l'organisateur : hors concours
-const DEFI_START=1795734000;const DEFI_END=1796587200;const DEFI_MIN_S=8; // secondes minimum par vague
+const DEFI_START=1795734000;const T3D=1796789900; // Garde éternelle passée en 3D (9 déc. 2026)const DEFI_END=1796587200;const DEFI_MIN_S=8; // secondes minimum par vague
 if(!in_array('iph',$db->query("PRAGMA table_info(runs)")->fetchAll(PDO::FETCH_COLUMN,1)))foreach(["ALTER TABLE runs ADD COLUMN wt TEXT","ALTER TABLE runs ADD COLUMN taps INTEGER","ALTER TABLE runs ADD COLUMN untr INTEGER","ALTER TABLE runs ADD COLUMN wd INTEGER","ALTER TABLE runs ADD COLUMN warn TEXT","ALTER TABLE runs ADD COLUMN iph TEXT","ALTER TABLE players ADD COLUMN iph TEXT"] as $sql){try{$db->exec($sql);}catch(Exception $e){}}
 
 // Tournoi de lancement (19 déc. 2026, amphi Etisalat) : session ouverte et fermée par l'organisateur depuis l'écran de régie
@@ -208,6 +208,7 @@ case 'score':
         out(['ok'=>true,'defi'=>$flag===''?'ok':$flag,'tournoi'=>$tf,'dur'=>$dur]);
       }
     }
+    out(['ok'=>true,'ignored'=>'sans_partie']); // anciens records 2D gardés sur le téléphone : plus comptés au classement
   }
   elseif($mode==='jour'){if($v<0||$v>3000||!preg_match('/^\d{1,8}$/',$per))fail('score invalide');}
   elseif($mode==='b3d'){ // Batailles 3D (campagne historique) : partie chronométrée par le serveur
@@ -361,6 +362,14 @@ case 'tctl':
   elseif($op==='close'){if(topen($T))kvset($db,'t_end',time());}
   elseif($op==='code'){if(topen($T))kvset($db,'t_code',str_pad((string)random_int(0,9999),4,'0',STR_PAD_LEFT));}
   elseif($op==='purge_wa'){$db->exec("UPDATE tournoi SET wa='',consent=0");}
+  elseif($op==='reset_inf'){ // ancien classement 2D archivé (récupérable), classement 3D reconstruit depuis les parties
+    $tag='arch'.gmdate('Ymd_His');
+    $n0=(int)$db->query("SELECT COUNT(*) FROM scores WHERE mode='inf' AND period='all'")->fetchColumn();
+    $db->prepare("UPDATE scores SET period=? WHERE mode='inf' AND period='all'")->execute([$tag]);
+    $db->prepare("INSERT INTO scores(player,mode,period,value,at) SELECT player,'inf','all',MAX(value),MAX(ended) FROM runs WHERE ended IS NOT NULL AND value>0 AND started>=? GROUP BY player")->execute([T3D]);
+    $n1=(int)$db->query("SELECT COUNT(*) FROM scores WHERE mode='inf' AND period='all'")->fetchColumn();
+    kvset($db,'inf_reset',$tag);
+    out(['ok'=>true,'archive'=>$tag,'avant'=>$n0,'apres'=>$n1]);}
   else fail('opération inconnue');
   out(['ok'=>true]+tstate($db));
 case 'tadmin':

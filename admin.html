@@ -69,7 +69,7 @@ th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;let
 
 <div class="grid">
  <div class="card"><div class="row"><h2>Joueurs par ville</h2><span class="sp"></span><button class="ghost" data-csv="villes">⬇ CSV</button></div><div id="villes"></div></div>
- <div class="card"><div class="row"><h2>Classement</h2><span class="sp"></span><span class="tabs" id="rkT"><button data-m="inf" class="on">Garde éternelle</button><button data-m="jour">Défi du jour</button></span><button class="ghost" data-csv="classement">⬇ CSV</button></div>
+ <div class="card"><div class="row"><h2>Classement</h2><span class="sp"></span><span class="tabs" id="rkT"><button data-m="inf" class="on">Garde éternelle</button><button data-m="jour">Défi du jour</button></span><button class="ghost" data-csv="classement">⬇ CSV</button><button class="ghost" id="rkReset" title="Archive l'ancien classement 2D et garde seulement les scores de la Garde éternelle en 3D">🔄 Classement à zéro (garder la 3D)</button></div>
   <div class="scroll"><table id="rank"></table></div></div>
 </div>
 
@@ -246,6 +246,9 @@ function lvRender(){const {r,c}=LV,s=r.state||{};const open=!!c.open;const now=c
 async function lvCtl(op){if(op==='open_live'&&!confirm('Ouvrir une nouvelle manche ? Le classement repart à zéro et un nouveau code est créé.'))return;if(op==='close'&&!confirm('Fermer la manche ? Les parties suivantes ne compteront plus.'))return;
  let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'tctl',key:KEY,op})}).then(x=>x.json())}catch(e){r={ok:false,error:'Pas de connexion'}}
  if(!r.ok){alert(r.error||'Erreur');return}lvLoad()}
-$('lvOpen').onclick=()=>lvCtl('open_live');$('lvClose').onclick=()=>lvCtl('close');$('lvCode').onclick=()=>lvCtl('code');
+$('lvOpen').onclick=()=>lvCtl('open_live');
+$('rkReset').onclick=async()=>{if(!confirm("Remettre le classement de la Garde éternelle à zéro ?\n\nL'ancien classement (2D) est archivé, il n'est pas supprimé. Seuls les scores joués en 3D depuis le 9 décembre restent au classement."))return;
+ let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'tctl',key:KEY,op:'reset_inf'})}).then(x=>x.json())}catch(e){r={ok:false,error:'Pas de connexion'}}
+ if(!r.ok){alert(r.error||'Erreur');return}alert('✅ Classement remis à zéro.\nAvant : '+r.avant+' joueurs classés · Maintenant (3D) : '+r.apres+'.\nArchive : '+r.archive);if(typeof load==='function')load();};$('lvClose').onclick=()=>lvCtl('close');$('lvCode').onclick=()=>lvCtl('code');
 setInterval(()=>{if(KEY&&!$('app').hidden)lvLoad()},15000);
 </script></body></html>
