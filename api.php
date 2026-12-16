@@ -46,7 +46,8 @@ CREATE TABLE IF NOT EXISTS tcode(player TEXT,at INTEGER);
 CREATE TABLE IF NOT EXISTS tournoi(player TEXT PRIMARY KEY,prenom TEXT,wa TEXT,univ TEXT,consent INTEGER,at INTEGER,joined INTEGER DEFAULT 0);");
 // Défi 5 000 F : du ven. 27 nov. 2026 0h au dim. 6 déc. 2026 21h (heure du Bénin)
 const ORGA=['bless','bless229','luxe229']; // comptes de l'organisateur : hors concours
-const DEFI_START=1795734000;const T3D=1796789900; // Garde éternelle passée en 3D (9 déc. 2026)const DEFI_END=1796587200;const DEFI_MIN_S=8; // secondes minimum par vague
+const DEFI_START=1795734000;const DEFI_END=1796587200;const DEFI_MIN_S=8; // secondes minimum par vague
+const T3D=1796789900; // Garde éternelle passée en 3D (9 déc. 2026)
 if(!in_array('iph',$db->query("PRAGMA table_info(runs)")->fetchAll(PDO::FETCH_COLUMN,1)))foreach(["ALTER TABLE runs ADD COLUMN wt TEXT","ALTER TABLE runs ADD COLUMN taps INTEGER","ALTER TABLE runs ADD COLUMN untr INTEGER","ALTER TABLE runs ADD COLUMN wd INTEGER","ALTER TABLE runs ADD COLUMN warn TEXT","ALTER TABLE runs ADD COLUMN iph TEXT","ALTER TABLE players ADD COLUMN iph TEXT"] as $sql){try{$db->exec($sql);}catch(Exception $e){}}
 
 // Tournoi de lancement (19 déc. 2026, amphi Etisalat) : session ouverte et fermée par l'organisateur depuis l'écran de régie
