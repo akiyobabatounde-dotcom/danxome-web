@@ -32,6 +32,8 @@ canvas{width:100%;border-radius:12px;margin-top:14px;display:block}
 .src a{color:#c9a54a}
 .s4{margin-top:12px;font-size:14px;background:#2a1d10;border-left:4px solid #e8b13a;padding:10px 12px;border-radius:6px}
 </style></head><body><div class="k"></div>
+<audio id="mus" src="musique-fond.mp3" loop preload="auto"></audio>
+<button id="snd" onclick="toggleSnd()" style="position:fixed;top:14px;right:12px;z-index:9;width:44px;height:44px;border-radius:50%;border:2px solid #e8b13a;background:rgba(18,12,8,.85);color:#e8b13a;font-size:20px;cursor:pointer">🔇</button>
 <div class="wrap">
 
 <section id="s0" class="hero">
@@ -42,7 +44,11 @@ canvas{width:100%;border-radius:12px;margin-top:14px;display:block}
  <div class="tx" style="margin-top:8px">Prince wasangari du Borgou, il s'est levé contre l'impôt de capitation, le travail forcé et la conscription. Revis son histoire, relève le quiz de 14 questions chronométrées et reçois ton certificat de <b class="g">Gardien de la mémoire</b>.</div>
  <button class="btn b1" onclick="go(1)">Commencer l'hommage</button>
  <a class="btn b2" href="index.html">Jouer à Danxomè : L'Héritage des Rois</a>
- <div class="tx" style="margin-top:14px;font-size:14px;color:#ffb09a">Avant-première de la <b>Saison 4 : Les résistances</b></div>
+ <div class="card" style="text-align:left;border-color:#c8281e">
+ <div class="tag" style="color:#ff8a6a">LE JEU COMPLET DE BIO GUÉRA</div>
+ <div class="tx" style="margin-top:6px">Ici, tu découvres son histoire. Dans la <b class="g">Saison 4 : Les résistances</b>, tu la <b>joueras</b> : les cavaliers wasangari, le siège de Bembéréké, Baura.</div>
+ <div style="display:flex;gap:4px;margin-top:12px"><div title="Naissance et conquête (v.1600–1740)" style="flex:1;text-align:center;border:1px solid;border-radius:8px;padding:6px 2px;background:#1f5c3a;color:#fff;border-color:#3fbf7a"><div style="font-weight:900;font-size:15px">S1</div><div style="font-size:9px;line-height:1.1;min-height:10px">Jouable</div></div><div title="Sous l'ombre d'Oyo (1740–1818)" style="flex:1;text-align:center;border:1px solid;border-radius:8px;padding:6px 2px;background:#21180f;color:#a8977a;border-color:#3a2c1c"><div style="font-weight:900;font-size:15px">S2</div><div style="font-size:9px;line-height:1.1;min-height:10px"></div></div><div title="L'apogée (1818–1889)" style="flex:1;text-align:center;border:1px solid;border-radius:8px;padding:6px 2px;background:#21180f;color:#a8977a;border-color:#3a2c1c"><div style="font-weight:900;font-size:15px">S3</div><div style="font-size:9px;line-height:1.1;min-height:10px"></div></div><div title="Les résistances (1889–1920)" style="flex:1;text-align:center;border:1px solid;border-radius:8px;padding:6px 2px;background:#c8281e;color:#fff;border-color:#ff8a6a;transform:scale(1.08)"><div style="font-weight:900;font-size:15px">S4</div><div style="font-size:9px;line-height:1.1;min-height:10px">Bio Guéra</div></div><div title="La colonie (1900–1960)" style="flex:1;text-align:center;border:1px solid;border-radius:8px;padding:6px 2px;background:#21180f;color:#a8977a;border-color:#3a2c1c"><div style="font-weight:900;font-size:15px">S5</div><div style="font-size:9px;line-height:1.1;min-height:10px"></div></div><div title="Indépendance (1960–1990)" style="flex:1;text-align:center;border:1px solid;border-radius:8px;padding:6px 2px;background:#21180f;color:#a8977a;border-color:#3a2c1c"><div style="font-weight:900;font-size:15px">S6</div><div style="font-size:9px;line-height:1.1;min-height:10px"></div></div><div title="Renouveau (depuis 1990)" style="flex:1;text-align:center;border:1px solid;border-radius:8px;padding:6px 2px;background:#21180f;color:#a8977a;border-color:#3a2c1c"><div style="font-weight:900;font-size:15px">S7</div><div style="font-size:9px;line-height:1.1;min-height:10px"></div></div></div>
+</div>
 </section>
 
 <section id="s1" class="hide">
@@ -51,6 +57,26 @@ canvas{width:100%;border-radius:12px;margin-top:14px;display:block}
  <button class="btn b1" id="stNext" onclick="nextStep()">Suivant</button>
 </section>
 
+<section id="sA" class="hide">
+ <div class="card">
+  <div class="tag">AVANT LE QUIZ</div>
+  <div class="st">Crée ton profil de joueur Danxomè</div>
+  <div class="tx">Gratuit, en 10 secondes. Le même profil que dans le jeu : il garde ta progression et te permet de participer au tournoi du 23 décembre.</div>
+  <input id="ps" maxlength="16" placeholder="Ton pseudo (ex. Koffi229)">
+  <select id="ct" style="width:100%;padding:14px;border-radius:12px;border:2px solid #e8b13a;background:#1a120a;color:#fff;font-size:17px;margin-top:10px"><option value="">Ta ville</option><option>Abomey</option><option>Cotonou</option><option>Porto-Novo</option><option>Ouidah</option><option>Parakou</option><option>Abomey-Calavi</option><option>Bohicon</option><option>Natitingou</option><option>Djougou</option><option>Lokossa</option><option>Kandi</option><option>Savalou</option><option>Dassa-Zoumè</option><option>Comè</option><option>Allada</option><option>Pobè</option><option>Malanville</option><option>Savè</option><option>Kétou</option><option>Grand-Popo</option><option>Autre ville</option><option>Hors du Bénin</option></select>
+  <div id="aErr" class="fb" style="color:#ff8a6a"></div>
+  <button class="btn b1" id="aGo" onclick="createAcc()">Créer mon profil et commencer le quiz</button>
+ </div>
+</section>
+<section id="sK" class="hide">
+ <div class="card" style="text-align:center">
+  <div class="tag">PROFIL CRÉÉ</div>
+  <div class="st" id="kPs"></div>
+  <div class="tx">Ton code de sauvegarde (note-le, il te permet de retrouver ton profil sur un autre téléphone) :</div>
+  <div id="kCode" style="font-family:monospace;font-size:26px;font-weight:900;color:#e8b13a;margin:10px 0;letter-spacing:2px"></div>
+  <button class="btn b1" onclick="restartQuiz()">Commencer le quiz</button>
+ </div>
+</section>
 <section id="s2" class="hide">
  <div style="display:flex;justify-content:space-between;align-items:center"><div class="tag" id="qN"></div><div><b id="pts" class="g">0 pts</b> · <span id="tm">15 s</span></div></div><div style="height:8px;background:#2a1d10;border-radius:4px;margin-top:8px;overflow:hidden"><div id="bar" style="height:100%;width:100%;background:linear-gradient(90deg,#c8281e,#e8b13a)"></div></div>
  <div class="card"><div id="qQ" class="st"></div><div id="qO"></div><div id="qF" class="fb"></div></div>
@@ -113,10 +139,23 @@ const QZ=[
 const TIME=15;let tLeft=TIME,tId=null,pts=0;
 let st=0,qi=0,good=0,order=[];
 const $=id=>document.getElementById(id);
-function show(n){['s0','s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('hide',i!==n));scrollTo(0,0)}
-function go(n){if(n===1){st=0;drawStep()}show(n)}
+const SECS=['s0','s1','s2','s3','sA','sK'];function show(n){SECS.forEach((s,i)=>$(s).classList.toggle('hide',i!==n));scrollTo(0,0)}
+const API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'api.php':'https://danxome.alwaysdata.net/api.php';
+async function api(a,d){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({a},d||{}))});return await r.json()}catch(e){return{ok:false,error:'Pas de connexion internet. Réessaie.'}}}
+function getProf(){try{return JSON.parse(localStorage.getItem('danxome_profile')||'null')}catch(e){return null}}
+function setProf(p){try{localStorage.setItem('danxome_profile',JSON.stringify(p));localStorage.setItem('danxome_ville',p.city)}catch(e){}}
+function toQuiz(){const p=getProf();if(p&&p.pseudo){restartQuiz()}else show(4)}
+async function createAcc(){const ps=$('ps').value.trim(),ct=$('ct').value;$('aErr').textContent='';
+ if(ps.length<3){$('aErr').textContent='Choisis un pseudo d\'au moins 3 caractères.';return}if(!ct){$('aErr').textContent='Choisis ta ville.';return}
+ $('aGo').disabled=true;$('aGo').textContent='Création en cours…';
+ const r=await api('register',{pseudo:ps,city:ct});$('aGo').disabled=false;$('aGo').textContent='Créer mon profil et commencer le quiz';
+ if(!r.ok){$('aErr').textContent=r.error||'Erreur, réessaie.';return}
+ const p={id:r.id,token:r.token,code:r.code,pseudo:r.pseudo,city:r.city};setProf(p);$('kPs').textContent='Bienvenue, '+p.pseudo+' !';$('kCode').textContent=p.code||'';show(5)}
+let musOn=false;function toggleSnd(){const m=$('mus');musOn=!musOn;if(musOn){m.volume=.35;m.play().catch(()=>{})}else m.pause();$('snd').textContent=musOn?'🔊':'🔇';try{localStorage.setItem('danxome_son_hommage',musOn?'1':'0')}catch(e){}}
+function startMus(){let pref='1';try{pref=localStorage.getItem('danxome_son_hommage')||'1'}catch(e){}if(pref==='1'&&!musOn)toggleSnd()}
+function go(n){startMus();if(n===1){st=0;drawStep()}show(n)}
 function drawStep(){const s=STEPS[st];$('stY').textContent=s[0];$('stT').textContent=s[1];$('stX').textContent=s[2];$('dots').innerHTML=STEPS.map((_,i)=>`<i class="${i===st?'on':''}"></i>`).join('');$('stNext').textContent=st<STEPS.length-1?'Suivant':'Passer au quiz'}
-function nextStep(){if(st<STEPS.length-1){st++;drawStep()}else{restartQuiz()}}
+function nextStep(){if(st<STEPS.length-1){st++;drawStep()}else{toQuiz()}}
 function restartQuiz(){qi=0;good=0;pts=0;show(2);drawQ()}
 function drawQ(){const q=QZ[qi];$('qN').textContent=`QUESTION ${qi+1} / ${QZ.length}`;$('qQ').textContent=q[0];$('qF').textContent='';$('qNext').classList.add('hide');
  order=q[1].map((_,i)=>i).sort(()=>Math.random()-.5);$('qO').innerHTML=order.map(i=>`<button class="opt" data-i="${i}">${q[1][i]}</button>`).join('');
@@ -127,7 +166,7 @@ function answer(b){clearInterval(tId);const q=QZ[qi],i=b?+b.dataset.i:-1;$('qO')
  $('qNext').textContent=qi<QZ.length-1?'Question suivante':'Voir mon résultat';$('qNext').classList.remove('hide')}
 function nextQ(){if(qi<QZ.length-1){qi++;drawQ()}else{$('score').textContent=pts+' points';$('good').textContent=good+' bonnes réponses sur '+QZ.length;$('scoreTx').textContent=good>=11?'Tu connais l\'histoire de Bio Guéra. Écris ton nom pour recevoir ton certificat.':'Merci d\'avoir rendu hommage à Bio Guéra. Écris ton nom pour recevoir ton certificat.';show(3);try{fetch('api.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'evt',e:'bioguera_quiz',v:good})}).catch(()=>{})}catch(e){}}}
 const IMG=new Image();IMG.src=document.querySelector('#s0 img').src;
-function cert(){const nm=($('nm').value||'').trim()||'Un gardien de la mémoire';const c=$('cv'),g=c.getContext('2d');
+function cert(){const pf=getProf();const nm=($('nm').value||'').trim()||(pf&&pf.pseudo)||'Un gardien de la mémoire';const c=$('cv'),g=c.getContext('2d');
  const gr=g.createRadialGradient(540,520,50,540,600,900);gr.addColorStop(0,'#4a3018');gr.addColorStop(1,'#120c08');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
  const cols=['#1f8a4c','#e8b13a','#c8281e','#120c08'];for(let x=0,i=0;x<1080;x+=[70,70,70,14][i%4],i++){g.fillStyle=cols[i%4];g.fillRect(x,0,[70,70,70,14][i%4],22);g.fillRect(x,1328,[70,70,70,14][i%4],22)}
  g.strokeStyle='#e8b13a';g.lineWidth=4;g.strokeRect(50,60,980,1230);g.lineWidth=1.5;g.strokeRect(64,74,952,1202);
