@@ -152,6 +152,10 @@ async function createAcc(){const ps=$('ps').value.trim(),ct=$('ct').value;$('aEr
  if(!r.ok){$('aErr').textContent=r.error||'Erreur, réessaie.';return}
  const p={id:r.id,token:r.token,code:r.code,pseudo:r.pseudo,city:r.city};setProf(p);$('kPs').textContent='Bienvenue, '+p.pseudo+' !';$('kCode').textContent=p.code||'';show(5)}
 let musOn=false;function toggleSnd(){const m=$('mus');musOn=!musOn;if(musOn){m.volume=.35;m.play().catch(()=>{})}else m.pause();$('snd').textContent=musOn?'🔊':'🔇';try{localStorage.setItem('danxome_son_hommage',musOn?'1':'0')}catch(e){}}
+function musPause(){const m=$('mus');if(m&&!m.paused)m.pause()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)musPause();else if(musOn){const m=$('mus');m.play().catch(()=>{})}});
+addEventListener('pagehide',musPause);addEventListener('freeze',musPause);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&!a.href.startsWith('javascript'))musPause()},true);
 function startMus(){let pref='1';try{pref=localStorage.getItem('danxome_son_hommage')||'1'}catch(e){}if(pref==='1'&&!musOn)toggleSnd()}
 function go(n){startMus();if(n===1){st=0;drawStep()}show(n)}
 function drawStep(){const s=STEPS[st];$('stY').textContent=s[0];$('stT').textContent=s[1];$('stX').textContent=s[2];$('dots').innerHTML=STEPS.map((_,i)=>`<i class="${i===st?'on':''}"></i>`).join('');$('stNext').textContent=st<STEPS.length-1?'Suivant':'Passer au quiz'}
