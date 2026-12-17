@@ -32,7 +32,7 @@ canvas{width:100%;border-radius:12px;margin-top:14px;display:block}
 .src a{color:#c9a54a}
 .s4{margin-top:12px;font-size:14px;background:#2a1d10;border-left:4px solid #e8b13a;padding:10px 12px;border-radius:6px}
 </style></head><body><div class="k"></div>
-<audio id="mus" src="musique-fond.mp3" loop preload="auto"></audio>
+<audio id="mus" src="chant-bio-guera.mp3" loop preload="auto"></audio>
 <button id="snd" onclick="toggleSnd()" style="position:fixed;top:14px;right:12px;z-index:9;width:44px;height:44px;border-radius:50%;border:2px solid #e8b13a;background:rgba(18,12,8,.85);color:#e8b13a;font-size:20px;cursor:pointer">🔇</button>
 <div class="wrap">
 
@@ -66,6 +66,11 @@ canvas{width:100%;border-radius:12px;margin-top:14px;display:block}
   <select id="ct" style="width:100%;padding:14px;border-radius:12px;border:2px solid #e8b13a;background:#1a120a;color:#fff;font-size:17px;margin-top:10px"><option value="">Ta ville</option><option>Abomey</option><option>Cotonou</option><option>Porto-Novo</option><option>Ouidah</option><option>Parakou</option><option>Abomey-Calavi</option><option>Bohicon</option><option>Natitingou</option><option>Djougou</option><option>Lokossa</option><option>Kandi</option><option>Savalou</option><option>Dassa-Zoumè</option><option>Comè</option><option>Allada</option><option>Pobè</option><option>Malanville</option><option>Savè</option><option>Kétou</option><option>Grand-Popo</option><option>Autre ville</option><option>Hors du Bénin</option></select>
   <div id="aErr" class="fb" style="color:#ff8a6a"></div>
   <button class="btn b1" id="aGo" onclick="createAcc()">Créer mon profil et commencer le quiz</button>
+  <div style="margin-top:16px;border-top:1px dashed #e8b13a66;padding-top:12px">
+   <div class="tx" style="margin:0 0 6px">Tu as déjà un profil dans le jeu ? Entre ton code de sauvegarde :</div>
+   <input id="lc" maxlength="13" placeholder="DAN-XXXX-XXXX" style="text-transform:uppercase">
+   <button class="btn" style="margin-top:10px;background:transparent;border:2px solid #e8b13a;color:#e8b13a" onclick="loadAcc()">Retrouver mon profil</button>
+  </div>
  </div>
 </section>
 <section id="sK" class="hide">
@@ -145,6 +150,7 @@ async function api(a,d){try{const r=await fetch(API,{method:'POST',headers:{'Con
 function getProf(){try{return JSON.parse(localStorage.getItem('danxome_profile')||'null')}catch(e){return null}}
 function setProf(p){try{localStorage.setItem('danxome_profile',JSON.stringify(p));localStorage.setItem('danxome_ville',p.city)}catch(e){}}
 function toQuiz(){const p=getProf();if(p&&p.pseudo){restartQuiz()}else show(4)}
+async function loadAcc(){const c=($('lc').value||'').trim().toUpperCase();$('aErr').textContent='';if(!c){$('aErr').textContent='Entre ton code (DAN-XXXX-XXXX).';return}const r=await api('load',{code:c});if(!r.ok){$('aErr').textContent=r.error||'Code introuvable.';return}setProf({id:r.id,token:r.token,code:r.code,pseudo:r.pseudo,city:r.city});restartQuiz()}
 async function createAcc(){const ps=$('ps').value.trim(),ct=$('ct').value;$('aErr').textContent='';
  if(ps.length<3){$('aErr').textContent='Choisis un pseudo d\'au moins 3 caractères.';return}if(!ct){$('aErr').textContent='Choisis ta ville.';return}
  $('aGo').disabled=true;$('aGo').textContent='Création en cours…';
