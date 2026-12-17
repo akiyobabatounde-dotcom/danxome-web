@@ -4626,7 +4626,8 @@ function nearest(u,side,maxD){let b=null,bd=maxD||1e9;U.forEach(o=>{if(o.side!==
 function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 function startAtk(u,type){if(u.act||u.ko||u.hitT>0)return false;u._seq=(u._seq||0)+1;u.act=type;u.actT=0;u.done=false;u.blocking=false;if(type!=='shoot')sfx('whoosh');return true;}
 function dealDmg(a,b,mul,heavy){if(b.ko)return;let dmg=a.d.atk*mul*(a.atkM||1)*(.85+Math.random()*.3);
- if(b.blocking){dmg*=.2;burst(new T.Vector3(b.x,1.4,b.z),0xffe9a0,5);}else{burst(new T.Vector3(b.x,1.3*(b.d.scale||1),b.z),heavy?0xf0b429:0xffffff,heavy?16:8);b.hitT=.28;b.act=null;const k=heavy?1.1:.35;const ang=Math.atan2(b.z-a.z,b.x-a.x);b.x+=Math.cos(ang)*k;b.z+=Math.sin(ang)*k;}
+ const sup=b===boss&&a.side==='p'&&a!==leader;if(sup)dmg*=.35;// appui des guerrières : le chef ennemi reste l'affaire de la cheffe
+ if(b.blocking){dmg*=.2;burst(new T.Vector3(b.x,1.4,b.z),0xffe9a0,5);}else{burst(new T.Vector3(b.x,1.3*(b.d.scale||1),b.z),heavy?0xf0b429:0xffffff,heavy?16:8);if(!sup){b.hitT=.28;b.act=null;}if(!sup){const k=heavy?1.1:.35;const ang=Math.atan2(b.z-a.z,b.x-a.x);b.x+=Math.cos(ang)*k;b.z+=Math.sin(ang)*k;}}
  if(order==='circle'&&b.side==='p'&&b!==leader)dmg*=.65;if(b===leader)dmg*=(a===boss?.27:.5);else if(b.side==='p')dmg*=.8;if(b===leader&&!b.blocking)hitFlash();
  b.hp-=dmg;FX2.hit(a,b,dmg,heavy);sfx(heavy?'heavy':'hit');if(a===leader){energy=Math.min(100,energy+7);}
  if(b===leader&&!b.ko)shake=Math.max(shake,.15);
@@ -4686,7 +4687,7 @@ function spawnBoss(){
  U.forEach(u=>{if(u.side==='e'&&!u.ko){u.ko=true;u.koT=1.5;u.flee=true;}});
  boss=unit('boss','e',leader.x+6,leader.z,def);boss.kind='boss';boss.hp=boss.max=GMODE?420*.42*(.7+.35*TD()):def.hp*.42*(.7+.35*TD())/(1+.06*ter);boss.atkM=.7+.3*TD();leader.hp=leader.max;energy=100;
  duelT=0;$('bossbar').classList.add('on');$('bossname').textContent='👑 '+b.n;
- lastCry=0;cry('e',true);banner('👑 DUEL !',b.n+' te défie — la cheffe reprend son souffle',1900);sfx('drum');setTimeout(()=>sfx('horn'),400);document.body.classList.add('duel');}
+ lastCry=0;cry('e',true);banner('👑 DUEL !',b.n+' te défie — tes guerrières t\'appuient',1900);sfx('drum');setTimeout(()=>sfx('horn'),400);document.body.classList.add('duel');}
 function nextTerrain(){
  const prev=TER[ter%TER.length];score+=Math.round(100*prev.d);
  if(ter>=TER.length-1){state='over';$('bossbar').classList.remove('on');document.body.classList.remove('duel');
@@ -4703,7 +4704,11 @@ function aiUnit(u,dt){
  if(u===leader||window.__nofrz_)return;
  const foes=u.side==='p'?'e':'p';let t=u.tgt&&!u.tgt.ko?u.tgt:null;
  if(mode==='duel'){ // allies & leftover watch the duel
-  if(u.side==='p'){const d=dist(u,leader);const want=4.2;u.blocking=false;if(d<want-.5){const a=Math.atan2(u.z-leader.z,u.x-leader.x);move(u,Math.cos(a),Math.sin(a),dt,.6);}else idle(u);u.face=Math.atan2(-(boss.z-u.z),boss.x-u.x);return;}
+  if(u.side==='p'){// les guerrières appuient la cheffe contre le chef ennemi (plus de statues)
+   const b=boss;u.blocking=false;if(!b||b.ko){idle(u);return;}u.tgt=b;const d=dist(u,b),rg=u.d.rg*(u.d.scale||1);
+   if(u.d.ranged){if(d<2.2){const a=Math.atan2(u.z-b.z,u.x-b.x);move(u,Math.cos(a),Math.sin(a),dt,.8);return;}if(d>rg){steer(u,b.x,b.z,dt,1);return;}}
+   else if(d>rg){const idx=U.indexOf(u);const base=Math.atan2(u.z-b.z,u.x-b.x),sl=((idx%5)-2)*.6;steer(u,b.x+Math.cos(base+sl)*rg*.85,b.z+Math.sin(base+sl)*rg*.85,dt,1);return;}
+   idle(u);u.face=Math.atan2(-(b.z-u.z),b.x-u.x);if(u.cd<=0&&!u.act){startAtk(u,u.d.ranged?'shoot':'strike');u.cd=u.d.cd*(1+Math.random()*.6);}return;}
   if(u===boss){t=leader;}}
  if(u.side==='p'){
   // IA des guerrières : protéger la cheffe, se répartir les ennemis, ne jamais rester plantées
@@ -5121,7 +5126,7 @@ if(GMODE){document.title='Danxomè · La Garde éternelle 3D';const c=$('menu').
  window.addEventListener('keydown',e=>{if(e.key==='4')gBuy();});}
 $('start').disabled=true;$('start').textContent='Chargement…';
 loadHum().then(()=>{buildTerrain(0);leader=unit('leader','p',0,0);for(let i=0;i<4;i++)unit('agojie','p',Math.cos(i*1.6)*2,Math.sin(i*1.6)*2);$('start').disabled=false;$('start').textContent='Combattre ⚔';requestAnimationFrame(loop);}).catch(e=>{$('start').textContent='Erreur de chargement';console.error(e);});
-window.HUMCLIP=n=>HUM.clips[n];window.__nob_={unit,buildTerrain,DEF,TER,set ter(v){ter=v},get U(){return U},get leader(){return leader},get boss(){return boss},get state(){return state},get mode(){return mode},act,setOrder,joy,start,set energy(v){energy=v},FX2};
+window.HUMCLIP=n=>HUM.clips[n];window.__nob_={unit,buildTerrain,spawnBoss,DEF,TER,set ter(v){ter=v},get U(){return U},get leader(){return leader},get boss(){return boss},get state(){return state},get mode(){return mode},act,setOrder,joy,start,set energy(v){energy=v},FX2};
 })();
 </script>
 </body></html>
