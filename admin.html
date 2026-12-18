@@ -86,7 +86,7 @@ th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;let
 </div>
 
 <script>
-const API='/api.php';
+const API=/alwaysdata/.test(location.hostname)?'/api.php':'https://danxome.alwaysdata.net/api.php';
 const $=id=>document.getElementById(id);
 const LBL={open:'Ouvertures du jeu',mission_start:'Missions commencées',mission_win:'Missions réussies',mission_loss:'Missions perdues',battle_win:'Batailles gagnées',battle_loss:'Batailles perdues',inf_end:'Garde éternelle',daily_end:'Défis du jour',profile:'Profils créés',season_end:'Saisons terminées'};
 let KEY='',D=null,RANGE=30,RK='inf',timer=null;
