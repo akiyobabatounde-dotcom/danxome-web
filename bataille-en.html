@@ -56,6 +56,7 @@ body.duel #orders{opacity:.25;pointer-events:none}
 #banner.on{opacity:1;transform:scale(1)}#banner .b1{font-weight:900;font-size:30px;color:#f0b429;text-shadow:0 3px 8px #000}#banner .b2{font-weight:800;font-size:17px;text-shadow:0 2px 6px #000;margin-top:4px}
 .toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);background:#1f1a16dd;border:1px solid #f0b429;border-radius:8px;padding:6px 12px;font-weight:800;font-size:14px;animation:ta 1.3s forwards}
 @keyframes ta{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+#pauseB{position:fixed;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 108px);z-index:4;pointer-events:auto;display:none;width:46px;height:46px;border-radius:50%;border:2px solid #f0b429;background:#1f1a16d9;color:#f0b429;font-size:19px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 3px 10px #0008}body.playing #pauseB{display:block}@media (orientation:landscape) and (max-height:560px){#pauseB{top:auto;left:auto;right:calc(100px + env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top))}}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;padding:18px;z-index:10}.ov.on{display:flex}
 .card{max-width:390px;width:100%;background:#1f1a16;border:2px solid #f0b429;border-radius:14px;padding:20px;text-align:center;box-shadow:0 0 30px #f0b42955;max-height:92vh;overflow:auto}
 .card h1{font-family:Georgia,serif;color:#f0b429;font-size:28px;letter-spacing:1px}.card h2{color:#f0b429;font-size:21px;margin-bottom:8px}
@@ -79,6 +80,8 @@ body.duel #orders{opacity:.25;pointer-events:none}
  </div>
 </div>
 <canvas id="radar" width="160" height="160"></canvas>
+<button id="pauseB" aria-label="Pause" title="Pause (P)">⏸</button>
+<div class="ov" id="pauseOv"><div class="card"><h2>⏸ Paused</h2><p>The battle is stopped. Take your time, your troop is waiting.</p><button id="resumeB">▶ Resume</button><a href="index-en.html" style="display:block;margin-top:10px;color:#f0b429;font-size:13px">← Quit the game</a></div></div>
 <div id="orders"><button data-o="follow" class="on">🚩 Follow me</button><button data-o="attack">⚔ Attack!</button><button data-o="circle">🛡 Circle</button></div>
 <div id="pad">
  <div id="joy"><div id="knob"></div></div>
@@ -4712,9 +4715,9 @@ function aiUnit(u,dt){
   if(u===boss){t=leader;}}
  if(u.side==='p'){
   u._poise=Math.max(0,(u._poise||0)-dt);
-  {u._wT=(u._wT||0)+dt;if(u.act)u._wAct=1;if(u._wT>1.5){const mv=Math.hypot(u.x-(u._wx??u.x),u.z-(u._wz??u.z));const foe=nearest(leader,'e',5);
-    if(mv<.3&&!u._wAct&&foe&&dist(u,foe)>u.d.rg*(u.d.scale||1)+.6)u._unst=1.4;u._wx=u.x;u._wz=u.z;u._wT=0;u._wAct=0;}}
-  if(u._unst>0){u._unst-=dt;const foe=nearest(leader,'e',7);if(foe){u.hitT=0;if(u.act&&u.actT>ATK[u.act].dur)u.act=null;u.tgt=foe;const d=dist(u,foe),rg=u.d.rg*(u.d.scale||1);
+  {u._wT=(u._wT||0)+dt;if(u.act)u._wAct=1;if(u._wT>1.5){const mv=Math.hypot(u.x-(u._wx??u.x),u.z-(u._wz??u.z));const foe=nearest(u,'e',12);
+    if(mv<.3&&!u._wAct&&foe&&(order!=='circle'||u.d.ranged)&&dist(u,foe)>u.d.rg*(u.d.scale||1)+.6)u._unst=1.4;u._wx=u.x;u._wz=u.z;u._wT=0;u._wAct=0;}}
+  if(u._unst>0){u._unst-=dt;const foe=nearest(u,'e',12);if(foe){u.hitT=0;if(u.act&&u.actT>ATK[u.act].dur)u.act=null;u.tgt=foe;const d=dist(u,foe),rg=u.d.rg*(u.d.scale||1);
     if(d>rg){steer(u,foe.x,foe.z,dt,1.2);return;}}else u._unst=0;}
   // IA des guerrières : protéger la cheffe, se répartir les ennemis, ne jamais rester plantées
   const idx=U.indexOf(u);
@@ -4724,11 +4727,16 @@ function aiUnit(u,dt){
   const live=U.filter(o=>o.side==='e'&&!o.ko);
   const guardR=order==='circle'?3.6:order==='attack'?60:9;
   let near=pick(live.filter(o=>dist(o,leader)<guardR));
-  if(!near&&order!=='circle')near=pick(live.filter(o=>dist(o,u)<6));
+  if(!near&&order!=='circle')near=pick(live.filter(o=>dist(o,u)<8));
+  // riposter aux ennemis qui attaquent la troupe ou la cheffe, même de loin (archers, fusiliers)
+  if(!near&&(order!=='circle'||u.d.ranged))near=pick(live.filter(o=>o.tgt&&!o.tgt.ko&&o.tgt.side==='p'&&dist(o,leader)<16));
+  if(!near&&u.d.ranged)near=pick(live.filter(o=>dist(o,u)<u.d.rg*(u.d.scale||1)+1));
   if(near&&order==='follow'&&dist(u,leader)>13&&dist(near,leader)>6)near=null;// ne pas s'éloigner trop de la cheffe
   if(t&&!t.ko&&near&&t!==near&&dist(u,t)<dist(u,near)+1.5&&pressure(t)<3)near=t;// garder sa cible si elle est encore bonne
+  u._tT=Math.max(0,(u._tT||0)-dt);if(t&&!t.ko&&u._tT>0&&dist(t,leader)<24)near=t;else if(near&&near!==t)u._tT=.9;// ne pas changer de cible à chaque instant (sinon la guerrière hésite et reste plantée)
   if(!near){t=null;u.tgt=null;
    if(order==='attack'&&dist(u,leader)>5){const a=Math.atan2(leader.z-u.z,leader.x-u.x);move(u,Math.cos(a),Math.sin(a),dt,1);return;}
+   if(dist(u,leader)>7){steer(u,leader.x,leader.z,dt,1.3);return;}// trop loin : rejoindre la cheffe sans traîner
    const a=idx*2.4+(order==='circle'?performance.now()/4000:0);const r=order==='circle'?1.9:2.6;const tx=leader.x+Math.cos(a)*r,tz=leader.z+Math.sin(a)*r;const dd=Math.hypot(tx-u.x,tz-u.z);
    if(dd>.4){steer(u,tx,tz,dt,Math.min(1,dd/1.5));}else idle(u);return;}
   t=near;u.tgt=t;
@@ -4979,8 +4987,12 @@ const FX2=(()=>{
 })();
 
 // ---------- loop ----------
+let paused=false,pauseAt=0;
+function setPause(v){if(v===paused)return;if(v&&state!=='play')return;paused=v;$('pauseOv').classList.toggle('on',v);if(v){pauseAt=performance.now();try{for(const k in keys)keys[k]=false;}catch(e){}try{joy.x=0;joy.y=0;}catch(e){}}else{const d=performance.now()-pauseAt;if(typeof pendingT==='number')pendingT+=d;last=performance.now();}}
+$('pauseB').addEventListener('click',e=>{e.stopPropagation();setPause(true);});$('resumeB').addEventListener('click',()=>setPause(false));addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='p'||k==='escape')setPause(!paused);});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')setPause(true);});
 let last=performance.now();
 function loop(){const now=performance.now();let dt=Math.min(.05,(now-last)/1000)*slow;last=now;
+ document.body.classList.toggle('playing',state==='play'&&!paused);if(paused){renderer.render(scene,cam);requestAnimationFrame(loop);return;}
  if(leader){
   if(state==='play'){leaderCtl(dt);U.forEach(u=>{if(!u.ko)aiUnit(u,dt);});}
   U.forEach(u=>updUnit(u,dt));U=U.filter(u=>!u.gone);shells(dt);separate();hud();camera(dt);radar();if(PAL){if(PAL.hitT>0){PAL.hitT-=dt;PAL.g.position.x=PAL.x+(Math.random()-.5)*.12;}else PAL.g.position.x=PAL.x;}
