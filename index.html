@@ -506,4 +506,20 @@ window.addEventListener('message',function(e){var d=e.data;if(!d||d.b3d!=='missi
   if(d.won){B.u.forEach(function(u){if(u.side==='e')u.hp=0;});}
   battleEnd(!!d.won,d.won?'':'anéantie');}catch(x){console.warn(x);}});
 document.addEventListener('click',function(e){if(!e.target||!e.target.closest||!e.target.closest('#pGo'))return;if(!gl()){e.preventDefault();e.stopPropagation();no3d();return;}if(typeof M!=='undefined'&&M&&M.arena){e.preventDefault();e.stopPropagation();location.href='bataille.html?mode=garde';return;}setTimeout(launch,60);},true);})();</script>
+<script>/* Après la création du profil : proposer tout de suite l'inscription au tournoi du lancement (jusqu'au 23/12/2026 inclus) */
+(function(){try{
+if(Date.now()>new Date('2026-12-24T00:00:00+01:00').getTime())return;
+function prof(){try{return JSON.parse(localStorage.getItem('danxome_profile')||'null')}catch(e){return null}}
+var had=prof(),seen=false;if(had&&had.id)return;
+function show(p){if(seen)return;seen=true;var m=document.createElement('div');m.id='tnNew';
+m.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Montserrat,system-ui,sans-serif';
+var ps=String((p&&p.pseudo)||'').replace(/[<>&"']/g,'');
+m.innerHTML='<div style="max-width:380px;width:100%;background:#1c150e;border:2px solid #e8b13a;border-radius:18px;padding:22px 20px;text-align:center;color:#f6ead2">'+
+'<div style="font-size:34px">🏆</div><div style="font-weight:900;color:#e8b13a;font-size:20px;margin:6px 0">Bienvenue'+(ps?' '+ps:'')+' !</div>'+
+'<div style="font-size:15px;line-height:1.45;margin-bottom:14px">Ton compte est créé. Participe aussi au <b>tournoi en direct</b> du lancement : <b>18 000 F à gagner</b>, mercredi 23 décembre à l\'amphi Etisalat (UAC).</div>'+
+'<a href="tournoi.html" style="display:block;background:#c8281e;color:#fff;font-weight:900;text-decoration:none;padding:13px;border-radius:12px;font-size:16px">Je m\'inscris au tournoi</a>'+
+'<button style="margin-top:10px;background:none;border:0;color:#b9ab93;font-weight:700;font-size:14px;cursor:pointer">Plus tard</button></div>';
+m.querySelector('button').onclick=function(){m.remove()};document.body.appendChild(m)}
+var t=setInterval(function(){var p=prof();if(p&&p.id){clearInterval(t);setTimeout(function(){show(p)},1500)}},1500);
+}catch(e){}})();</script>
 </body></html>
