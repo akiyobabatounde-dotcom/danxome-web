@@ -367,7 +367,7 @@ case 'tctl':
     $tag='arch'.gmdate('Ymd_His');
     $n0=(int)$db->query("SELECT COUNT(*) FROM scores WHERE mode='inf' AND period='all'")->fetchColumn();
     $db->prepare("UPDATE scores SET period=? WHERE mode='inf' AND period='all'")->execute([$tag]);
-    $db->prepare("INSERT INTO scores(player,mode,period,value,at) SELECT player,'inf','all',MAX(value),MAX(ended) FROM runs WHERE ended IS NOT NULL AND value>0 AND started>=? GROUP BY player")->execute([T3D]);
+    $db->prepare("INSERT INTO scores(player,mode,period,value,at) SELECT player,'inf','all',MAX(value),MAX(ended) FROM runs WHERE ended IS NOT NULL AND value>0 AND value<=400 AND (flag IS NULL OR flag!='b3d') AND started>=? GROUP BY player")->execute([T3D]);
     $n1=(int)$db->query("SELECT COUNT(*) FROM scores WHERE mode='inf' AND period='all'")->fetchColumn();
     kvset($db,'inf_reset',$tag);
     out(['ok'=>true,'archive'=>$tag,'avant'=>$n0,'apres'=>$n1]);}

@@ -506,9 +506,9 @@ window.addEventListener('message',function(e){var d=e.data;if(!d||d.b3d!=='missi
   if(d.won){B.u.forEach(function(u){if(u.side==='e')u.hp=0;});}
   battleEnd(!!d.won,d.won?'':'anéantie');}catch(x){console.warn(x);}});
 document.addEventListener('click',function(e){if(!e.target||!e.target.closest||!e.target.closest('#pGo'))return;if(!gl()){e.preventDefault();e.stopPropagation();no3d();return;}if(typeof M!=='undefined'&&M&&M.arena){e.preventDefault();e.stopPropagation();location.href='bataille.html?mode=garde';return;}setTimeout(launch,60);},true);})();</script>
-<script>/* Après la création du profil : proposer tout de suite l'inscription au tournoi du lancement (jusqu'au 23/12/2026 inclus) */
+<script>/* Après la création du profil : proposer tout de suite l'inscription au tournoi du lancement (jusqu'à la fin du tournoi, 23/12 à 13 h) */
 (function(){try{
-if(Date.now()>new Date('2026-12-24T00:00:00+01:00').getTime())return;
+if(Date.now()>Date.UTC(2026,11,23,12,0,0))return;
 function prof(){try{return JSON.parse(localStorage.getItem('danxome_profile')||'null')}catch(e){return null}}
 var had=prof(),seen=false;if(had&&had.id)return;
 function show(p){if(seen)return;seen=true;var m=document.createElement('div');m.id='tnNew';
