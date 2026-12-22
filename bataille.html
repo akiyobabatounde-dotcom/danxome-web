@@ -4634,7 +4634,7 @@ function dealDmg(a,b,mul,heavy){if(b.ko)return;let dmg=a.d.atk*mul*(a.atkM||1)*(
  if(order==='circle'&&b.side==='p'&&b!==leader)dmg*=.65;if(b===leader)dmg*=(a===boss?.27:.5);else if(b.side==='p')dmg*=.8;if(b===leader&&!b.blocking)hitFlash();
  b.hp-=dmg;FX2.hit(a,b,dmg,heavy);sfx(heavy?'heavy':'hit');if(a===leader){energy=Math.min(100,energy+7);}
  if(b===leader&&!b.ko)shake=Math.max(shake,.15);
- if(b.hp<=0){b.ko=true;b.koT=0;if(b.side==='p'&&b!==leader)mLost++;if(b.side==='e'){if(GMODE)cauris+=b===boss?10:1;score+=Math.round((b===boss?50:5)*TD());if(a===leader)energy=Math.min(100,energy+10);}if(b===boss){slow=.25;setTimeout(()=>slow=1,1000);}}}
+ if(b.hp<=0){b.ko=true;b.koT=0;if(b.side==='p'&&b!==leader)mLost++;if(b.side==='e'){if(GMODE)cauris+=b===boss?25:3;score+=Math.round((b===boss?50:5)*TD());if(a===leader)energy=Math.min(100,energy+10);}if(b===boss){slow=.25;setTimeout(()=>slow=1,1000);}}}
 function resolve(u){const a=ATK[u.act];
  if(u.act==='spin'){U.forEach(o=>{if(o.side!==u.side&&!o.ko&&dist(u,o)<2.4)dealDmg(u,o,a.mul,true);});shake=.4;FX2.special(u);return;}
  if(u.act==='shoot'){const t=u.tgt;sfx('shot');const mz=new T.Vector3(u.x+Math.cos(u.face)*.6,1.45,u.z-Math.sin(u.face)*.6);smoke(mz);if(t&&!t.ko&&dist(u,t)<=u.d.rg+.5){if(Math.random()<.75)dealDmg(u,t,1,false);}return;}
@@ -4669,8 +4669,8 @@ function gWave(){wave++;gPing();const n=Math.min(13,2+Math.ceil(wave*.45));const
  for(let i=0;i<(n>4?n1:n);i++)spawnFoe(cx,cz);
  cry('p',wave%3===1);banner('Vague '+wave,TER[ter].n+' · '+TER[ter].y,1300);sfx('drum');pendingT=performance.now()+(n>4?6200:800);}
 function gBuy(){const al=U.filter(u=>u.side==='p'&&!u.ko&&u!==leader).length;if(cauris<20){toast('Il faut 20 🐚 cauris');return;}if(al>=8){toast('Ta troupe est au complet');return;}cauris-=20;const a=Math.random()*6.283;unit(Math.random()<.35?'fusil':'agojie','p',leader.x+Math.cos(a)*2,leader.z+Math.sin(a)*2);toast('🛡 Une guerrière rejoint la Garde');sfx('drum');}
-function gNext(){cauris+=15;const prev=TER[ter];const nt=(ter+1)%TER.length;
- showPanel('🗺 Vague '+wave+' tenue !','<span class="fact"><b>'+prev.n+' · '+prev.y+' — </b>'+prev.t+'</span>La Garde part défendre un nouveau terrain : <b>'+TER[nt].n+' ('+TER[nt].y+')</b><br>+15 🐚 cauris · tout le monde récupère des forces','Continuer ⚔',()=>{
+function gNext(){cauris+=20;const prev=TER[ter];const nt=(ter+1)%TER.length;
+ showPanel('🗺 Vague '+wave+' tenue !','<span class="fact"><b>'+prev.n+' · '+prev.y+' — </b>'+prev.t+'</span>La Garde part défendre un nouveau terrain : <b>'+TER[nt].n+' ('+TER[nt].y+')</b><br>+20 🐚 cauris · tout le monde récupère des forces','Continuer ⚔',()=>{
   U.filter(u=>u.side==='e'||u.ko).forEach(u=>scene.remove(u.F.root));U=U.filter(u=>u.side==='p'&&!u.ko);ter=nt;mode='battle';boss=null;$('bossbar').classList.remove('on');document.body.classList.remove('duel');
   buildTerrain(ter);U.forEach((u,i)=>{u.hp=Math.min(u.max,u.hp+u.max*.5);if(u!==leader){const a=i/U.length*6.283;u.x=Math.cos(a)*2;u.z=Math.sin(a)*2;}else{u.x=0;u.z=0;}});state='play';spawnWave();});}
 async function gEnd(){const v=Math.max(0,wave-1);const p=prof();let h='';
@@ -5001,7 +5001,7 @@ function loop(){const now=performance.now();let dt=Math.min(.05,(now-last)/1000)
    else if(leader.ko&&MMODE){state='over';setTimeout(()=>mEnd(false),1300);}
    else if(MMODE&&PAL&&PAL.def&&PAL.hp<=0){state='over';cry('e',true);setTimeout(()=>mEnd(false,'pal'),900);}
    else if(leader.ko){state='over';setTimeout(()=>{showPanel('Tu es tombée…','Tu es tombée à <b>'+terLabel(ter%TER.length)+'</b>, après '+ter+' bataille(s) gagnée(s) · '+score+' points.<br>Astuce : donne l\'ordre <b>« Formez le cercle »</b> quand tu es encerclée, et garde le <b>spécial</b> pour les groupes.<div id="lb">Classement…</div>','Recommencer',()=>start());lbFill(ter);},1300);}
-   else if(mode==='battle'&&performance.now()>pendingT&&!U.some(u=>u.side==='e'&&!u.ko)){if(GMODE){if((wave+1)%10===0){wave++;gPing();spawnBoss();}else spawnWave();}else if(wave<3)spawnWave();else spawnBoss();}
+   else if(mode==='battle'&&performance.now()>pendingT&&!U.some(u=>u.side==='e'&&!u.ko)){if(GMODE){if((wave+1)%6===5){wave++;gPing();spawnBoss();}else spawnWave();}else if(wave<3)spawnWave();else spawnBoss();}
    else if(mode==='duel'&&boss&&boss.ko){state='wait';setTimeout(()=>{if(leader.F.mixer)leader.F.play(mx('MX_Power')?'MX_Power':'Dance_Loop',{loop:false});else pose(leader.F,P.win,1);if(GMODE)gNext();else if(MMODE)mEnd(true);else nextTerrain();},1600);}}}
  for(let i=fx.length-1;i>=0;i--){const m=fx[i];m.userData.l-=dt;m.userData.v.y-=9*dt;m.position.addScaledVector(m.userData.v,dt);m.material.opacity=Math.max(0,m.userData.l*1.6);if(m.userData.l<=0){scene.remove(m);fx.splice(i,1);}}
  FX2.tick(dt);renderer.render(scene,cam);requestAnimationFrame(loop);}
@@ -5138,7 +5138,7 @@ function animHuman(u,dt){const F=u.F;if(window.__nona_&&u===leader){F.mixer.upda
  F.mixer.update(dt);}
 
 if(MMODE){const t=TER[0];document.title='Danxomè · '+t.n+' en 3D';const c=$('menu').querySelector('.card');const ps=c.querySelectorAll('p');if(ps[0])ps[0].innerHTML='<b>'+t.n+(t.y?' · '+t.y:'')+'</b> · roi '+t.k+'<br>Tu es la <b>cheffe des Agojié</b>. Repousse <b>3 vagues</b>, puis affronte en duel <b>'+t.boss.n+'</b>.<br>Difficulté : <b style="color:#f0b429">'+stars(t.d)+'</b>';const sub=c.querySelector('div');if(sub)sub.textContent='Bataille historique · 3D';document.querySelectorAll('#menu a,.proto a').forEach(a=>{a.textContent='← Retour au jeu';a.onclick=e=>{e.preventDefault();mPost(false);};});}
-if(GMODE){document.title='Danxomè · La Garde éternelle 3D';const c=$('menu').querySelector('.card');const ps=c.querySelectorAll('p');if(ps[0])ps[0].innerHTML='Tu es la <b>cheffe des Agojié</b>. Tiens le plus de <b>vagues</b> possible. Toutes les <b>10 vagues</b> : un boss historique, puis un nouveau terrain de l\'histoire. Gagne des <b>🐚 cauris</b> et achète des renforts. Ton score compte pour le <b>classement</b> et le <b>tournoi</b>.';const sub=c.querySelector('div');if(sub)sub.textContent='La Garde éternelle · 3D';
+if(GMODE){document.title='Danxomè · La Garde éternelle 3D';const c=$('menu').querySelector('.card');const ps=c.querySelectorAll('p');if(ps[0])ps[0].innerHTML='Tu es la <b>cheffe des Agojié</b>. Tiens le plus de <b>vagues</b> possible. À la <b>5e vague</b>, puis toutes les <b>6 vagues</b> : un boss historique, puis un nouveau terrain de l\'histoire, dans l\'ordre chronologique. Gagne des <b>🐚 cauris</b> et achète des renforts. Ton score compte pour le <b>classement</b> et le <b>tournoi</b>.';const sub=c.querySelector('div');if(sub)sub.textContent='La Garde éternelle · 3D';
  const o=$('orders');const bb=document.createElement('button');bb.textContent='🛡 +1 · 20🐚';bb.onclick=e=>{e.stopPropagation();gBuy();};o.appendChild(bb);
  window.addEventListener('keydown',e=>{if(e.key==='4')gBuy();});}
 $('start').disabled=true;$('start').textContent='Chargement…';
