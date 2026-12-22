@@ -91,7 +91,7 @@ function draw(){
   if(n){rr(W/2-260,y-6,520,76,38);ctx.fillStyle=C.rouge;ctx.fill();const s=fit(n.toUpperCase(),470,48,'Montserrat');txt(n.toUpperCase(),W/2,y+48,`900 ${s}px Montserrat`,'#fff');y+=96}else y+=24;
   txt('DANXOMÈ',W/2,y+70,'900 84px Cinzel',C.or);
   txt("L'Héritage des Rois",W/2,y+118,'italic 600 38px Georgia',C.creme);
-  txt('Mercredi 23 décembre · 10 h · Amphi Téléthon, UAC',W/2,y+176,'800 34px Montserrat','#fff');
+  txt('Mercredi 23 décembre · 10 h · Amphi Etisalat, UAC',W/2,y+176,'800 34px Montserrat','#fff');
   // bandeau prix
   const by=y+206;const gr=ctx.createLinearGradient(80,0,W-80,0);gr.addColorStop(0,'#b8862a');gr.addColorStop(.5,'#f3cf6a');gr.addColorStop(1,'#b8862a');
   rr(80,by,W-160-170,104,18);ctx.fillStyle=gr;ctx.fill();
@@ -122,7 +122,7 @@ st.addEventListener('pointerdown',e=>{if(!img)return;drag={x:e.clientX,y:e.clien
 st.addEventListener('pointermove',e=>{if(!drag)return;const k=W/st.clientWidth;ox=drag.ox+(e.clientX-drag.x)*k;oy=drag.oy+(e.clientY-drag.y)*k;draw()});
 st.addEventListener('pointerup',()=>{if(drag){drag=null;update()}});
 $('share').onclick=async()=>{const b=window._blob;if(!b)return;const f=new File([b],'jyserai-danxome.jpg',{type:'image/jpeg'});
-  const text="J'y serai ! 🏆 Tournoi Danxomè le mercredi 23 décembre à 10 h, amphi Téléthon (UAC). 18 000 F à gagner. Inscris-toi : https://jeudanxome.com/tournoi.html";
+  const text="J'y serai ! 🏆 Tournoi Danxomè le mercredi 23 décembre à 10 h, amphi Etisalat (UAC). 18 000 F à gagner. Inscris-toi : https://jeudanxome.com/tournoi.html";
   try{await navigator.share({files:[f],text})}catch(e){}};
 if(/FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)/i.test(navigator.userAgent))$('inapp').classList.remove('hide');
 qr.onload=draw;
