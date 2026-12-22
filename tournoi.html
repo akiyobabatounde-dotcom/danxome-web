@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tournoi de lancement · Danxomè : L'Héritage des Rois</title>
-<meta name="description" content="Mercredi 23 décembre 2026 à 10 h, amphithéâtre Etisalat (UAC) : tournoi en direct du jeu Danxomè. 18 000 F à gagner. Inscription gratuite.">
+<meta name="description" content="Mercredi 23 décembre 2026 à 10 h, amphithéâtre Téléthon (UAC) : tournoi en direct du jeu Danxomè. 18 000 F à gagner. Inscription gratuite.">
 <meta property="og:title" content="Tournoi Danxomè · 18 000 F à gagner · 23 décembre">
-<meta property="og:description" content="Lancement officiel du jeu Danxomè : L'Héritage des Rois. Amphi Etisalat, UAC. Entrée gratuite. Inscris-toi et entraîne-toi !">
+<meta property="og:description" content="Lancement officiel du jeu Danxomè : L'Héritage des Rois. Amphithéâtre Téléthon, UAC. Entrée gratuite. Inscris-toi et entraîne-toi !">
 <meta property="og:image" content="https://jeudanxome.com/icon-512.png">
 <meta name="theme-color" content="#14100c">
 <link rel="icon" href="icon.svg">
@@ -68,7 +68,7 @@ footer{text-align:center;font-size:12.5px;color:var(--gris);margin-top:22px}
   <h1>DANXOMÈ</h1>
   <div class="sub">L'Héritage des Rois</div>
   <div class="when">Mercredi 23 décembre 2026 · 10 h</div>
-  <div class="where">Amphithéâtre Etisalat · Université d'Abomey-Calavi · Entrée gratuite</div>
+  <div class="where">Amphithéâtre Téléthon, campus d'Abomey-Calavi (derrière l'amphi Houdégbé, non loin de l'amphi Etisalat) · <a href="https://maps.google.com/?q=6.4197832,2.3454744" target="_blank" rel="noopener" style="color:inherit">📍 Voir sur la carte</a> · Entrée gratuite</div>
 
   <div class="prize"><small>★ TOURNOI EN DIRECT ★</small><b>18 000 F à gagner</b></div>
   <div class="pod"><div class="p1"><span>1er</span><strong>10 000 F</strong></div><div><span>2e</span><strong>5 000 F</strong></div><div><span>3e</span><strong>3 000 F</strong></div></div>
@@ -132,7 +132,7 @@ footer{text-align:center;font-size:12.5px;color:var(--gris);margin-top:22px}
   <details id="reglement">
     <summary>📜 Règlement du tournoi</summary>
     <ol>
-      <li>Le tournoi se joue sur place, le <b>mercredi 23 décembre 2026</b>, à l'amphithéâtre Etisalat de l'UAC, avec ton propre téléphone et ta propre connexion internet.</li>
+      <li>Le tournoi se joue sur place, le <b>mercredi 23 décembre 2026</b>, à l'amphithéâtre Téléthon de l'UAC (derrière l'amphi Houdégbé, non loin de l'amphi Etisalat), avec ton propre téléphone et ta propre connexion internet.</li>
       <li>Il faut être <b>inscrit</b> avec un profil de joueur, puis entrer le <b>code affiché dans la salle</b> au début du tournoi.</li>
       <li>Le tournoi commence par <b>3 chapitres de la Saison 1 joués ensemble dans la salle</b>, pour découvrir l'histoire du Danxomè. Ensuite seulement, tu entres le code de la salle. Si tu as déjà joué 3 chapitres avant le 23, tu peux entrer le code directement.</li>
       <li>Le tournoi se joue dans le mode <b>Garde éternelle</b>. Seules comptent les parties commencées pendant la session ouverte par l'organisateur. Ton meilleur score est retenu.</li>
@@ -251,9 +251,9 @@ function renderProf(){const p=getProf();show('newProf',!p);show('haveProf',!!p);
   if(p)$('haveProf').innerHTML=`👤 Tu es connecté en tant que <b>${esc(p.pseudo)}</b> (${esc(p.city)}). ${LIVE?'Ce profil sera inscrit au défi.':'Ce profil sera inscrit au tournoi.'}`;}
 
 function renderDone(){const p=getProf();if(!p)return;
-  $('doneTxt').innerHTML=`Tu es connecté au jeu en tant que <b>${esc(p.pseudo)}</b>.<br>${LIVE?'Entraîne-toi à la <b>Garde éternelle</b> et rejoins le prochain live sur TikTok <b>@jeudanxome</b>. Ton inscription vaut aussi pour le grand tournoi du 23 décembre.':'Entraîne-toi dès maintenant à la <b>Garde éternelle</b> et rendez-vous le <b>mercredi 23 décembre à 10 h</b>, amphi Etisalat.'}`;
+  $('doneTxt').innerHTML=`Tu es connecté au jeu en tant que <b>${esc(p.pseudo)}</b>.<br>${LIVE?'Entraîne-toi à la <b>Garde éternelle</b> et rejoins le prochain live sur TikTok <b>@jeudanxome</b>. Ton inscription vaut aussi pour le grand tournoi du 23 décembre.':'Entraîne-toi dès maintenant à la <b>Garde éternelle</b> et rendez-vous le <b>mercredi 23 décembre à 10 h</b>, amphi Téléthon (UAC).'}`;
   if($('photoBtn'))$('photoBtn').href='jyserai.html?p='+encodeURIComponent(p.pseudo);
-  const msg=LIVE?`🔥 Défi des Vagues Danxomè en LIVE sur TikTok @jeudanxome : le plus de vagues en 1 heure gagne le prix du soir ! Gratuit. Inscris-toi : https://jeudanxome.com/live`:`🏆 Je participe au tournoi Danxomè le mercredi 23 décembre à 10 h, amphi Etisalat (UAC) ! 18 000 F à gagner, entrée gratuite. Inscris-toi et entraîne-toi : https://jeudanxome.com/tournoi.html`;
+  const msg=LIVE?`🔥 Défi des Vagues Danxomè en LIVE sur TikTok @jeudanxome : le plus de vagues en 1 heure gagne le prix du soir ! Gratuit. Inscris-toi : https://jeudanxome.com/live`:`🏆 Je participe au tournoi Danxomè le mercredi 23 décembre à 10 h, amphi Téléthon (UAC) ! 18 000 F à gagner, entrée gratuite. Inscris-toi et entraîne-toi : https://jeudanxome.com/tournoi.html`;
   $('shareBtn').href='https://wa.me/?text='+encodeURIComponent(msg);
   if(false){const n=chapN();$('doneTxt').insertAdjacentHTML('beforeend',n>=3?'<br><br>📜 Saison 1 : <b>'+n+' chapitres joués</b> ✅ Tu pourras entrer le code et jouer la Garde éternelle.':'<br><br>📜 <b>Condition pour jouer :</b> avoir joué au moins <b>3 chapitres de la Saison 1</b> pour découvrir l\'histoire du Danxomè (tu en as <b>'+n+'</b>).')}
   $('saveCode').innerHTML=p.code?`🔑 Ton code de sauvegarde : <span class="code">${esc(p.code)}</span><br>Note-le : il permet de retrouver ton profil sur un autre téléphone.`:'';}
