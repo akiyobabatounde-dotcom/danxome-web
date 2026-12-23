@@ -196,7 +196,7 @@ case 'score':
         elseif($v>0&&$dur<$v*DEFI_MIN_S)$flag='trop_rapide';
         $db->prepare("UPDATE runs SET ended=?,value=?,waves=?,s1=?,flag=?,taps=?,untr=?,wd=?,warn=? WHERE rid=?")->execute([$now,$v,json_encode($w),$s1?1:0,$flag,$taps,$untr,$wd,implode(' · ',array_merge($bot,$warn)),$rid]);
         if($flag===''&&$v>0)$db->prepare("INSERT INTO scores(player,mode,period,value,at) VALUES(?,'defi','d1',?,?) ON CONFLICT(player,mode,period) DO UPDATE SET value=excluded.value,at=excluded.at WHERE excluded.value>scores.value")->execute([$p['id'],$v,$now]);
-        $db->prepare("INSERT INTO scores(player,mode,period,value,at) VALUES(?,?,?,?,?) ON CONFLICT(player,mode,period) DO UPDATE SET value=excluded.value,at=excluded.at WHERE excluded.value>scores.value")->execute([$p['id'],'inf','all',$v,time()]);
+        $db->prepare("INSERT INTO scores(player,mode,period,value,at) VALUES(?,?,?,?,?) ON CONFLICT(player,mode,period) DO UPDATE SET value=excluded.value,at=excluded.at WHERE excluded.value>scores.value OR scores.value>400")->execute([$p['id'],'inf','all',$v,time()]);
         // Tournoi en salle : partie commencée pendant la session, joueur inscrit et présent (code de la salle)
         $tf='';$T=tstate($db);
         if($T['round']>0&&(int)$r['started']>=$T['start']&&($T['end']===0||((int)$r['started']<=$T['end']&&$now<=$T['end']+T_GRACE))){
@@ -228,15 +228,15 @@ case 'score':
 case 'top':
   $mode=(string)($in['mode']??'inf');$per=($mode==='inf'||$mode==='b3d')?'all':(string)($in['period']??'');$city=(string)($in['city']??'');$lim=max(1,min(50,(int)($in['limit']??20)));
   if(!in_array($mode,['inf','jour','b3d'],true))fail('mode inconnu');
-  $sql="SELECT p.pseudo,p.city,s.value,(p.pkey IN ('".implode("','",ORGA)."')) orga FROM scores s JOIN players p ON p.id=s.player WHERE s.mode=? AND s.period=?";$args=[$mode,$per];
+  $sql="SELECT p.pseudo,p.city,s.value,(p.pkey IN ('".implode("','",ORGA)."')) orga FROM scores s JOIN players p ON p.id=s.player WHERE s.mode=? AND s.period=?".($mode==='inf'?' AND s.value<=400':'');$args=[$mode,$per];
   if($city!==''){if(!in_array($city,CITIES,true))fail('Ville inconnue.');$sql.=" AND p.city=?";$args[]=$city;}
   $sql.=" ORDER BY s.value DESC,s.at ASC LIMIT $lim";$q=$db->prepare($sql);$q->execute($args);
   $me=null;
   if(!empty($in['id'])&&preg_match('/^[a-f0-9]{16}$/',$in['id'])){
-    $q2=$db->prepare("SELECT value FROM scores WHERE player=? AND mode=? AND period=?");$q2->execute([$in['id'],$mode,$per]);$v=$q2->fetchColumn();
-    if($v!==false){$q3=$db->prepare("SELECT COUNT(*) FROM scores WHERE mode=? AND period=? AND value>?");$q3->execute([$mode,$per,$v]);$me=['value'=>(int)$v,'rank'=>(int)$q3->fetchColumn()+1];}
+    $q2=$db->prepare("SELECT value FROM scores WHERE player=? AND mode=? AND period=?");$q2->execute([$in['id'],$mode,$per]);$v=$q2->fetchColumn();if($mode==='inf'&&$v!==false&&(int)$v>400)$v=false;
+    if($v!==false){$q3=$db->prepare("SELECT COUNT(*) FROM scores WHERE mode=? AND period=? AND value>?".($mode==='inf'?' AND value<=400':''));$q3->execute([$mode,$per,$v]);$me=['value'=>(int)$v,'rank'=>(int)$q3->fetchColumn()+1];}
   }
-  $t=$db->prepare("SELECT COUNT(*) FROM scores WHERE mode=? AND period=?");$t->execute([$mode,$per]);
+  $t=$db->prepare("SELECT COUNT(*) FROM scores WHERE mode=? AND period=?".($mode==='inf'?' AND value<=400':''));$t->execute([$mode,$per]);
   out(['ok'=>true,'top'=>$q->fetchAll(PDO::FETCH_ASSOC),'me'=>$me,'total'=>(int)$t->fetchColumn()]);
 case 'run':
   $p=auth($db,$in);$rid=bin2hex(random_bytes(12));
@@ -318,14 +318,14 @@ case 'admin':
   $r['activite_par_jour']=$db->query("SELECT day,ev,SUM(n) n FROM stats WHERE day>=date('now','-60 day') GROUP BY day,ev ORDER BY day")->fetchAll(PDO::FETCH_ASSOC);
   $r['totaux']=$db->query("SELECT ev,SUM(n) n FROM stats GROUP BY ev")->fetchAll(PDO::FETCH_KEY_PAIR);
   $r['missions']=$db->query("SELECT k,ev,SUM(n) n FROM stats WHERE ev IN ('mission_start','mission_win','mission_loss','battle_win','battle_loss') GROUP BY k,ev ORDER BY k")->fetchAll(PDO::FETCH_ASSOC);
-  $r['classement_inf']=$db->query("SELECT p.pseudo,p.city,s.value,s.at,(p.pkey IN ('".implode("','",ORGA)."')) orga FROM scores s JOIN players p ON p.id=s.player WHERE s.mode='inf' ORDER BY s.value DESC,s.at ASC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
+  $r['classement_inf']=$db->query("SELECT p.pseudo,p.city,s.value,s.at,(p.pkey IN ('".implode("','",ORGA)."')) orga FROM scores s JOIN players p ON p.id=s.player WHERE s.mode='inf' AND s.period='all' AND s.value<=400 ORDER BY s.value DESC,s.at ASC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
   $r['classement_jour']=$db->query("SELECT p.pseudo,p.city,s.value,s.period,(p.pkey IN ('".implode("','",ORGA)."')) orga FROM scores s JOIN players p ON p.id=s.player WHERE s.mode='jour' AND s.period=(SELECT MAX(period) FROM scores WHERE mode='jour') ORDER BY s.value DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC);
   $r['defi']=['start'=>DEFI_START,'end'=>DEFI_END];
   $r['classement_defi']=$db->query("SELECT p.pseudo,p.city,s.value,s.at,(SELECT COUNT(*) FROM runs WHERE player=p.id AND started>=".DEFI_START." AND ended IS NOT NULL) parties,(SELECT COUNT(*) FROM runs WHERE player=p.id AND flag IN ('trop_rapide','robot')) suspects,(SELECT COUNT(*) FROM runs WHERE player=p.id AND started>=".DEFI_START." AND flag='' AND warn!='') alertes,(SELECT COUNT(*) FROM players p2 WHERE p2.iph=p.iph AND p2.iph IS NOT NULL) meme_connexion FROM scores s JOIN players p ON p.id=s.player WHERE s.mode='defi' AND s.period='d1' ORDER BY s.value DESC,s.at ASC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
   $r['parties_suspectes']=$db->query("SELECT p.pseudo,p.city,r.started,r.ended,r.value,r.flag,r.warn FROM runs r JOIN players p ON p.id=r.player WHERE r.flag IN ('trop_rapide','robot') OR (r.warn!='' AND r.started>=".DEFI_START.") ORDER BY r.started DESC LIMIT 80")->fetchAll(PDO::FETCH_ASSOC);
   $r['parties_defi']=(int)$db->query("SELECT COUNT(*) FROM runs WHERE ended IS NOT NULL AND started>=".DEFI_START)->fetchColumn();
   // liste des joueurs : jamais le jeton ni le code de sauvegarde
-  $r['liste']=$db->query("SELECT p.pseudo,p.city,p.created,p.save_at,(p.pkey IN ('".implode("','",ORGA)."')) orga,(SELECT value FROM scores WHERE player=p.id AND mode='inf') inf,(SELECT COUNT(*) FROM scores WHERE player=p.id AND mode='jour') defis FROM players p ORDER BY p.created DESC LIMIT 5000")->fetchAll(PDO::FETCH_ASSOC);
+  $r['liste']=$db->query("SELECT p.pseudo,p.city,p.created,p.save_at,(p.pkey IN ('".implode("','",ORGA)."')) orga,(SELECT value FROM scores WHERE player=p.id AND mode='inf' AND period='all' AND value<=400) inf,(SELECT COUNT(*) FROM scores WHERE player=p.id AND mode='jour') defis FROM players p ORDER BY p.created DESC LIMIT 5000")->fetchAll(PDO::FETCH_ASSOC);
   $r['push']=['abonnes'=>(int)$db->query("SELECT COUNT(*) FROM push_subs")->fetchColumn(),'envois'=>$db->query("SELECT * FROM push_log ORDER BY day DESC LIMIT 14")->fetchAll(PDO::FETCH_ASSOC)];
   out($r);
 case 'tinfo':
