@@ -329,7 +329,7 @@ document.body.appendChild(d);function off(){try{sessionStorage.setItem(KS,'1')}c
 document.getElementById('dxAnnX').onclick=off;document.getElementById('dxAnnGo').onclick=function(){try{localStorage.setItem(K,'1')}catch(e){}};d.onclick=function(e){if(e.target===d)off()}}
 if(document.readyState==='complete')setTimeout(show,2500);else window.addEventListener('load',function(){setTimeout(show,2500)});
 }catch(e){}})();</script><script>/* dxBgm : musique de fond (chanson) en ambiance calme ; la musique de guerre du jeu reste en bataille */(function(){try{
-var SRC=(/jeudanxome\.com$/.test(location.hostname)?'':'https://jeudanxome.com/')+'musique-fond.mp3',VOL=0.3,DUCK=0.07;
+var SRC=(/jeudanxome\.com$/.test(location.hostname)?'':'https://jeudanxome.com/')+'musique-fond.mp3',VOL=0.6,DUCK=0.15;
 var bg=new Audio();bg.src=SRC;bg.loop=true;bg.preload='auto';bg.volume=0;var ok=true,touched=false,ducks=0,target=0;
 bg.addEventListener('canplay',function(){ok=true});bg.addEventListener('error',function(){ok=false});
 window.dxBgm=bg;
@@ -522,7 +522,7 @@ m.innerHTML='<div style="max-width:380px;width:100%;background:#1c150e;border:2p
 m.querySelector('button').onclick=function(){m.remove()};document.body.appendChild(m)}
 var t=setInterval(function(){var p=prof();if(p&&p.id){clearInterval(t);setTimeout(function(){show(p)},1500)}},1500);
 }catch(e){}})();</script>
-<div id="trPop" style="display:none;position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:20px"><div style="max-width:360px;width:100%;background:#1f1a16;border:2px solid #f0b429;border-radius:18px;overflow:hidden;color:#f3ead8;text-align:center;font-family:system-ui,sans-serif"><div style="height:150px;background:#000 url(https://jeudanxome.com/tresors/statues.jpg) center/cover;filter:blur(3px) brightness(.8)"></div><div style="padding:16px 18px 18px"><div style="font-size:12px;font-weight:800;letter-spacing:3px;color:#f0b429">👑 NOUVEAUTÉ</div><div style="font-family:Georgia,serif;font-size:26px;font-weight:700;margin:6px 0">Trésors royaux</div><div style="font-size:15px;line-height:1.45">Reconstitue les trésors rendus au Bénin en 2021 et découvre leur histoire.</div><a id="trPopGo" href="https://jeudanxome.com/tresors.html" style="display:block;margin-top:14px;padding:13px;border-radius:12px;background:#f0b429;color:#1a1008;font-weight:900;text-decoration:none">Découvrir</a><button id="trPopNo" type="button" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:12px;background:transparent;border:1px solid #6a5636;color:#f3ead8;font-weight:700;font-size:15px">Plus tard</button></div></div></div><script>(function(){var k="dx_tr_pop1";try{if(localStorage.getItem(k))return}catch(e){}var p=document.getElementById("trPop");if(!p)return;function off(){p.style.display="none";try{localStorage.setItem(k,"1")}catch(e){}}document.getElementById("trPopNo").onclick=off;document.getElementById("trPopGo").addEventListener("click",function(){try{localStorage.setItem(k,"1")}catch(e){}});setTimeout(function(){p.style.display="flex"},600)})()</script><!-- PREMIUM SKIN (accueil A + écran d'ouverture) -->
+<div id="trPop" style="display:none;position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:20px"><div style="max-width:360px;width:100%;background:#1f1a16;border:2px solid #f0b429;border-radius:18px;overflow:hidden;color:#f3ead8;text-align:center;font-family:system-ui,sans-serif"><div style="height:150px;background:#000 url(https://jeudanxome.com/tresors/statues.jpg) center/cover;filter:blur(3px) brightness(.8)"></div><div style="padding:16px 18px 18px"><div style="font-size:12px;font-weight:800;letter-spacing:3px;color:#f0b429">👑 NOUVEAUTÉ</div><div style="font-family:Georgia,serif;font-size:26px;font-weight:700;margin:6px 0">Trésors royaux</div><div style="font-size:15px;line-height:1.45">Reconstitue les trésors rendus au Bénin en 2021 et découvre leur histoire.</div><a id="trPopGo" href="https://jeudanxome.com/tresors.html" style="display:block;margin-top:14px;padding:13px;border-radius:12px;background:#f0b429;color:#1a1008;font-weight:900;text-decoration:none">Découvrir</a><button id="trPopNo" type="button" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:12px;background:transparent;border:1px solid #6a5636;color:#f3ead8;font-weight:700;font-size:15px">Plus tard</button></div></div></div><script>(function(){var k="dx_tr_pop1";var p=document.getElementById("trPop");if(!p)return;function off(){p.style.display="none";try{localStorage.setItem(k,"1")}catch(e){}}document.getElementById("trPopNo").onclick=off;document.getElementById("trPopGo").addEventListener("click",function(){try{localStorage.setItem(k,"1")}catch(e){}});setTimeout(function(){p.style.display="flex"},600)})()</script><!-- PREMIUM SKIN (accueil A + écran d'ouverture) -->
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
 <style>
 #sSplash{background:radial-gradient(circle at 50% 40%,#3a2512 0%,#140d07 48%,#070504 82%);gap:0!important}
@@ -572,6 +572,7 @@ var t=setInterval(function(){var p=prof();if(p&&p.id){clearInterval(t);setTimeou
 #pxNav{position:sticky;bottom:0;left:0;right:0;margin-top:auto;height:64px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #2e2318;background:#0e0a07;z-index:6;flex:none}
 #pxNav button,#pxNav a{background:none;border:0;font:inherit;color:#b8a888;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;cursor:pointer}
 #pxNav .on{color:#f3c85a;font-weight:800}
+body:not(.pxHomeOn) #trPop{visibility:hidden!important;pointer-events:none!important}
 
 #pxCine{position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;opacity:1;transition:opacity .9s}
 #pxCine.out{opacity:0}
@@ -621,7 +622,7 @@ function home(){var h=$('sHome');if(!h||h.dataset.px)return;var c=h.querySelecto
 }
 
 var PAL='<svg class="pal" viewBox="0 0 400 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="pxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2410"/><stop offset="1" stop-color="#0b0704"/></linearGradient></defs><path fill="url(#pxg)" d="M0 180V112h22l18-26 18 26h20V98h34l26-34 26 34h30v-8h54l30-40 30 40h30v8h22l18-24 18 24h24v82z"/><g fill="#0b0704"><rect x="186" y="128" width="28" height="52" rx="14"/><rect x="60" y="130" width="12" height="16"/><rect x="120" y="126" width="12" height="16"/><rect x="268" y="126" width="12" height="16"/><rect x="330" y="130" width="12" height="16"/></g><g stroke="#8a6a36" stroke-width="1" opacity=".5"><path d="M0 150h400"/><path d="M0 162h400"/></g></svg>';
-function cine(done){
+function cine(done){var bgm=window.dxBgm,vt=setInterval(function(){try{if(bgm&&!bgm.paused)bgm.volume=0.95}catch(e){}},60);
  var o=document.createElement('div');o.id='pxCine';
  var t='DANXOMÈ'.split('').map(function(ch,i){return '<span style="animation-delay:'+(1.9+i*.13).toFixed(2)+'s">'+ch+'</span>'}).join('');
  o.innerHTML='<canvas></canvas>'+PAL+'<div class="glow"></div><div class="lg"><svg width="80" height="80" viewBox="0 0 100 100" role="img" aria-label="Logo Danxomè"><path d="M18 30 L70 22 Q88 50 70 78 L18 70 Z" fill="none" stroke="#e8b13a" stroke-width="4"/><path d="M26 50 Q42 34 62 44 L76 36 L72 50 L76 64 L62 56 Q42 66 26 50Z" fill="#c8281e"/><circle cx="35" cy="48" r="3" fill="#f3ead8"/></svg></div><div class="tt">'+t+'</div><div class="fl"></div><div class="st">L\u2019HÉRITAGE DES ROIS</div><div class="tg">« C\u2019est mon histoire, voici mon histoire »</div><button class="sk" type="button">Passer ›</button>';
@@ -632,7 +633,7 @@ function cine(done){
  var t0=performance.now();
  function fr(now){if(!run)return;var e=(now-t0)/1000;cx.clearRect(0,0,W,H);var k=Math.min(1,Math.max(0,(e-.3)/1.5));P.forEach(function(p){p.y-=p.v;p.a+=.02;if(p.y<-.02)p.y=1.02;var al=k*(.35+.35*Math.sin(p.a));cx.fillStyle='rgba(243,200,90,'+al.toFixed(3)+')';cx.beginPath();cx.arc((p.x+Math.sin(p.a)*.004)*W,p.y*H,p.r*devicePixelRatio,0,6.283);cx.fill()});requestAnimationFrame(fr)}
  if(!rm)requestAnimationFrame(fr);
- var fin=false;function end(){if(fin)return;fin=true;o.classList.add('out');setTimeout(function(){run=false;o.remove()},900);done()}
+ var fin=false;function end(){if(fin)return;fin=true;clearInterval(vt);o.classList.add('out');setTimeout(function(){run=false;o.remove()},900);done()}
  o.querySelector('.sk').onclick=end;setTimeout(end,rm?1500:7200);
 }
 function hookSplash(){var b=$('bSplash');if(!b||b.dataset.pxh||typeof b.onclick!=='function')return;b.dataset.pxh=1;var orig=b.onclick;
@@ -642,6 +643,7 @@ function hookSplash(){var b=$('bSplash');if(!b||b.dataset.pxh||typeof b.onclick!
   cine(function(){pend()})}}
 function run(){try{splash();hookSplash();home()}catch(e){console.log('px',e)}}
 if(document.readyState!=='loading')setTimeout(run,300);else document.addEventListener('DOMContentLoaded',function(){setTimeout(run,300)});
+setInterval(function(){var h=document.getElementById('sHome');document.body.classList.toggle('pxHomeOn',!!(h&&h.classList.contains('on')&&!document.getElementById('pxCine')))},400);
 var n=0,t=setInterval(function(){run();if(++n>20||(document.getElementById('sHome')||{}).dataset&&document.getElementById('sHome').dataset.px)clearInterval(t)},500);
 })();
 </script>
