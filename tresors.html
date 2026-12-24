@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<title>Trésors royaux · Reconstitue les trésors d'Abomey · Danxomè</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Pillés à Abomey en 1892, rendus au Bénin en 2021 : reconstitue en puzzle les trésors royaux du Danxomè (statues de Ghézo, Glèlè, Béhanzin, trône, portes du palais, récade) et découvre leur histoire.">
+<meta property="og:title" content="Trésors royaux d'Abomey · Danxomè">
+<meta property="og:description" content="Reconstitue les trésors rendus au Bénin en 2021 et découvre leur histoire. Gratuit, sur téléphone.">
+<meta property="og:image" content="https://jeudanxome.com/icon-512.png">
+<meta name="theme-color" content="#120c08"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:#120c08;color:#f6ead2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#4a3018,#120c08 70%) fixed}
+.k{height:8px;background:repeating-linear-gradient(90deg,#1f8a4c 0 40px,#e8b13a 40px 80px,#c8281e 80px 120px,#120c08 120px 128px)}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+h1{font-family:Georgia,serif;font-size:36px;line-height:1.05;margin:6px 0 6px}
+h2{font-family:Georgia,serif;font-size:24px;margin:4px 0 8px}
+.tag{font-size:12px;font-weight:800;letter-spacing:4px;color:#e8b13a}
+.g{color:#e8b13a}.tx{font-size:15.5px;line-height:1.55;color:#eee0c4}.sm{font-size:12.5px;color:#bba98a;line-height:1.45}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px;text-decoration:none;text-align:center;font-family:inherit}
+.b1{background:linear-gradient(#f3c85a,#d49a22);color:#1a1008}.b2{background:transparent;color:#f6ead2;border:2px solid #e8b13a}
+.card{background:rgba(20,14,8,.85);border:1px solid rgba(232,177,58,.45);border-radius:18px;padding:16px;margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.t{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(232,177,58,.45);background:#21180f;cursor:pointer;aspect-ratio:3/4}
+.t .im{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(7px) brightness(.55);transform:scale(1.15)}
+.t.done .im{filter:none;transform:none}
+.t .lb{position:absolute;left:0;right:0;bottom:0;padding:8px 9px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-weight:800;font-size:14px;line-height:1.2}
+.t .st{position:absolute;top:7px;right:7px;font-size:11px;font-weight:800;padding:3px 7px;border-radius:9px;background:#120c08cc;border:1px solid #e8b13a;color:#e8b13a}
+.lv{display:flex;gap:8px;margin-top:10px}.lv button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid #5a4630;background:#21180f;color:#f6ead2;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}
+.lv button.on{border-color:#e8b13a;background:#3a2814;color:#f3c85a}
+#board{position:relative;width:100%;margin:12px auto 0;border-radius:12px;overflow:hidden;background:#000;touch-action:manipulation;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.p{position:absolute;background-repeat:no-repeat;transition:left .18s,top .18s;cursor:pointer;outline:1px solid rgba(0,0,0,.45)}
+.p.sel{outline:3px solid #f3c85a;z-index:2}.p.ok{outline:none}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:800}
+.hint{position:absolute;inset:0;background-size:100% 100%;opacity:0;transition:opacity .2s;pointer-events:none}
+#fiche img{width:100%;border-radius:12px;display:block}
+.cr{margin-top:10px;padding-top:10px;border-top:1px solid #3a2c1c}
+.cr a{color:#e8b13a}
+.hide{display:none}
+</style></head><body><div class="k"></div><div class="wrap">
+
+<div id="home">
+  <a href="./" class="sm" style="color:#e8b13a;text-decoration:none">← Retour au jeu</a>
+  <div class="tag" style="margin-top:10px">DANXOMÈ · MODE PUZZLE</div>
+  <h1>Trésors <span class="g">royaux</span></h1>
+  <p class="tx">En 1892, les troupes françaises prennent Abomey et emportent les trésors des rois du Danxomè. Ils restent 129 ans à Paris. Le 10 novembre 2021, 26 de ces trésors reviennent au Bénin.</p>
+  <p class="tx">Leurs images sont arrivées <b>en morceaux</b>. Remets chaque trésor en place pour découvrir son histoire.</p>
+  <div class="card" style="padding:12px 14px"><div class="bar" style="margin:0"><span>Trésors reconstitués</span><span class="g" id="score">0 / 6</span></div></div>
+  <div class="grid" id="grid"></div>
+  <p class="sm" style="margin-top:16px">Photos libres de droits issues de Wikimedia Commons. Le nom de chaque photographe est indiqué sur la fiche du trésor.</p>
+</div>
+
+<div id="play" class="hide">
+  <a href="#" class="sm" id="back" style="color:#e8b13a;text-decoration:none">← Tous les trésors</a>
+  <h2 id="ptitle" style="margin-top:10px"></h2>
+  <div class="sm">Touche deux morceaux pour les échanger. Reconstitue l'image d'origine.</div>
+  <div class="lv" id="lv"><button data-n="3">Facile · 9</button><button data-n="4">Moyen · 16</button><button data-n="5">Royal · 25</button></div>
+  <div id="board"><div class="hint" id="hint"></div></div>
+  <div class="bar"><span>Coups : <span class="g" id="moves">0</span></span><span>⏱ <span class="g" id="time">0:00</span></span></div>
+  <button class="btn b2" id="peek">👁 Voir le modèle</button>
+</div>
+
+<div id="fiche" class="hide">
+  <div class="tag" style="margin-top:6px">TRÉSOR RECONSTITUÉ 👑</div>
+  <h2 id="ftitle"></h2>
+  <div id="fres" class="g" style="font-weight:800;margin-bottom:10px"></div>
+  <img id="fimg" alt="">
+  <div class="card"><div class="tx" id="ftext"></div>
+    <div class="cr sm" id="fcred"></div></div>
+  <button class="btn b1" id="share">📲 Partager sur WhatsApp</button>
+  <button class="btn b2" id="next">Trésor suivant →</button>
+  <a class="btn b2" href="./">Revenir au jeu Danxomè</a>
+</div>
+
+</div>
+<script>
+const IMG=t=>'tresors/'+t.id+'.jpg';
+const T=[
+ {id:'ghezo',name:'Statue du roi Ghézo',f:"Ghézo-Statue royale-Musée du quai Branly (2).jpg",r:1066/720,g:'f',
+  txt:"Cette grande statue en bois représente le roi <b>Ghézo</b> (règne 1818-1858) sous la forme d'un être <b>mi-homme, mi-oiseau</b>. Elle est attribuée aux sculpteurs de la cour d'Abomey, l'atelier Donvidé ou Sossa Dédé. Donner au roi l'apparence d'un animal permettait de montrer sa force et sa puissance.",
+  art:"Ji-Elle",lic:"CC BY-SA 3.0"},
+ {id:'statues',name:'Les trois statues royales',f:"Statues royales, Abomey, Musée du quai Branly.jpg",r:479/720,g:'p',
+  txt:"Côte à côte : <b>Ghézo</b> mi-homme mi-oiseau, <b>Glèlè</b> mi-homme <b>mi-lion</b>, et <b>Béhanzin</b> mi-homme mi-requin. Le lion était l'emblème de Glèlè (règne 1858-1889). La statue de Glèlè est attribuée au grand sculpteur <b>Sossa Dédé</b>. Ces trois statues comptent parmi les trésors les plus célèbres rendus au Bénin.",
+  art:"Auteur inconnu",lic:"Domaine public"},
+ {id:'behanzin',name:'Statue du roi Béhanzin',f:"Statue royale mi-homme mi-requin du roi Béhanzin, Musée du quai Branly.jpg",r:1083/720,g:'f',
+  txt:"<b>Béhanzin</b> (règne 1889-1894), dernier roi du Danxomè indépendant, est représenté <b>mi-homme, mi-requin</b>. Le requin était son emblème : face aux navires français venus par la mer, il se comparait au requin qui trouble la barre de Cotonou. La statue est attribuée à Sossa Dédé ou à la famille Houéglo.",
+  art:"Auteur inconnu",lic:"Domaine public"},
+ {id:'trone',name:'Trône du roi Glèlè',f:"Trône du roi Glélé-Royaume d'Abomey (1).jpg",r:960/720,g:'m',
+  txt:"Ce trône sculpté en bois, orné de pigments et de métal, appartenait au roi <b>Glèlè</b> (règne 1858-1889). Au Danxomè, les sièges royaux étaient de véritables symboles du pouvoir : chaque roi avait les siens. Le trône du roi Ghézo fait lui aussi partie des trésors rendus.",
+  art:"Ji-Elle",lic:"CC BY-SA 3.0"},
+ {id:'porte',name:'Porte du palais de Glèlè',f:"Porte du palais royal d'Abomey-N° 71.1893.45.7-Musée du Quai Branly (2).jpg",r:698/720,g:'f',
+  txt:"Cette porte en bois sculpté vient du <b>palais du roi Glèlè</b> à Abomey, aujourd'hui inscrit au patrimoine mondial de l'UNESCO. Elle est décorée des symboles du roi : animaux, armes, scènes de guerre. Elle est attribuée à la famille du sculpteur <b>Sossa Dédé</b>. Quatre portes du palais font partie des trésors rendus.",
+  art:"Atelier Sossa Dédé, photo Ji-Elle",lic:"CC BY-SA 4.0"},
+ {id:'porte2',name:'Deuxième porte du palais',f:"Porte du palais royal d'Abomey-N° 71.1893.45.5-Musée du Quai Branly (9).jpg",r:989/720,g:'f',
+  txt:"Une autre des <b>quatre portes du palais royal d'Abomey</b> rendues au Bénin. Sur ces portes, les sculpteurs racontaient en images la puissance des rois : chaque animal ou objet sculpté renvoie à un roi, à une victoire ou à une devise.",
+  art:"Ji-Elle",lic:"CC BY-SA 4.0"}
+];
+const END={f:["Comme les autres trésors, elle a été emportée","Elle est rentrée"],m:["Comme les autres trésors, il a été emporté","Il est rentré"],p:["Ces statues ont été emportées","Elles sont rentrées"]};
+const ALL=g=>"<br><br>"+END[g][0]+" en <b>1892</b>, lors de la prise d'Abomey par les troupes du colonel Dodds, puis conservée".replace('conservée',g==='m'?'conservé':g==='p'?'conservées':'conservée')+" 129 ans à Paris. "+END[g][1]+" au Bénin le <b>10 novembre 2021</b>, parmi les 26 trésors royaux restitués par la France.";
+let S={};try{S=JSON.parse(localStorage.getItem('dx_tresors')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('dx_tresors',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const show=v=>{['home','play','fiche'].forEach(x=>$(x).classList.toggle('hide',x!==v));scrollTo(0,0)};
+function home(){
+  const g=$('grid');g.innerHTML='';let n=0;
+  T.forEach((t,i)=>{const d=S[t.id];if(d)n++;
+    const el=document.createElement('div');el.className='t'+(d?' done':'');
+    el.innerHTML='<div class="im" style="background-image:url(&quot;'+IMG(t)+'&quot;)"></div>'+(d?'<div class="st">★ '+['','','','Facile','Moyen','Royal'][d]+'</div>':'<div class="st">À reconstituer</div>')+'<div class="lb">'+t.name+'</div>';
+    el.onclick=()=>start(i);g.appendChild(el)});
+  $('score').textContent=n+' / '+T.length;show('home')}
+let cur=0,N=3,order=[],sel=-1,moves=0,t0=0,tick=null,won=false;
+function start(i,n){cur=i;N=n||N;const t=T[i];$('ptitle').textContent=t.name;
+  [...$('lv').children].forEach(b=>b.classList.toggle('on',+b.dataset.n===N));
+  const b=$('board');b.style.aspectRatio='900/'+Math.round(900*t.r);
+  $('hint').style.backgroundImage='url("'+IMG(t)+'")';
+  order=[...Array(N*N).keys()];do{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}}while(order.every((v,k)=>v===k));
+  sel=-1;moves=0;won=false;$('moves').textContent=0;t0=Date.now();clearInterval(tick);tick=setInterval(()=>{if(won)return;const s=Math.floor((Date.now()-t0)/1000);$('time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+  [...b.querySelectorAll('.p')].forEach(p=>p.remove());
+  for(let k=0;k<N*N;k++){const p=document.createElement('div');p.className='p';p.dataset.k=k;p.onclick=()=>tap(k);b.appendChild(p)}
+  draw();show('play')}
+function draw(){const t=T[cur],w=100/N;
+  document.querySelectorAll('#board .p').forEach(p=>{const k=+p.dataset.k,pos=order.indexOf(k);
+    p.style.width=w+'%';p.style.height=w+'%';p.style.left=(pos%N)*w+'%';p.style.top=Math.floor(pos/N)*w+'%';
+    p.style.backgroundImage='url("'+IMG(t)+'")';p.style.backgroundSize=(N*100)+'% '+(N*100)+'%';
+    p.style.backgroundPosition=(N>1?(k%N)*100/(N-1):0)+'% '+(N>1?Math.floor(k/N)*100/(N-1):0)+'%';
+    p.classList.toggle('sel',k===sel);p.classList.toggle('ok',pos===k)})}
+function tap(k){if(won)return;if(sel<0){sel=k;draw();return}
+  if(sel!==k){const a=order.indexOf(sel),b=order.indexOf(k);[order[a],order[b]]=[order[b],order[a]];moves++;$('moves').textContent=moves}
+  sel=-1;draw();if(order.every((v,i)=>v===i))win()}
+function win(){won=true;clearInterval(tick);const t=T[cur];S[t.id]=Math.max(S[t.id]||0,N);save();
+  const s=Math.floor((Date.now()-t0)/1000);
+  setTimeout(()=>{$('ftitle').textContent=t.name;$('fres').textContent='Reconstitué en '+moves+(moves>1?' coups · ':' coup · ')+Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s';
+    $('fimg').src=IMG(t);$('fimg').alt=t.name;$('ftext').innerHTML=t.txt+ALL(t.g);
+    $('fcred').innerHTML='📷 Photo : '+t.art+' · '+t.lic+' · <a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(t.f)+'" target="_blank" rel="noopener">voir la photo sur Wikimedia Commons</a>';
+    show('fiche')},700)}
+$('lv').onclick=e=>{const n=+e.target.dataset.n;if(n)start(cur,n)};
+$('back').onclick=e=>{e.preventDefault();clearInterval(tick);home()};
+const pk=$('peek');const on=()=>$('hint').style.opacity=1,off=()=>$('hint').style.opacity=0;
+pk.onmousedown=pk.ontouchstart=on;pk.onmouseup=pk.onmouseleave=pk.ontouchend=off;
+$('next').onclick=()=>{const i=T.findIndex(t=>!S[t.id]);start(i<0?(cur+1)%T.length:i)};
+$('share').onclick=()=>{const t=T[cur];open('https://wa.me/?text='+encodeURIComponent("J'ai reconstitué « "+t.name+" », un trésor royal d'Abomey rendu au Bénin en 2021 👑 À toi de jouer : https://jeudanxome.com/tresors.html"),'_blank')};
+home();
+</script></body></html>
