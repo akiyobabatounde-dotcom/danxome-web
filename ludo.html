@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ludo Danxomè · La route de l'histoire · Jeu Danxomè : L'Héritage des Rois</title>
+<meta name="description" content="Le Ludo du Danxomè : quatre camps, un parcours qui raconte l'histoire du royaume de 1600 à 2021, des questions sur les rois et des trésors royaux à gagner. Gratuit, sur téléphone.">
+<link rel="canonical" href="https://jeudanxome.com/ludo.html">
+<meta property="og:title" content="Ludo Danxomè · Jeu Danxomè">
+<meta property="og:description" content="Le Ludo de l'histoire du Bénin : Agojié, chasseurs, marchands de Ouidah et garde royale sur la route de l'histoire, jusqu'au trône d'Abomey.">
+<meta property="og:image" content="https://jeudanxome.com/px/ludo/banner.jpg">
+<meta name="theme-color" content="#14110f"><link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700;900&family=Alegreya:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--noir:#14110f;--noir2:#1f1a16;--rouge:#c4282b;--jaune:#f0b429;--vert:#23804a;--bleu:#2453a6;--blanc:#f3ead8;--gris:#8b8174}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--noir);color:var(--blanc);font-family:'Alegreya Sans',system-ui,sans-serif}
+body{display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:440px;min-height:100vh;display:flex;flex-direction:column}
+.frise{height:12px;flex:none;background:linear-gradient(135deg,var(--rouge) 25%,transparent 25%) 0 0/24px 12px,linear-gradient(225deg,var(--jaune) 25%,transparent 25%) 0 0/24px 12px,var(--vert)}
+.scr{display:none;flex-direction:column;padding:14px 14px 22px;gap:12px;flex:1}.scr.on{display:flex}
+h1{font-family:Alegreya,serif;font-weight:900;font-size:34px;line-height:1;color:var(--jaune);text-align:center}
+h2{font-family:Alegreya,serif;font-weight:900;font-size:22px;color:var(--jaune)}
+.sub{text-align:center;opacity:.85;font-size:16px}
+.hero{border-radius:12px;overflow:hidden;position:relative;aspect-ratio:16/8;background:#000 center/cover}
+.hero span{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:linear-gradient(transparent,#000c);font-size:13px;color:#e9dcc2}
+.box{background:var(--noir2);border:2px solid #3a322b;border-radius:12px;padding:14px}
+.box.gold{border-color:var(--jaune)}
+.btn{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:8px;padding:13px 16px;cursor:pointer;background:var(--jaune);color:var(--noir);box-shadow:0 4px 0 #a37212;width:100%}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a37212}
+.btn.ghost{background:transparent;color:var(--blanc);border:2px solid var(--gris);box-shadow:none}
+.btn:disabled{opacity:.5}
+.lbl{display:block;font-weight:700;font-size:14px;margin-top:10px;color:var(--gris)}
+.inp{width:100%;font:inherit;font-size:17px;padding:10px 12px;border-radius:8px;border:1.5px solid #3a322b;background:#0f0c0a;color:var(--blanc);margin-top:4px}
+.err{color:#ff8b80;font-size:14px;margin-top:6px;min-height:1em}
+.sm{font-size:13px;color:var(--gris);line-height:1.4}
+a{color:var(--jaune)}
+.me{display:flex;align-items:center;gap:10px}
+.me .av{width:38px;height:38px;border-radius:50%;background:var(--jaune);color:var(--noir);font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center}
+.seg{display:flex;gap:8px;margin-top:8px}.seg button{flex:1;font:inherit;font-weight:800;font-size:15px;padding:10px 4px;border-radius:8px;border:2px solid #3a322b;background:#0f0c0a;color:var(--blanc);cursor:pointer}
+.seg button.on{border-color:var(--jaune);color:var(--jaune)}
+.camps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.camp{border-radius:10px;overflow:hidden;position:relative;aspect-ratio:1.5;background:#000 center/cover;border:3px solid}
+.camp b{position:absolute;left:6px;bottom:4px;font-size:14px;text-shadow:0 1px 3px #000}
+.camp small{position:absolute;right:6px;top:4px;font-size:11px;font-weight:800;background:#000a;padding:2px 6px;border-radius:10px}
+.pn{display:block;margin-top:6px}
+/* plateau */
+.board{position:relative;width:100%;aspect-ratio:1;background:#9a4a24 repeating-linear-gradient(0deg,#0000 0 6px,#00000012 6px 7px);border-radius:10px;border:4px solid #6b2e14;box-shadow:inset 0 0 0 2px #c9873f;overflow:hidden;user-select:none}
+.cell{position:absolute;width:calc(100%/15);height:calc(100%/15);border:.5px solid #6b2e1455;background:#f3ead8;cursor:pointer}
+.cell .y{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:7px;font-weight:900;letter-spacing:-.2px;color:#5a2a10;line-height:1;pointer-events:none}
+.cell.sp .y,.cell[class*=st] .y{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+.cell.sel{outline:2px solid #fff;outline-offset:-2px;z-index:2}
+.cell.c0{background:#e9b9b4}.cell.c1{background:#a9d6b6}.cell.c2{background:#f6dc93}.cell.c3{background:#b0c3e6}
+.cell.st0{background:var(--rouge)}.cell.st1{background:var(--vert)}.cell.st2{background:var(--jaune)}.cell.st3{background:var(--bleu)}
+.cell.safe::after{content:'★';position:absolute;right:1px;top:0;font-size:7px;color:#7a5a1a}
+.cell.sp{background-size:cover;background-position:center}
+.cell.sp::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--c,#7a2a1c)}
+.yard{position:absolute;width:40%;height:40%;background:#000 center/cover;border:3px solid}
+.yard .in{position:absolute;inset:16%;background:transparent;border-radius:12px}.yard .in i{position:absolute;width:34%;aspect-ratio:1;border-radius:50%;border:2px solid #fffd;background:#0000004d;transform:translate(-50%,-50%)}.yard .in i:nth-child(1){left:14%;top:14%}.yard .in i:nth-child(2){left:60.3%;top:14%}.yard .in i:nth-child(3){left:14%;top:60.3%}.yard .in i:nth-child(4){left:60.3%;top:60.3%}
+.yard .nm{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:9.5px;letter-spacing:.5px;color:#fff;text-shadow:0 1px 3px #000;padding:0 2px}
+.yard.y0,.yard.y1{}.yard .nm.t{top:2px}.yard .nm.b{bottom:2px}
+.centre{position:absolute;left:40%;top:40%;width:20%;height:20%;background:url(px/ludo/centre.jpg) center/cover;border:3px solid var(--jaune);box-shadow:0 0 0 2px #6b2e14}
+.centre span{position:absolute;left:0;right:0;bottom:0;font-size:9px;font-weight:900;text-align:center;background:#000a;color:var(--jaune);line-height:1.3}
+.arm{position:absolute;font-size:9px;font-weight:900;color:#5a3a12;opacity:.75;pointer-events:none;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.tok{position:absolute;width:calc(100%/15*.78);height:calc(100%/15*.78);margin:calc(100%/15*.11);border-radius:50%;border:2px solid #fff;box-shadow:0 2px 3px #0008;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#fff;transition:left .22s ease,top .22s ease;z-index:3}
+.tok.mv{animation:pulse .8s infinite;cursor:pointer;z-index:4}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #fff}50%{box-shadow:0 0 0 5px #fffa}}
+.bar{display:flex;align-items:center;gap:10px}
+.turn{flex:1;border-radius:10px;padding:8px 10px;font-weight:800;font-size:15px;border:2px solid;line-height:1.2;background:var(--noir2)}
+.turn small{display:block;font-weight:400;font-size:12.5px;color:var(--gris)}
+.die{width:64px;height:64px;border-radius:12px;background:var(--blanc);color:var(--noir);font-size:38px;font-weight:900;display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;box-shadow:0 4px 0 #a37212;flex:none}
+.die:disabled{opacity:.55;cursor:default}
+.die.roll{animation:roll .45s ease-out}
+@keyframes roll{0%{transform:rotate(0) scale(.8)}60%{transform:rotate(300deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
+.info{background:#2a211b;border-left:4px solid var(--jaune);border-radius:0 8px 8px 0;padding:7px 10px;font-size:14px;line-height:1.35;min-height:40px}.info b{color:var(--jaune)}
+.log{font-size:14px;line-height:1.35;min-height:38px;color:#e9dcc2}
+.coll{display:flex;gap:6px;flex-wrap:wrap}
+.coll img{width:38px;height:38px;object-fit:cover;border-radius:6px;border:2px solid var(--jaune)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--gris)}
+.legend span{display:flex;align-items:center;gap:5px}.legend i{width:18px;height:18px;border-radius:4px;background:center/cover;display:inline-block;border:2px solid}
+.ov{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.ov.on{display:flex}
+.modal{background:var(--noir2);border:2px solid var(--jaune);border-radius:12px;max-width:400px;width:100%;max-height:92vh;overflow:auto}
+.modal .im{width:100%;aspect-ratio:16/8;background:center/cover}
+.modal .bd{padding:14px}
+.modal p{font-size:16px;line-height:1.4;margin:6px 0 10px}
+.qo{display:block;width:100%;font:inherit;font-weight:700;font-size:16px;text-align:left;padding:11px 12px;margin-bottom:8px;border-radius:8px;border:2px solid #3a322b;background:#2a211b;color:var(--blanc);cursor:pointer}
+.qo.ok{border-color:var(--vert);background:var(--vert)}.qo.ko{border-color:var(--rouge);background:var(--rouge)}
+.tc img{width:100%;max-height:300px;object-fit:contain;background:#000;display:block}
+.cred{font-size:11.5px;color:var(--gris);margin-top:6px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.back{font:inherit;font-weight:900;font-size:15px;background:transparent;border:1.5px solid var(--jaune);color:var(--jaune);border-radius:16px;padding:4px 12px;cursor:pointer;text-decoration:none}
+</style></head><body><div class="app">
+<div class="frise"></div>
+
+<!-- Compte obligatoire -->
+<section class="scr" id="sGate">
+ <div class="top"><a class="back" href="index.html">‹ Le jeu</a><span class="sm">Gratuit</span></div>
+ <h1>Ludo Danxomè</h1>
+ <div class="sub">La route de l'histoire, jusqu'au trône d'Abomey</div>
+ <div class="hero" style="background-image:url(px/ludo/banner.jpg)"><span>Quatre camps, des questions sur les rois et des trésors royaux à gagner.</span></div>
+ <div class="box gold" id="gNew">
+  <h2>Crée ton compte pour jouer</h2>
+  <p class="sm" style="margin-top:4px">C'est le même compte que dans le jeu Danxomè : un pseudo et ta ville. Aucun e-mail, aucun numéro, aucun mot de passe.</p>
+  <label class="lbl" for="pseudo">Ton pseudo</label><input class="inp" id="pseudo" maxlength="16" autocomplete="nickname" placeholder="ex. Agojie229">
+  <label class="lbl" for="city">Ta ville</label><select class="inp" id="city"></select>
+  <div class="err" id="gErr"></div>
+  <button class="btn" id="gGo">Créer mon compte et jouer</button>
+ </div>
+ <div class="box">
+  <h2 style="font-size:18px">J'ai déjà un compte</h2>
+  <p class="sm">Tape ton code de sauvegarde, il ressemble à DAN-XXXX-XXXX.</p>
+  <input class="inp" id="lcode" placeholder="DAN-XXXX-XXXX" autocapitalize="characters">
+  <div class="err" id="lErr"></div>
+  <button class="btn ghost" id="lGo">Récupérer mon compte</button>
+ </div>
+</section>
+
+<!-- Préparation -->
+<section class="scr" id="sSetup">
+ <div class="top"><a class="back" href="index.html">‹ Le jeu</a><div class="me"><span class="av" id="meAv">?</span><span><b id="meN"></b><br><small class="sm" id="meC"></small></span></div></div>
+ <h1>Ludo Danxomè</h1>
+ <div class="sub">Fais le tour de l'histoire du royaume et mène tes 4 pions au trône d'Abomey</div>
+ <div class="box">
+  <b>Mode de jeu</b>
+  <div class="seg" id="mode"><button data-m="ia" class="on">Contre l'ordinateur</button><button data-m="loc">À plusieurs ici</button></div>
+  <span class="lbl">Nombre de joueurs</span>
+  <div class="seg" id="nb"><button data-n="2" class="on">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+  <div id="names"></div>
+ </div>
+ <div class="camps" id="campsView"></div>
+ <div class="box sm">
+  <b style="color:var(--blanc)">Les règles</b><br>Le parcours raconte l'histoire du royaume dans l'ordre, de Gangnihessou (vers 1600) aux trésors rentrés en 2021. Chaque case est un évènement : touche-la pour le lire.<br>
+  Fais un 6 pour sortir un pion. Un 6 te fait rejouer. Tomber sur un pion adverse le renvoie à la maison, sauf sur les cases ★ et les départs.<br>
+  <span style="color:var(--jaune)">Case histoire</span> : réponds juste à la question sur les rois et rejoue.
+  <span style="color:var(--jaune)">Case trésor</span> : gagne une carte d'un trésor royal rendu au Bénin en 2021.
+  <span style="color:var(--jaune)">Case Agojié</span> : les guerrières t'escortent, avance de 3.
+ </div>
+ <button class="btn" id="start">Commencer la partie</button>
+ <p class="sm" style="text-align:center">Parties gagnées contre l'ordinateur : <b id="wins">0</b></p>
+</section>
+
+<!-- Partie -->
+<section class="scr" id="sGame">
+ <div class="top"><button class="back" id="quit">‹ Quitter</button><span class="sm" id="round"></span></div>
+ <div class="board" id="board"></div>
+ <div class="info" id="info">Touche une case du parcours pour lire son évènement.</div>
+ <div class="bar"><div class="turn" id="turn"></div><button class="die" id="die">🎲</button></div>
+ <div class="log" id="log"></div>
+ <div class="legend">
+  <span><i style="background-image:url(px/ludo/i_histoire.jpg);border-color:#2453a6"></i>Histoire</span>
+  <span><i style="background-image:url(px/ludo/i_tresor.jpg);border-color:#f0b429"></i>Trésor</span>
+  <span><i style="background-image:url(px/ludo/i_agojie.jpg);border-color:#c4282b"></i>Agojié +3</span>
+  <span><i style="border-color:#7a5a1a;background:#f3ead8;text-align:center;font-size:11px;line-height:14px;color:#7a5a1a">★</i>Abri</span>
+ </div>
+ <div id="colls"></div>
+</section>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="frise"></div>
+</div>
+<script>
+/* Ludo Danxomè · © 2026 BLESS MAX. Compte : le même profil léger que le jeu (danxome_profile). */
+const API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'api.php':'https://danxome.alwaysdata.net/api.php';
+const CITIES=['Abomey','Cotonou','Porto-Novo','Ouidah','Parakou','Abomey-Calavi','Bohicon','Natitingou','Djougou','Lokossa','Kandi','Savalou','Dassa-Zoumè','Comè','Allada','Pobè','Malanville','Savè','Kétou','Grand-Popo','Autre ville','Hors du Bénin'];
+const $=id=>document.getElementById(id);
+function getProf(){try{return JSON.parse(localStorage.getItem('danxome_profile')||'null')}catch(e){return null}}
+function setProf(p){try{localStorage.setItem('danxome_profile',JSON.stringify(p));localStorage.setItem('danxome_ville',p.city)}catch(e){}}
+async function api(a,d){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({a},d||{}))});return await r.json()}catch(e){return{ok:false,error:'Pas de connexion internet. Réessaie.'}}}
+function show(id){['sGate','sSetup','sGame'].forEach(s=>$(s).classList.toggle('on',s===id));scrollTo(0,0)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Compte obligatoire ---------- */
+$('city').innerHTML=CITIES.map(c=>`<option${c==='Abomey-Calavi'?' selected':''}>${c}</option>`).join('');
+try{const v=localStorage.getItem('danxome_ville');if(v&&CITIES.includes(v))$('city').value=v}catch(e){}
+$('gGo').onclick=async()=>{const e=$('gErr');e.textContent='';$('gGo').disabled=true;$('gGo').textContent='Création…';
+ const r=await api('register',{pseudo:$('pseudo').value,city:$('city').value});$('gGo').disabled=false;$('gGo').textContent='Créer mon compte et jouer';
+ if(!r.ok){e.textContent=r.error||'Erreur.';return}
+ setProf({id:r.id,token:r.token,code:r.code,pseudo:r.pseudo,city:r.city});
+ $('modal').innerHTML=`<div class="bd"><h2>Bienvenue, ${esc(r.pseudo)} !</h2><p>Ton compte est créé. Garde bien ton code de sauvegarde, il sert à retrouver ton compte sur un autre téléphone :</p><p style="font-size:24px;font-weight:900;color:var(--jaune);letter-spacing:2px;user-select:all">${esc(r.code)}</p><button class="btn" id="okc">C'est noté, je joue</button></div>`;
+ $('ov').classList.add('on');$('okc').onclick=()=>{$('ov').classList.remove('on');setup()};};
+$('lGo').onclick=async()=>{const e=$('lErr');e.textContent='';$('lGo').disabled=true;
+ const r=await api('load',{code:$('lcode').value});$('lGo').disabled=false;
+ if(!r.ok){e.textContent=r.error||'Erreur.';return}
+ try{if(r.data){const d=JSON.parse(r.data);Object.entries(d).forEach(([k,v])=>{if(k.startsWith('danxome_')&&k!=='danxome_profile')localStorage.setItem(k,v)})}}catch(x){}
+ setProf({id:r.id,token:r.token,code:r.code,pseudo:r.pseudo,city:r.city,saved:r.at});setup();};
+
+/* ---------- Données historiques ---------- */
+const CAMPS=[
+ {n:'Agojié',d:'Les guerrières du Danxomè',c:'#c4282b',img:'px/ludo/rouge.jpg',l:'A'},
+ {n:'Chasseurs',d:'Les chasseurs du plateau d\'Abomey',c:'#23804a',img:'px/ludo/vert.jpg',l:'C'},
+ {n:'Marchands de Ouidah',d:'Le port du royaume',c:'#d99a12',img:'',l:'M'},
+ {n:'Garde royale',d:'Les défenseurs du roi',c:'#2453a6',img:'px/ludo/bleu.jpg',l:'G'}];
+const SEA="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c46a"/><stop offset=".45" stop-color="#e98a3c"/><stop offset=".46" stop-color="#2d6f9a"/><stop offset="1" stop-color="#174766"/></linearGradient></defs><rect width="100" height="100" fill="url(#s)"/><circle cx="72" cy="38" r="9" fill="#ffe2a0"/><path d="M0 62 Q12 58 25 62 T50 62 T75 62 T100 62" stroke="#9fd0ea" stroke-width="2" fill="none"/><path d="M0 74 Q12 70 25 74 T50 74 T75 74 T100 74" stroke="#9fd0ea" stroke-width="2" fill="none"/><path d="M0 100 L0 84 Q30 78 55 86 L55 100Z" fill="#d9b77a"/><path d="M18 86 Q20 60 26 44" stroke="#5b3a1a" stroke-width="2.5" fill="none"/><g fill="#1f5a2c"><path d="M26 44 q-12 -2 -18 6 q10 -3 18 -6"/><path d="M26 44 q12 -4 18 4 q-10 -2 -18 -4"/><path d="M26 44 q-4 -12 -14 -14 q8 6 14 14"/><path d="M26 44 q6 -12 16 -12 q-9 5 -16 12"/></g><path d="M60 70 q14 4 28 0 l-3 4 q-11 3 -22 0z" fill="#3b2412"/></svg>');
+CAMPS[2].img=SEA;
+const TRES=[
+ {id:'ghezo',name:'Statue du roi Ghézo',txt:"Grande statue en bois du roi Ghézo (règne 1818-1858), mi-homme mi-oiseau, attribuée aux sculpteurs de la cour d'Abomey.",cred:'Photo : Ji-Elle, CC BY-SA 3.0, Wikimedia Commons'},
+ {id:'trone',name:'Trône du roi Glèlè',txt:"Trône sculpté en bois, orné de pigments et de métal, du roi Glèlè (règne 1858-1889). Au Danxomè, les sièges royaux étaient des symboles du pouvoir.",cred:'Photo : Ji-Elle, CC BY-SA 3.0, Wikimedia Commons'},
+ {id:'porte',name:'Porte du palais de Glèlè',txt:"Porte en bois sculpté du palais du roi Glèlè à Abomey, décorée des symboles du roi. Elle est attribuée à la famille du sculpteur Sossa Dédé.",cred:'Atelier Sossa Dédé, photo Ji-Elle, CC BY-SA 4.0, Wikimedia Commons'},
+ {id:'porte2',name:'Deuxième porte du palais',txt:"Une des quatre portes du palais royal d'Abomey rendues au Bénin. Chaque animal ou objet sculpté renvoie à un roi, à une victoire ou à une devise.",cred:'Photo : Ji-Elle, CC BY-SA 4.0, Wikimedia Commons'}];
+const TEND=" Ce trésor, emporté en 1892 lors de la prise d'Abomey, fait partie des 26 trésors royaux rentrés au Bénin le 10 novembre 2021.";
+const QS=[
+ ["Quelle était la capitale du royaume du Danxomè ?",["Abomey","Ouidah","Porto-Novo"]],
+ ["Qui est considéré comme le fondateur du royaume du Danxomè, au XVIIe siècle ?",["Houégbadja","Béhanzin","Glèlè"]],
+ ["Quel roi conquiert le royaume d'Allada en 1724 ?",["Agaja","Ghézo","Akaba"]],
+ ["En quelle année Agaja prend-il le royaume de Xwéda (Savi, Ouidah) ?",["1727","1892","1960"]],
+ ["Sous quel roi le Danxomè atteint-il la mer ?",["Agaja","Akaba","Agonglo"]],
+ ["Quel animal était l'emblème du roi Béhanzin ?",["Le requin","Le lion","L'oiseau"]],
+ ["Quel animal était l'emblème du roi Glèlè ?",["Le lion","Le requin","Le caméléon"]],
+ ["Sous quel roi l'armée des Agojié est-elle renforcée ?",["Ghézo (Guézo)","Houégbadja","Agoli-Agbo"]],
+ ["Qui étaient les Agojié ?",["Les guerrières de l'armée du Danxomè","Les marchands de Ouidah","Les sculpteurs du palais"]],
+ ["Quel roi résiste à la conquête française de 1890 à 1894 ?",["Béhanzin","Agaja","Tegbessou"]],
+ ["En quelle année les troupes du colonel Dodds entrent-elles à Abomey ?",["1892","1724","1975"]],
+ ["Combien de trésors royaux la France a-t-elle rendus au Bénin en 2021 ?",["26","6","100"]],
+ ["Quand les trésors royaux sont-ils arrivés à Cotonou ?",["Le 10 novembre 2021","Le 1er août 1960","En février 1990"]],
+ ["Quelle reine du Danxomè a longtemps été effacée de la liste des rois ?",["Hangbè","Abla Pokou","Yennenga"]],
+ ["Quel roi a lui aussi été longtemps retiré de la liste officielle ?",["Adandozan","Ghézo","Glèlè"]],
+ ["Quel grand sculpteur de la cour est associé aux statues royales ?",["Sossa Dédé","Bio Guéra","Alfred Dodds"]],
+ ["Par quel port de la côte passait la traite atlantique ?",["Ouidah","Natitingou","Parakou"]],
+ ["Quand le Dahomey devient-il indépendant ?",["Le 1er août 1960","Le 10 novembre 2021","En 1894"]],
+ ["Quel nom le pays prend-il en 1975 ?",["République populaire du Bénin","Royaume d'Allada","Royaume de Xwéda"]],
+ ["Les palais royaux d'Abomey sont inscrits au patrimoine mondial de quelle organisation ?",["L'UNESCO","La FIFA","L'OMS"]],
+ ["Selon la tradition, quels sont les emblèmes de Gangnihessou ?",["Un oiseau et un tambour","Un requin et un œuf","Un lion et un sabre"]],
+ ["Quel résistant du Nord meurt en 1916 ?",["Bio Guéra","Agaja","Kpengla"]],
+ ["Quel roi est représenté mi-homme mi-oiseau sur sa statue ?",["Ghézo","Béhanzin","Glèlè"]],
+ ["Quel évènement de février 1990 ouvre le Renouveau démocratique ?",["La Conférence nationale","L'indépendance","La prise d'Abomey"]]];
+
+const EV=[["1600", "Gangnihessou, premier de la lignée selon la tradition ; ses emblèmes : un oiseau et un tambour (vers 1600-1620)."], ["", "Dakodonou, frère de Gangnihessou, règne avant la fondation d'Abomey."], ["XVIIe", "Des princes venus d'Allada s'installent sur le plateau d'Abomey."], ["1620", "Vers 1620, sur le plateau d'Abomey, naît le royaume du Danxomè."], ["", "Houégbadja, considéré comme le fondateur du royaume du Danxomè."], ["", "Abomey devient la capitale du royaume, où se dressent les palais royaux."], ["", "Akaba succède à Houégbadja."], ["", "La reine Hangbè règne ; son règne a longtemps été effacé de la liste officielle."], ["1718", "Vers 1718, Agaja monte sur le trône. Il règnera jusque vers 1740."], ["1724", "Agaja conquiert le royaume d'Allada, berceau de la dynastie selon la tradition."], ["1726", "La cavalerie de l'empire d'Oyo envahit le Danxomè."], ["1727", "Agaja conquiert le royaume de Xwéda et sa capitale Savi ; le roi Houffon est chassé."], ["1727", "Le Danxomè atteint la mer à Ouidah et traite directement avec les Européens."], ["", "L'emblème d'Agaja est un bateau européen, symbole de l'ouverture vers la mer."], ["", "Agaja accepte de payer un tribut à Oyo, une dépendance qui dure jusqu'au XIXe siècle."], ["", "Tegbessou succède à Agaja."], ["", "Kpengla règne à Abomey."], ["", "Agonglo règne à Abomey."], ["", "Adandozan règne ; lui aussi a longtemps été retiré de la liste officielle."], ["XVIIIe", "Aux XVIIIe et XIXe siècles, Ouidah est l'un des grands ports de la traite atlantique."], ["", "Des forts européens, portugais, français et anglais, sont installés à Ouidah."], ["", "La Route des esclaves relie Ouidah à la plage, sur environ 4 km."], ["", "Sur la Route des esclaves, l'Arbre de l'oubli est un lieu de mémoire."], ["1818", "Guézo monte sur le trône (règne 1818-1858)."], ["", "Sous Guézo, les Agojié deviennent une véritable armée."], ["", "Selon les estimations, les Agojié sont plusieurs milliers au XIXe siècle."], ["1851", "Les Agojié attaquent Abeokuta, ville egba fortifiée ; l'assaut échoue."], ["", "La grande statue de Guézo, mi-homme mi-oiseau, est sculptée à la cour d'Abomey."], ["1858", "Glèlè, fils de Guézo, devient roi (règne 1858-1889)."], ["", "L'emblème du roi Glèlè est le lion."], ["1864", "Second assaut des Agojié contre Abeokuta ; il échoue aussi."], ["", "Le trône sculpté du roi Glèlè, symbole du pouvoir royal."], ["", "Les portes sculptées du palais de Glèlè, attribuées à la famille de Sossa Dédé."], ["1889", "Fin 1889, Béhanzin succède à son père Glèlè. Son emblème : le requin."], ["1890", "Le 4 mars 1890, l'armée de Béhanzin attaque la position française de Cotonou à l'aube."], ["1890", "Bataille d'Atchoukpa, le 20 avril 1890."], ["1890", "Traité du 3 octobre 1890 : Cotonou est cédé, Porto-Novo reste protectorat français."], ["1892", "La colonne du colonel Dodds remonte l'Ouémé."], ["1892", "Bataille de Dogba, le 19 septembre 1892."], ["1892", "Bataille d'Adégon, le 6 octobre 1892 : les Agojié subissent des pertes terribles."], ["1892", "Bataille de Cana, en novembre 1892."], ["1892", "Avant l'entrée des Français à Abomey, Béhanzin fait incendier ses palais et poursuit la lutte au Nord."], ["1894", "Béhanzin se rend en janvier 1894. Il est exilé en Martinique, puis en Algérie."], ["", "Agoli-Agbo, dernier roi de la liste retenue."], ["1894", "De 1894 à 1960, le Dahomey est une colonie française."], ["1916", "Bio Guéra, résistant du Nord, meurt en 1916."], ["1928", "Les restes de Béhanzin, mort en 1906, sont ramenés au Dahomey."], ["1960", "Le 1er août 1960, le Dahomey devient indépendant."], ["1975", "Le pays devient la République populaire du Bénin."], ["1990", "Février 1990 : la Conférence nationale ouvre le Renouveau démocratique."], ["1995", "La Porte du Non-Retour est inaugurée sur la plage de Ouidah."], ["2021", "Le 10 novembre 2021, 26 trésors royaux d'Abomey rentrent au Bénin."]];
+/* ---------- Plateau ---------- */
+const TRACK=[];(function(){const P=[];
+ for(let c=1;c<=5;c++)P.push([6,c]);for(let r=5;r>=0;r--)P.push([r,6]);P.push([0,7]);
+ for(let r=0;r<=5;r++)P.push([r,8]);for(let c=9;c<=14;c++)P.push([6,c]);P.push([7,14]);
+ for(let c=14;c>=9;c--)P.push([8,c]);for(let r=9;r<=14;r++)P.push([r,8]);P.push([14,7]);
+ for(let r=14;r>=9;r--)P.push([r,6]);for(let c=5;c>=0;c--)P.push([8,c]);P.push([7,0]);P.push([6,0]);
+ TRACK.push(...P)})();
+const START=[0,13,26,39];
+const HOME=[[1,2,3,4,5].map(c=>[7,c]),[1,2,3,4,5].map(r=>[r,7]),[13,12,11,10,9].map(c=>[7,c]),[13,12,11,10,9].map(r=>[r,7])];
+const SAFE=new Set([0,13,26,39,8,21,34,47]);
+const SPEC={};[4,12,44,49].forEach(i=>SPEC[i]='h');[27,31,32,51].forEach(i=>SPEC[i]='t');[9,24,35,38].forEach(i=>SPEC[i]='a');
+const SPIMG={h:['px/ludo/i_histoire.jpg','#2453a6'],t:['px/ludo/i_tresor.jpg','#f0b429'],a:['px/ludo/i_agojie.jpg','#c4282b']};
+const YARD=[[0,0],[0,9],[9,9],[9,0]];
+const YSPOT=[[1.6,1.6],[1.6,3.4],[3.4,1.6],[3.4,3.4]];
+const pct=v=>(v*100/15)+'%';
+function drawBoard(){const b=$('board');b.innerHTML='';
+ const add=(r,c,cls,st)=>{const d=document.createElement('div');d.className='cell '+(cls||'');d.style.left=pct(c);d.style.top=pct(r);if(st)Object.assign(d.style,st);b.appendChild(d);return d};
+ TRACK.forEach(([r,c],i)=>{let cls='';const s=START.indexOf(i);if(s>=0)cls='st'+s;else if(SAFE.has(i))cls='safe';
+  const sp=SPEC[i];let d;if(sp){d=add(r,c,'sp',{backgroundImage:'url('+SPIMG[sp][0]+')'});d.style.setProperty('--c',SPIMG[sp][1])}else d=add(r,c,cls);
+  d.dataset.i=i;if(EV[i][0])d.innerHTML='<span class="y">'+EV[i][0]+'</span>';d.onclick=()=>info(i)});
+ HOME.forEach((h,k)=>h.forEach(([r,c])=>add(r,c,'c'+k)));
+ YARD.forEach(([r,c],k)=>{const y=document.createElement('div');y.className='yard';y.style.left=pct(c);y.style.top=pct(r);y.style.borderColor=CAMPS[k].c;y.style.backgroundImage='url("'+CAMPS[k].img+'")';
+  const used=G&&G.players.find(p=>p.k===k);y.innerHTML='<div class="in"><i></i><i></i><i></i><i></i></div><div class="nm '+(k<2?'t':'b')+'">'+CAMPS[k].n.toUpperCase()+(used?' · '+esc(used.name):'')+'</div>';b.appendChild(y)});
+ const ce=document.createElement('div');ce.className='centre';ce.innerHTML='<span>TRÔNE D\'ABOMEY</span>';b.appendChild(ce);
+
+}
+const SPN={h:'Case histoire : une question pour rejouer',t:'Case trésor : une carte à gagner',a:'Case Agojié : avance de 3'};
+function info(i){document.querySelectorAll('.cell.sel').forEach(c=>c.classList.remove('sel'));const c=document.querySelector('.cell[data-i="'+i+'"]');if(c)c.classList.add('sel');
+ const e=EV[i];$('info').innerHTML='<b>'+(e[0]?esc(e[0])+' · ':'')+'Case '+(i+1)+'/52</b> '+esc(e[1])+(SPEC[i]?' <span class="sm">('+SPN[SPEC[i]]+')</span>':'')}
+function cellOf(k,p,i){if(p<0){const [r,c]=YARD[k];return[r+YSPOT[i][0]-.5,c+YSPOT[i][1]-.5]}
+ if(p<=50)return TRACK[(START[k]+p)%52];if(p<=55)return HOME[k][p-51];
+ const off=[[-.25,-.25],[-.25,.25],[.25,-.25],[.25,.25]][i];return[7+off[0]*(k<2?1:-1)+(k===1||k===2?0:0),7+off[1]]}
+function absOf(k,p){return p>=0&&p<=50?(START[k]+p)%52:-1}
+
+/* ---------- Partie ---------- */
+let G=null,MODE='ia',NB=2,busy=false;
+function setup(){const p=getProf();if(!p){show('sGate');return}
+ $('meAv').textContent=(p.pseudo||'?').charAt(0).toUpperCase();$('meN').textContent=p.pseudo;$('meC').textContent=p.city||'';
+ $('wins').textContent=+localStorage.getItem('danxome_ludo_wins')||0;renderSetup();show('sSetup')}
+function seats(){return NB===2?[0,2]:NB===3?[0,1,2]:[0,1,2,3]}
+function renderSetup(){const p=getProf(),s=seats();
+ $('names').innerHTML=MODE==='loc'?s.slice(1).map((k,i)=>`<label class="lbl">Joueur ${i+2} · ${CAMPS[k].n}</label><input class="inp pn" data-k="${k}" maxlength="14" placeholder="Prénom">`).join('')+'<p class="sm" style="margin-top:8px">Le joueur 1, c\'est toi : '+esc(p.pseudo)+'.</p>':'<p class="sm" style="margin-top:8px">Tu joues les Agojié. L\'ordinateur prend les autres camps.</p>';
+ $('campsView').innerHTML=s.map((k,i)=>`<div class="camp" style="border-color:${CAMPS[k].c};background-image:url('${CAMPS[k].img}')"><small>${i===0?'Toi':MODE==='ia'?'Ordinateur':'Joueur '+(i+1)}</small><b>${CAMPS[k].n}</b></div>`).join('')}
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;[...$('mode').children].forEach(x=>x.classList.toggle('on',x===b));renderSetup()};
+$('nb').onclick=e=>{const b=e.target.closest('button');if(!b)return;NB=+b.dataset.n;[...$('nb').children].forEach(x=>x.classList.toggle('on',x===b));renderSetup()};
+$('start').onclick=()=>{const p=getProf();if(!p){show('sGate');return}
+ const nm={};document.querySelectorAll('.pn').forEach(i=>nm[i.dataset.k]=i.value.trim());
+ G={players:seats().map((k,i)=>({k,name:i===0?p.pseudo:(MODE==='ia'?'Ordinateur '+i:(nm[k]||'Joueur '+(i+1))),ai:MODE==='ia'&&i>0,t:[-1,-1,-1,-1],cards:[]})),cur:0,die:0,qi:[...QS.keys()].sort(()=>Math.random()-.5),qn:0,tours:1,over:false};
+ api('stat',{ev:'open',k:'ludo'});
+ drawBoard();drawToks();show('sGame');nextTurn(true)};
+$('quit').onclick=()=>{if(G&&!G.over&&!confirm('Quitter la partie en cours ?'))return;G=null;setup()};
+function P(){return G.players[G.cur]}
+function drawToks(){const b=$('board');b.querySelectorAll('.tok').forEach(t=>t.remove());
+ G.players.forEach((pl,pi)=>pl.t.forEach((p,i)=>{const [r,c]=cellOf(pl.k,p,i);
+  const same=G.players.flatMap((q,qi)=>q.t.map((pp,ii)=>({qi,ii,pp,k:q.k}))).filter(o=>o.pp>=0&&o.pp<=55&&String(cellOf(o.k,o.pp,o.ii))===String(cellOf(pl.k,p,i)));
+  const idx=same.findIndex(o=>o.qi===pi&&o.ii===i);const sh=same.length>1&&p>=0?(idx-(same.length-1)/2)*.22:0;
+  const t=document.createElement('div');t.className='tok';t.id='t'+pi+'_'+i;t.style.background=CAMPS[pl.k].c;t.textContent=CAMPS[pl.k].l;
+  t.style.left=pct(c+sh);t.style.top=pct(r+sh*.4);if(p===56)t.style.opacity=.9;t.onclick=()=>pick(pi,i);b.appendChild(t)}));
+ $('colls').innerHTML=G.players.filter(p=>p.cards.length).map(p=>`<div class="sm" style="margin-top:6px"><b style="color:${CAMPS[p.k].c}">${esc(p.name)}</b> · trésors gagnés</div><div class="coll">${p.cards.map(c=>`<img src="px/ludo/t_${c}.jpg" alt="">`).join('')}</div>`).join('')}
+function setTurn(msg){const pl=P();$('turn').style.borderColor=CAMPS[pl.k].c;$('turn').innerHTML=`<span style="color:${CAMPS[pl.k].c==='#d99a12'?'#f0b429':CAMPS[pl.k].c}">${esc(pl.name)}</span> · ${CAMPS[pl.k].n}<small>${msg}</small>`}
+function log(s){$('log').innerHTML=s}
+function movable(pl,d){return pl.t.map((p,i)=>(p<0&&d===6)||(p>=0&&p+d<=56)?i:-1).filter(i=>i>=0)}
+function nextTurn(first){if(G.over)return;busy=false;$('die').disabled=false;$('die').textContent='🎲';
+ setTurn(P().ai?'L\'ordinateur lance le dé…':'À toi : lance le dé');if(P().ai){$('die').disabled=true;setTimeout(roll,750)}}
+$('die').onclick=()=>{if(busy||!G||P().ai)return;roll()};
+function roll(){busy=true;$('die').disabled=true;const d=1+Math.floor(Math.random()*6);G.die=d;const el=$('die');el.classList.remove('roll');void el.offsetWidth;el.classList.add('roll');el.textContent=d;
+ const pl=P(),mv=movable(pl,d);
+ setTimeout(()=>{if(!mv.length){log(esc(pl.name)+' a fait '+d+' : aucun pion ne peut bouger.');setTimeout(()=>endTurn(false),900);return}
+  if(pl.ai){setTimeout(()=>move(G.cur,aiPick(pl,d,mv),d),500);return}
+  if(mv.length===1&&pl.t.filter(p=>p<0).length!==mv.length){setTurn('Tu as fait '+d+'. Touche le pion qui brille.')}
+  else setTurn('Tu as fait '+d+'. Touche le pion à avancer.');
+  mv.forEach(i=>$('t'+G.cur+'_'+i).classList.add('mv'))},450)}
+function pick(pi,i){if(!G||G.over||pi!==G.cur||P().ai||!busy)return;const el=$('t'+pi+'_'+i);if(!el||!el.classList.contains('mv'))return;
+ document.querySelectorAll('.tok.mv').forEach(t=>t.classList.remove('mv'));move(pi,i,G.die)}
+function occupants(abs,except){const r=[];G.players.forEach((q,qi)=>{if(qi===except)return;q.t.forEach((p,i)=>{if(absOf(q.k,p)===abs)r.push([qi,i])})});return r}
+function aiPick(pl,d,mv){let best=mv[0],bs=-1e9;mv.forEach(i=>{const p=pl.t[i],np=p<0?0:p+d;let s=np;
+ if(np===56)s+=300;if(p<0)s+=120;const a=absOf(pl.k,np);if(a>=0){if(!SAFE.has(a)&&occupants(a,G.cur).length)s+=200;if(SPEC[a])s+=40;if(SAFE.has(a))s+=25}
+ if(np>50)s+=60;if(s>bs){bs=s;best=i}});return best}
+function move(pi,i,d){const pl=G.players[pi];const p=pl.t[i];let np=p<0?0:p+d;let extra=d===6,msg=esc(pl.name)+(p<0?' sort un pion de la maison.':' avance de '+d+'.');
+ pl.t[i]=np;drawToks();
+ let a=absOf(pl.k,np);const sp=a>=0?SPEC[a]:null;
+ if(sp==='a'&&np+3<=50){msg+=' Case Agojié : les guerrières l\'escortent, +3 !';np+=3;pl.t[i]=np;a=absOf(pl.k,np);setTimeout(drawToks,250)}
+ if(a>=0&&!SAFE.has(a)){const occ=occupants(a,pi);if(occ.length){occ.forEach(([qi,ii])=>G.players[qi].t[ii]=-1);extra=true;msg+=' Il renvoie '+esc(G.players[occ[0][0]].name)+' à la maison !'}}
+ if(np===56){extra=true;msg+=' Un pion arrive au trône d\'Abomey !'}
+ if(a>=0){info(a);msg+=' <span class="sm">'+(EV[a][0]?esc(EV[a][0])+' · ':'')+esc(EV[a][1])+'</span>'}
+ log(msg);setTimeout(drawToks,260);
+ if(pl.t.every(x=>x===56)){setTimeout(()=>win(pi),600);return}
+ if(sp==='t'&&a===absOf(pl.k,p<0?0:p+d)){setTimeout(()=>tresor(pi,()=>endTurn(extra)),650);return}
+ if(sp==='h'){setTimeout(()=>question(pi,ok=>endTurn(extra||ok)),650);return}
+ setTimeout(()=>endTurn(extra),700)}
+function endTurn(again){if(G.over)return;if(!again){G.cur=(G.cur+1)%G.players.length;if(G.cur===0)G.tours++}$('round').textContent='Tour '+G.tours;nextTurn()}
+function modal(h){$('modal').innerHTML=h;$('ov').classList.add('on')}
+function closeM(){$('ov').classList.remove('on')}
+function question(pi,cb){const pl=G.players[pi];const q=QS[G.qi[G.qn++%G.qi.length]];const right=q[1][0];const opts=[...q[1]].sort(()=>Math.random()-.5);
+ modal(`<div class="im" style="background-image:url(px/ludo/q.jpg)"></div><div class="bd"><div class="sm" style="color:${CAMPS[pl.k].c}">CASE HISTOIRE · ${esc(pl.name)}</div><p><b>${esc(q[0])}</b></p>${opts.map(o=>`<button class="qo">${esc(o)}</button>`).join('')}<div id="qr" class="sm"></div></div>`);
+ const bs=[...document.querySelectorAll('.qo')];let done=false;
+ const ans=o=>{if(done)return;done=true;const ok=o===right;bs.forEach(b=>{if(b.textContent===right)b.classList.add('ok');else if(b.textContent===o)b.classList.add('ko')});
+  $('qr').innerHTML=(ok?'<b style="color:#7fe0a3">Bonne réponse : '+esc(pl.name)+' rejoue !</b>':'<b style="color:#ff9b8f">Pas tout à fait.</b> La bonne réponse : '+esc(right)+'.')+'<button class="btn" id="qc" style="margin-top:10px">Continuer</button>';
+  $('qc').onclick=()=>{closeM();cb(ok)};if(pl.ai)setTimeout(()=>{if($('ov').classList.contains('on')){closeM();cb(ok)}},2200)};
+ bs.forEach(b=>b.onclick=()=>{if(!pl.ai)ans(b.textContent)});
+ if(pl.ai)setTimeout(()=>ans(Math.random()<.6?right:opts.find(o=>o!==right)),1300)}
+function tresor(pi,cb){const pl=G.players[pi];const left=TRES.filter(t=>!pl.cards.includes(t.id));const t=(left.length?left:TRES)[Math.floor(Math.random()*(left.length||TRES.length))];
+ if(!pl.cards.includes(t.id))pl.cards.push(t.id);drawToks();
+ if(!pl.ai){try{const s=JSON.parse(localStorage.getItem('danxome_ludo_cartes')||'[]');if(!s.includes(t.id)){s.push(t.id);localStorage.setItem('danxome_ludo_cartes',JSON.stringify(s))}}catch(e){}}
+ modal(`<div class="tc"><img src="px/ludo/t_${t.id}.jpg" alt="${esc(t.name)}"></div><div class="bd"><div class="sm" style="color:var(--jaune)">CASE TRÉSOR · ${esc(pl.name)} gagne une carte</div><h2 style="margin-top:4px">${esc(t.name)}</h2><p style="font-size:15px">${esc(t.txt+TEND)}</p><div class="cred">${esc(t.cred)}</div><button class="btn" id="tcb" style="margin-top:10px">Continuer</button><a class="sm" href="tresors.html" style="display:block;text-align:center;margin-top:8px">Reconstituer les trésors en puzzle ›</a></div>`);
+ $('tcb').onclick=()=>{closeM();cb()};if(pl.ai)setTimeout(()=>{if($('ov').classList.contains('on')){closeM();cb()}},2600)}
+function win(pi){G.over=true;const pl=G.players[pi];const me=pi===0;
+ if(me&&MODE==='ia'){const w=(+localStorage.getItem('danxome_ludo_wins')||0)+1;try{localStorage.setItem('danxome_ludo_wins',w)}catch(e){}}
+ modal(`<div class="im" style="background-image:url(px/ludo/banner.jpg)"></div><div class="bd"><h2>${me?'Victoire !':esc(pl.name)+' gagne'}</h2><p>${me?'Tes 4 pions ont fait le tour de l\'histoire et sont arrivés au trône d\'Abomey.':'Les '+CAMPS[pl.k].n+' sont arrivés les premiers au trône d\'Abomey.'} ${pl.cards.length?'Trésors gagnés : '+pl.cards.length+'.':''}</p><button class="btn" id="again">Rejouer</button><a class="btn ghost" href="index.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Retour au jeu</a></div>`);
+ $('again').onclick=()=>{closeM();G=null;setup()}}
+setup();
+</script>
+</body></html>
