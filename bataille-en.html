@@ -92,7 +92,7 @@ body.duel #orders{opacity:.25;pointer-events:none}
 </div>
 <div class="proto"><a href="index-en.html" style="color:inherit;text-decoration:none">← Danxomè</a></div>
 <div id="banner"></div>
-<div class="ov on" id="menu"><div class="card">
+<div class="ov on" id="menu" style="background:linear-gradient(rgba(10,6,4,.45),rgba(10,6,4,.8)),url(https://jeudanxome.com/px/g/agojie.jpg) center/cover"><div class="card">
  <h1>DANXOMÈ</h1><div style="opacity:.85;margin-top:2px">3D Battles · Historical campaign</div>
  <p>You are the <b>Agojié commander</b>. Relive <b>9 battles from the history of Danxomè</b>, from Allada (1724) to Cana (1892). Each battle: 3 waves, then a <b>duel</b> against the enemy chief. At the end, discover <b>what really happened</b>.</p>
  <p style="text-align:left;font-size:13.5px">🕹 <b>Joystick</b> : move · ⚔ Strike · 🦶 Kick · 🛡 Parry<br>🌀 <b>Special</b> : spinning attack when the golden gauge is full<br>Orders to your troop: 🚩 <b>Follow me</b> · ⚔ <b>Attack!</b> · 🛡 <b>Circle</b> (defence)</p>
@@ -5052,8 +5052,10 @@ function makeHuman(o,side,kind){const foe=side==='e';
    g.fillStyle='#e0b03a';for(let i=0;i<=4;i++){g.fillRect(i*c-1,0,2,h);g.fillRect(0,i*c-1,w,2);}});
  const adire=()=>ctex(128,128,(g,w,h)=>{g.fillStyle='#1d2b58';g.fillRect(0,0,w,h);g.fillStyle='rgba(225,232,245,.85)';for(let i=0;i<8;i++)for(let j=0;j<8;j++){if((i+j)%2){g.beginPath();g.arc(i*16+8,j*16+8,3.2,0,7);g.fill();}else{g.fillRect(i*16+3,j*16+7,10,2);}}});
  if(look==='agojie'){
-  const ag=TX('agTex',agTex,3,1.2),red=M('agRed',0xc4161c);
-  torso(ag);skirt(ag,.46,fem?.27:.25);sash(red,1.0,.038);
+  const strTex=()=>ctex(128,128,(g,w,h)=>{g.fillStyle='#e6e0cf';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){g.fillStyle='#22407e';g.fillRect(x,0,7,h);g.fillStyle='rgba(30,50,100,.35)';g.fillRect(x+9,0,2,h);}});
+  const ag=TX('agStripe',strTex,4,1.4),skt=TX('agAdire',adire,3,1.2),red=M('agBand',0xd9cdb0),lea=M('agLeather',0x5a3418,{roughness:.7});
+  torso(ag);skirt(skt,.46,fem?.27:.25);sash(lea,1.0,.04);
+  {const bd=new T.Mesh(new T.TorusGeometry(.2,.022,6,24),lea);bd.rotation.set(Math.PI/2,0,.75);bd.scale.set(1,.82,1);glue(chest,bd,new T.Vector3(0,1.24,0));}
   const bk=new T.Mesh(new T.BoxGeometry(.07,.06,.02),gold);glue(hips,bk,new T.Vector3(0,1.0,.15));
   const np=P('neck');[[.072,.012,0],[.085,.011,-.03]].forEach(([r,tb,dy])=>{const n=new T.Mesh(new T.TorusGeometry(r,tb,6,22),cowrie);n.rotation.x=Math.PI/2+.25;glue(up,n,new T.Vector3(0,np.y+dy-.02,np.z+.01));});
   ['L','R'].forEach(sd=>{const a=P('forearm.'+sd),b=P('hand.'+sd);[.78,.9].forEach(f=>{const p=a.clone().lerp(b,f);const r=new T.Mesh(new T.TorusGeometry(.04,.012,5,14),gold);r.rotation.y=Math.PI/2;at('forearm.'+sd,r,p);});
