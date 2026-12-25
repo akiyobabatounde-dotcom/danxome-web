@@ -678,4 +678,49 @@ function deco(){var c=document.querySelectorAll('#seasons .season');c.forEach(fu
 var s2=document.getElementById('pxS2');if(s2&&!s2.__dx){s2.__dx=1;s2.addEventListener('click',modal)}}
 setInterval(deco,700);
 }catch(e){}})();</script>
-<style>/* PX: boutons retour visibles */.backBtn{width:auto!important;height:34px!important;border-radius:18px!important;padding:0 14px 0 10px!important;display:inline-flex!important;align-items:center;gap:6px;background:#f0b429!important;color:#14110f!important;border:0!important;box-shadow:0 3px 0 #a37212!important;font-size:0!important;line-height:1!important;flex:none}.backBtn svg{width:16px!important;height:16px!important}.backBtn svg *{stroke:#14110f!important}.backBtn::after{content:'← Retour';font-size:14px;font-weight:900;font-family:'Alegreya Sans',system-ui,sans-serif}.backBtn.abs{top:12px!important;left:12px!important;z-index:20!important}.backBtn.inl{margin-right:10px!important}</style></body></html>
+<style>/* PX: boutons retour visibles */.backBtn{width:auto!important;height:34px!important;border-radius:18px!important;padding:0 14px 0 10px!important;display:inline-flex!important;align-items:center;gap:6px;background:#f0b429!important;color:#14110f!important;border:0!important;box-shadow:0 3px 0 #a37212!important;font-size:0!important;line-height:1!important;flex:none}.backBtn svg{width:16px!important;height:16px!important}.backBtn svg *{stroke:#14110f!important}.backBtn::after{content:'← Retour';font-size:14px;font-weight:900;font-family:'Alegreya Sans',system-ui,sans-serif}.backBtn.abs{top:12px!important;left:12px!important;z-index:20!important}.backBtn.inl{margin-right:10px!important}</style><script>/* PX: générique réaliste en vidéo */
+(function(){
+var B='px/gv/',POS='px/gv/generique.jpg',CODEC='video/mp4; codecs="avc1.64001f, mp4a.40.2"';
+var C=navigator.connection||{},SL=C.saveData||/(^|-)2g|3g/.test(C.effectiveType||'');
+var PARTS=SL?['g480_0','g480_1','g480_2']:['g720_0','g720_1','g720_2','g720_3','g720_4','g720_5'];
+var css=document.createElement('style');css.textContent='#pxGen{position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .5s}#pxGen.on{opacity:1}#pxGen video{width:100%;max-height:100%;object-fit:contain;background:#000}#pxGen .sk{position:absolute;top:14px;right:14px;font:inherit;font-weight:900;font-size:15px;background:#f0b429;color:#14110f;border:0;border-radius:20px;padding:8px 16px;cursor:pointer;box-shadow:0 3px 0 #a37212;z-index:2}#pxGen .ld{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#f3ead8;font-size:13px;opacity:.85}#pxGen .rt{color:#f0b429;font-size:14px;font-weight:700;margin-top:18px;text-align:center;padding:0 20px}@media (orientation:landscape){#pxGen .rt{display:none}}#pxGen .pl{position:absolute;font:inherit;font-weight:900;font-size:18px;background:#f0b429;color:#14110f;border:0;border-radius:30px;padding:14px 26px;display:none;cursor:pointer;z-index:2}';
+document.head.appendChild(css);
+function feed(v,onfail){
+ var MS=window.ManagedMediaSource||window.MediaSource;
+ if(MS&&MS.isTypeSupported&&MS.isTypeSupported(CODEC)){
+  var ms=new MS();v.disableRemotePlayback=true;v.src=URL.createObjectURL(ms);
+  ms.addEventListener('sourceopen',function(){var sb;try{sb=ms.addSourceBuffer(CODEC)}catch(e){return onfail()}var i=0;
+   function next(){if(i>=PARTS.length){try{ms.endOfStream()}catch(e){}return}fetch(B+PARTS[i++]+'.bin').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(buf){sb.addEventListener('updateend',next,{once:true});sb.appendBuffer(buf)}).catch(onfail)}
+   next()},{once:true});
+ }else{
+  Promise.all(PARTS.map(function(p){return fetch(B+p+'.bin').then(function(r){if(!r.ok)throw 0;return r.blob()})})).then(function(bl){v.src=URL.createObjectURL(new Blob(bl,{type:'video/mp4'}));v.play().catch(function(){})}).catch(onfail);
+ }
+}
+function install(){
+ var R=window.runOpening;if(typeof R!=='function'||R.__px)return false;
+ var F=function(){
+  if(document.getElementById('pxGen'))return;
+  var o=document.createElement('div');o.id='pxGen';
+  o.innerHTML='<video playsinline preload="auto" poster="'+POS+'"></video><div class="rt">📱 Tourne ton téléphone pour voir en grand</div><button class="pl" type="button">▶ Regarder le générique</button><button class="sk" type="button">Passer ›</button><div class="ld">Chargement du générique…</div>';
+  document.body.appendChild(o);requestAnimationFrame(function(){o.classList.add('on')});
+  var v=o.querySelector('video'),ld=o.querySelector('.ld'),pl=o.querySelector('.pl'),done=false,bg=window.dxBgm,bp=false;
+  try{if(bg&&!bg.paused){bp=true;bg.pause()}}catch(e){}
+  function fin(fallback){if(done)return;done=true;try{v.pause()}catch(e){}o.classList.remove('on');setTimeout(function(){o.remove()},500);
+   try{if(bg&&bp)bg.play().catch(function(){})}catch(e){}
+   if(fallback){R()}else{try{window.endOpening()}catch(e){R()}}}
+  v.onplaying=function(){ld.style.display='none';pl.style.display='none'};
+  v.onwaiting=function(){ld.style.display='block'};
+  v.onended=function(){fin(false)};
+  v.onerror=function(){fin(true)};
+  o.querySelector('.sk').onclick=function(){fin(false)};
+  pl.onclick=function(){v.muted=false;v.play().catch(function(){})};
+  feed(v,function(){fin(true)});
+  var q=v.play();if(q&&q.catch)q.catch(function(e){if(e&&e.name==='NotAllowedError'){ld.style.display='none';pl.style.display='block'}});
+  setTimeout(function(){if(!done&&v.currentTime===0&&v.readyState<3)fin(true)},25000);
+ };
+ F.__px=1;window.runOpening=F;return true;
+}
+if(!install()){var n=0,t=setInterval(function(){if(install()||++n>50)clearInterval(t)},100)}
+})();</script>
+
+</body></html>
