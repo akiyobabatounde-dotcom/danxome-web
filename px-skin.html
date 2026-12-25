@@ -124,3 +124,33 @@ setInterval(function(){var h=document.getElementById('sHome');document.body.clas
 var n=0,t=setInterval(function(){run();if(++n>20||(document.getElementById('sHome')||{}).dataset&&document.getElementById('sHome').dataset.px)clearInterval(t)},500);
 })();
 </script>
+<!-- PX: 7 saisons + prononciation -->
+<style>
+#seasons .season.lk{opacity:.85}#seasons .season.lk b::after{content:" 🔒";font-size:11px}
+#seasons .season .st{display:block;font-size:11px;color:#c9b896;max-width:120px;white-space:normal}
+#pxS7{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:18px}
+#pxS7.on{display:flex}
+#pxS7 .bx{width:100%;max-width:380px;max-height:88vh;overflow:auto;background:#1f1a16;border:2px solid #f0b429;border-radius:18px;padding:18px;color:#f3ead8;font-family:'Alegreya Sans',system-ui,sans-serif}
+#pxS7 h3{font-family:Cinzel,Georgia,serif;color:#f0b429;font-size:20px;margin:0 0 4px}
+#pxS7 .sub{font-size:13px;color:#c9b896;margin-bottom:12px}
+#pxS7 .it{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:#2a211b;margin-bottom:8px;border:1px solid #3d2f20}
+#pxS7 .it.ok{border:2px solid #f0b429;background:#2e2414}
+#pxS7 .n{flex:none;width:36px;height:36px;border-radius:50%;background:#14110f;border:2px solid #6b5230;display:flex;align-items:center;justify-content:center;font-weight:900;color:#f0b429}
+#pxS7 .it.ok .n{background:#f0b429;color:#14110f;border-color:#f0b429}
+#pxS7 .t{flex:1;line-height:1.25}#pxS7 .t b{display:block;font-size:15px}#pxS7 .t small{color:#c9b896;font-size:12.5px}
+#pxS7 .cl{display:block;width:100%;margin-top:8px;font:inherit;font-weight:900;font-size:16px;border:0;border-radius:12px;padding:12px;background:#f0b429;color:#14110f;box-shadow:0 4px 0 #a37212;cursor:pointer}
+#pxS2{cursor:pointer}
+</style>
+<script>(function(){try{
+var SU=window.SpeechSynthesisUtterance;if(SU&&!SU.__dx){var W=function(t){return new SU(String(t==null?'':t).replace(/Danxom[èe]/gi,'Danrhomè').replace(/Agoji[ée]/gi,'Agodjié'))};W.prototype=SU.prototype;W.__dx=1;window.SpeechSynthesisUtterance=W}
+var S=[["Naissance et conquête","Des origines à Abomey jusqu'à la conquête de la côte","ok"],["Grandeur et blessures","Le royaume à son apogée, et la traite"],["Le temps des Agojié","Les guerrières du roi"],["Les résistances","Béhanzin, Bio Guéra et les autres"],["Sous la colonie","1894 – 1960"],["Indépendance et révolution","De 1960 à la révolution"],["Le Renouveau démocratique","Le Bénin d'aujourd'hui"]];
+function modal(){var m=document.getElementById('pxS7');if(!m){m=document.createElement('div');m.id='pxS7';var h='<div class="bx"><h3>Les 7 saisons</h3><div class="sub">Toute l\'histoire du Bénin, saison après saison.</div>';
+S.forEach(function(s,i){h+='<div class="it'+(s[2]?' ok':'')+'"><div class="n">'+(s[2]?(i+1):'🔒')+'</div><div class="t"><b>Saison '+(i+1)+' · '+s[0]+'</b><small>'+(s[2]?'Disponible · joue maintenant':'Bientôt · '+s[1])+'</small></div></div>'});
+h+='<button class="cl" type="button">Jouer la Saison 1</button></div>';m.innerHTML=h;document.body.appendChild(m);
+m.onclick=function(e){if(e.target===m||e.target.classList.contains('cl'))m.classList.remove('on')}}
+m.classList.add('on')}
+window.pxSeasons=modal;
+function deco(){var c=document.querySelectorAll('#seasons .season');c.forEach(function(el,i){if(i===0||el.__dx)return;el.__dx=1;el.classList.add('lk');if(S[i])el.innerHTML='<b>Saison '+(i+1)+'</b><span class="st">'+S[i][0]+'</span>';el.style.cursor='pointer';el.addEventListener('click',function(e){e.stopPropagation();modal()},true)});
+var s2=document.getElementById('pxS2');if(s2&&!s2.__dx){s2.__dx=1;s2.addEventListener('click',modal)}}
+setInterval(deco,700);
+}catch(e){}})();</script>
