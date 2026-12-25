@@ -723,4 +723,17 @@ function install(){
 if(!install()){var n=0,t=setInterval(function(){if(install()||++n>50)clearInterval(t)},100)}
 })();</script>
 
+<script>/* PX: chaîne WhatsApp partout */
+(function(){
+var WA='https://whatsapp.com/channel/0029Vb9fh3DHAdNd3XBACy2T';
+var css=document.createElement('style');css.textContent='.pxWa{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:10px 0;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,#0b3d24,#14110f);border:2px solid #25d366;color:#f3ead8;text-decoration:none;text-align:left;font-size:14px;line-height:1.3}.pxWa .i{flex:none;width:34px;height:34px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:18px}.pxWa b{color:#25d366;display:block;font-size:15px}.pxWa .g{margin-left:auto;font-weight:900;color:#25d366;font-size:20px}';
+document.head.appendChild(css);
+function card(id,sub){var a=document.createElement('a');a.className='pxWa';a.id=id;a.href=WA;a.target='_blank';a.rel='noopener';a.innerHTML='<span class="i">💬</span><span><b>Rejoins la chaîne WhatsApp Danxomè</b>'+sub+'</span><span class="g">›</span>';return a}
+function put(){
+ var e=document.querySelector('#sEnd .recade');if(e&&!document.getElementById('waEnd'))e.parentNode.insertBefore(card('waEnd','Nouvelles missions, défis et Saison 2 en premier'),e);
+ var s=document.getElementById('seDetail');if(s&&!document.getElementById('waSeason'))s.parentNode.insertBefore(card('waSeason','Sois le premier averti de la Saison 2'),s.nextSibling);
+ var h=document.getElementById('pxS2');if(h&&!document.getElementById('waHome'))h.parentNode.insertBefore(card('waHome','Records, nouveautés et Saison 2'),h.nextSibling);
+}
+put();var n=0,t=setInterval(function(){put();if(++n>40)clearInterval(t)},500);
+})();</script>
 </body></html>
