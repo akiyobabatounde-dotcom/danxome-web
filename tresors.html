@@ -30,7 +30,7 @@ h2{font-family:Georgia,serif;font-size:24px;margin:4px 0 8px}
 .p{position:absolute;background-repeat:no-repeat;transition:left .18s,top .18s;cursor:pointer;outline:1px solid rgba(0,0,0,.45)}
 .p.sel{outline:3px solid #f3c85a;z-index:2}.p.ok{outline:none}
 .bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:800}
-.hint{position:absolute;inset:0;background-size:100% 100%;opacity:0;transition:opacity .2s;pointer-events:none}
+.hint{position:absolute;inset:0;background-size:100% 100%;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}#prev{position:absolute;inset:0;z-index:6;background-size:100% 100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:inherit}#prev .pv{width:100%;background:linear-gradient(transparent,rgba(10,7,4,.92) 45%);padding:40px 14px 14px;text-align:center;color:#f3ead8}#prev .pv b{display:block;color:#e8b13a;font-size:17px;margin-bottom:8px}#prev .go{font:inherit;font-weight:900;font-size:17px;border:0;border-radius:12px;padding:12px 26px;background:#e8b13a;color:#1a1008;box-shadow:0 4px 0 #a37212;cursor:pointer}.ptop{display:flex;align-items:center;gap:10px;margin-top:10px}.ptop h2{flex:1;margin:0}#mini{width:54px;height:54px;object-fit:cover;border-radius:10px;border:2px solid #e8b13a;cursor:pointer;flex:none}
 #fiche img{width:100%;border-radius:12px;display:block}
 .cr{margin-top:10px;padding-top:10px;border-top:1px solid #3a2c1c}
 .cr a{color:#e8b13a}
@@ -50,12 +50,12 @@ h2{font-family:Georgia,serif;font-size:24px;margin:4px 0 8px}
 
 <div id="play" class="hide">
   <a href="#" class="sm" id="back" style="color:#e8b13a;text-decoration:none">← Tous les trésors</a>
-  <h2 id="ptitle" style="margin-top:10px"></h2>
+  <div class="ptop"><h2 id="ptitle"></h2><img id="mini" alt="Photo du trésor" title="Revoir la photo"></div>
   <div class="sm">Touche deux morceaux pour les échanger. Reconstitue l'image d'origine.</div>
   <div class="lv" id="lv"><button data-n="3">Facile · 9</button><button data-n="4">Moyen · 16</button><button data-n="5">Royal · 25</button></div>
-  <div id="board"><div class="hint" id="hint"></div></div>
+  <div id="board"><div class="hint" id="hint"></div><div id="prev"><div class="pv"><b>Mémorise bien ce trésor</b><button class="go" id="go" type="button">Commencer ▶</button></div></div></div>
   <div class="bar"><span>Coups : <span class="g" id="moves">0</span></span><span>⏱ <span class="g" id="time">0:00</span></span></div>
-  <button class="btn b2" id="peek">👁 Voir le modèle</button>
+  <button class="btn b1" id="peek">👁 Revoir la photo</button>
 </div>
 
 <div id="fiche" class="hide">
@@ -106,13 +106,13 @@ function home(){
     el.innerHTML='<div class="im" style="background-image:url(&quot;'+IMG(t)+'&quot;)"></div>'+(d?'<div class="st">★ '+['','','','Facile','Moyen','Royal'][d]+'</div>':'<div class="st">À reconstituer</div>')+'<div class="lb">'+t.name+'</div>';
     el.onclick=()=>start(i);g.appendChild(el)});
   $('score').textContent=n+' / '+T.length;show('home')}
-let cur=0,N=3,order=[],sel=-1,moves=0,t0=0,tick=null,won=false;
+let pv=false,tickF=null,cur=0,N=3,order=[],sel=-1,moves=0,t0=0,tick=null,won=false;
 function start(i,n){cur=i;N=n||N;const t=T[i];$('ptitle').textContent=t.name;
   [...$('lv').children].forEach(b=>b.classList.toggle('on',+b.dataset.n===N));
   const b=$('board');b.style.aspectRatio='900/'+Math.round(900*t.r);
-  $('hint').style.backgroundImage='url("'+IMG(t)+'")';
+  $('hint').style.backgroundImage='url("'+IMG(t)+'")';$('prev').style.backgroundImage='url("'+IMG(t)+'")';$('prev').style.display='flex';$('mini').src=IMG(t);pv=true;
   order=[...Array(N*N).keys()];do{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}}while(order.every((v,k)=>v===k));
-  sel=-1;moves=0;won=false;$('moves').textContent=0;t0=Date.now();clearInterval(tick);tick=setInterval(()=>{if(won)return;const s=Math.floor((Date.now()-t0)/1000);$('time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+  sel=-1;moves=0;won=false;$('moves').textContent=0;$('time').textContent='0:00';t0=Date.now();clearInterval(tick);tick=setInterval(()=>{if(pv)t0=Date.now()},500);tickF=()=>setInterval(()=>{if(won)return;const s=Math.floor((Date.now()-t0)/1000);$('time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
   [...b.querySelectorAll('.p')].forEach(p=>p.remove());
   for(let k=0;k<N*N;k++){const p=document.createElement('div');p.className='p';p.dataset.k=k;p.onclick=()=>tap(k);b.appendChild(p)}
   draw();show('play')}
@@ -122,7 +122,7 @@ function draw(){const t=T[cur],w=100/N;
     p.style.backgroundImage='url("'+IMG(t)+'")';p.style.backgroundSize=(N*100)+'% '+(N*100)+'%';
     p.style.backgroundPosition=(N>1?(k%N)*100/(N-1):0)+'% '+(N>1?Math.floor(k/N)*100/(N-1):0)+'%';
     p.classList.toggle('sel',k===sel);p.classList.toggle('ok',pos===k)})}
-function tap(k){if(won)return;if(sel<0){sel=k;draw();return}
+function tap(k){if(won||pv)return;if(sel<0){sel=k;draw();return}
   if(sel!==k){const a=order.indexOf(sel),b=order.indexOf(k);[order[a],order[b]]=[order[b],order[a]];moves++;$('moves').textContent=moves}
   sel=-1;draw();if(order.every((v,i)=>v===i))win()}
 function win(){won=true;clearInterval(tick);const t=T[cur];S[t.id]=Math.max(S[t.id]||0,N);save();
@@ -133,8 +133,9 @@ function win(){won=true;clearInterval(tick);const t=T[cur];S[t.id]=Math.max(S[t.
     show('fiche')},700)}
 $('lv').onclick=e=>{const n=+e.target.dataset.n;if(n)start(cur,n)};
 $('back').onclick=e=>{e.preventDefault();clearInterval(tick);home()};
-const pk=$('peek');const on=()=>$('hint').style.opacity=1,off=()=>$('hint').style.opacity=0;
-pk.onmousedown=pk.ontouchstart=on;pk.onmouseup=pk.onmouseleave=pk.ontouchend=off;
+$('go').onclick=()=>{pv=false;$('prev').style.display='none';t0=Date.now();clearInterval(tick);tick=tickF()};
+let pkT=null;const peek=()=>{if(pv)return;$('hint').style.opacity=1;clearTimeout(pkT);pkT=setTimeout(()=>$('hint').style.opacity=0,3000)};
+$('peek').onclick=peek;$('mini').onclick=peek;
 $('next').onclick=()=>{const i=T.findIndex(t=>!S[t.id]);start(i<0?(cur+1)%T.length:i)};
 $('share').onclick=()=>{const t=T[cur];open('https://wa.me/?text='+encodeURIComponent("J'ai reconstitué « "+t.name+" », un trésor royal d'Abomey rendu au Bénin en 2021 👑 À toi de jouer : https://jeudanxome.com/tresors.html"),'_blank')};
 home();
