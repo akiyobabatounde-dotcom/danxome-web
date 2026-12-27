@@ -61,8 +61,10 @@ function chaps($save){$d=json_decode((string)$save,true);if(!is_array($d))return
 function s1done($save){$d=json_decode((string)$save,true);if(!is_array($d))return false;$a=json_decode((string)($d['danxome_succes']??''),true);return is_array($a)&&!empty($a['saison']);}
 // limitation de débit : 90 requêtes par minute et par appareil (IP hachée, jamais stockée en clair)
 $m=intdiv(time(),60);$h=hash('sha256',($_SERVER['REMOTE_ADDR']??'').'|'.date('Y-m-d').'|danxome');
+// le Ludo en ligne interroge le serveur toutes les 1,5 s : compteur séparé, plus large (joueurs derrière le même WiFi)
+$__lu=strpos((string)((json_decode(file_get_contents('php://input')?:'[]',true)['a'])??($_GET['a']??'')),'lu_')===0;if($__lu)$h=hash('sha256',$h.'|ludo');
 $db->prepare("INSERT INTO rate(h,m,n) VALUES(?,?,1) ON CONFLICT(h,m) DO UPDATE SET n=n+1")->execute([$h,$m]);
-$q=$db->prepare("SELECT n FROM rate WHERE h=? AND m=?");$q->execute([$h,$m]);if((int)$q->fetchColumn()>90)fail('trop de requêtes',429);
+$q=$db->prepare("SELECT n FROM rate WHERE h=? AND m=?");$q->execute([$h,$m]);if((int)$q->fetchColumn()>($__lu?600:90))fail('trop de requêtes',429);
 if(random_int(0,50)===0)$db->prepare("DELETE FROM rate WHERE m<?")->execute([$m-5]);
 $in=json_decode(file_get_contents('php://input')?:'[]',true)?:[];$in=array_merge($_GET,$in);
 $a=$in['a']??'';
@@ -380,5 +382,87 @@ case 'tadmin':
   $q=$db->prepare("SELECT p.pseudo,p.city,t.prenom,t.univ,t.wa,s.value,s.at FROM scores s JOIN players p ON p.id=s.player LEFT JOIN tournoi t ON t.player=p.id WHERE s.mode='tournoi' AND s.period=? ORDER BY s.value DESC,s.at ASC LIMIT 100");$q->execute([$per]);$r['classement']=$q->fetchAll(PDO::FETCH_ASSOC);
   $q=$db->prepare("SELECT p.pseudo,r.started,r.ended,r.value,r.warn FROM runs r JOIN players p ON p.id=r.player WHERE r.started>=? AND r.warn!='' ORDER BY r.started DESC LIMIT 80");$q->execute([$T['start']?:time()]);$r['alertes']=$q->fetchAll(PDO::FETCH_ASSOC);
   out($r);
+// ---- Ludo Danxomè en ligne : parties privées avec code, invitations, mode équipe, tournois (26 déc. 2026) ----
+case 'lu_new': case 'lu_join': case 'lu_get': case 'lu_go': case 'lu_roll': case 'lu_put': case 'lu_quit': case 'lu_invite': case 'lu_inbox':
+case 'lu_tnew': case 'lu_tjoin': case 'lu_tget': case 'lu_tgo':
+  $db->exec("CREATE TABLE IF NOT EXISTS lurooms(code TEXT PRIMARY KEY,data TEXT,ver INTEGER,upd INTEGER);
+  CREATE TABLE IF NOT EXISTS luinv(to_id TEXT,code TEXT,from_p TEXT,at INTEGER,PRIMARY KEY(to_id,code));
+  CREATE TABLE IF NOT EXISTS lutour(code TEXT PRIMARY KEY,data TEXT,ver INTEGER,upd INTEGER);");
+  if(random_int(0,200)===0){$db->prepare("DELETE FROM lurooms WHERE upd<?")->execute([time()-3*86400]);$db->prepare("DELETE FROM luinv WHERE at<?")->execute([time()-86400]);$db->prepare("DELETE FROM lutour WHERE upd<?")->execute([time()-14*86400]);}
+  $lucode=function($tbl,$len=6)use($db){$al='ABCDEFGHJKMNPQRSTUVWXYZ23456789';for($t=0;$t<20;$t++){$c='';for($i=0;$i<$len;$i++)$c.=$al[random_int(0,strlen($al)-1)];$q=$db->prepare("SELECT 1 FROM $tbl WHERE code=?");$q->execute([$c]);if(!$q->fetch())return $c;}fail('Réessaie.',500);};
+  $luload=function($code)use($db){$c=strtoupper(preg_replace('/[^A-Za-z0-9]/','',(string)$code));$q=$db->prepare("SELECT data,ver FROM lurooms WHERE code=?");$q->execute([$c]);$r=$q->fetch(PDO::FETCH_ASSOC);if(!$r)fail('Code de partie introuvable. Vérifie le code.');$d=json_decode($r['data'],true);$d['code']=$c;$d['ver']=(int)$r['ver'];return $d;};
+  $lusave=function(&$R)use($db){$R['ver']=($R['ver']??0)+1;$c=$R['code'];$d=$R;unset($d['code'],$d['ver']);$db->prepare("INSERT INTO lurooms(code,data,ver,upd) VALUES(?,?,?,?) ON CONFLICT(code) DO UPDATE SET data=excluded.data,ver=excluded.ver,upd=excluded.upd")->execute([$c,json_encode($d,JSON_UNESCAPED_UNICODE),$R['ver'],time()]);};
+  $tload=function($code)use($db){$c=strtoupper(preg_replace('/[^A-Za-z0-9]/','',(string)$code));$q=$db->prepare("SELECT data,ver FROM lutour WHERE code=?");$q->execute([$c]);$r=$q->fetch(PDO::FETCH_ASSOC);if(!$r)fail('Code de tournoi introuvable.');$d=json_decode($r['data'],true);$d['code']=$c;$d['ver']=(int)$r['ver'];return $d;};
+  $tsave=function(&$T)use($db){$T['ver']=($T['ver']??0)+1;$c=$T['code'];$d=$T;unset($d['code'],$d['ver']);$db->prepare("INSERT INTO lutour(code,data,ver,upd) VALUES(?,?,?,?) ON CONFLICT(code) DO UPDATE SET data=excluded.data,ver=excluded.ver,upd=excluded.upd")->execute([$c,json_encode($d,JSON_UNESCAPED_UNICODE),$T['ver'],time()]);};
+  $STALE=45;$now=time();
+  $seatsfor=function($nb){return $nb===2?[0,2]:($nb===3?[0,1,2]:[0,1,2,3]);};
+  $absent=function($s)use($now,$STALE){return !empty($s['left'])||($now-(int)($s['hb']??0))>$STALE;};
+  $pub=function($R)use($absent){foreach($R['seats'] as &$s){$s['off']=$absent($s);unset($s['hb']);}unset($s);return $R;};
+  // nouveau match de tournoi : salle à 2 avec les joueurs déjà placés
+  $tmatch=function(&$T,$ri,$mi)use($db,$lucode,$lusave){$m=&$T['rounds'][$ri][$mi];$c=$lucode('lurooms');
+    $R=['code'=>$c,'ver'=>0,'nb'=>2,'team'=>false,'status'=>'wait','host'=>$m['a']['id'],'seats'=>[['k'=>0,'id'=>$m['a']['id'],'pseudo'=>$m['a']['pseudo'],'city'=>$m['a']['city']??'','hb'=>0],['k'=>2,'id'=>$m['b']['id'],'pseudo'=>$m['b']['pseudo'],'city'=>$m['b']['city']??'','hb'=>0]],'state'=>null,'die'=>null,'tour'=>$T['code'],'tr'=>$ri,'tm'=>$mi];
+    $lusave($R);$m['room']=$c;};
+  $tadvance=function(&$T)use($tmatch){ // passe au tour suivant quand tous les matchs ont un vainqueur
+    $ri=count($T['rounds'])-1;$cur=$T['rounds'][$ri];foreach($cur as $m)if(empty($m['w']))return;
+    $win=array_map(function($m){return $m['w']==='a'?$m['a']:$m['b'];},$cur);
+    if(count($win)===1){$T['status']='over';$T['champion']=$win[0];return;}
+    $nx=[];for($i=0;$i<count($win);$i+=2){if(!isset($win[$i+1]))$nx[]=['a'=>$win[$i],'b'=>null,'w'=>'a','bye'=>true];else $nx[]=['a'=>$win[$i],'b'=>$win[$i+1],'w'=>null];}
+    $T['rounds'][]=$nx;foreach($nx as $mi=>$m)if(empty($m['bye']))$tmatch($T,$ri+1,$mi);
+    };
+  $p=auth($db,$in);$me=$p['id'];
+
+  if($a==='lu_new'){$nb=(int)($in['nb']??2);if(!in_array($nb,[2,3,4],true))$nb=2;$team=!empty($in['team'])&&$nb===4;
+    $R=['code'=>$lucode('lurooms'),'ver'=>0,'nb'=>$nb,'team'=>$team,'status'=>'wait','host'=>$me,'seats'=>[['k'=>0,'id'=>$me,'pseudo'=>$p['pseudo'],'city'=>$p['city'],'hb'=>$now]],'state'=>null,'die'=>null];
+    $lusave($R);addstat($db,'open','ludo_web');out(['ok'=>true,'room'=>$pub($R),'me'=>$me]);}
+  if($a==='lu_inbox'){$q=$db->prepare("SELECT code,from_p,at FROM luinv WHERE to_id=? AND at>? ORDER BY at DESC LIMIT 8");$q->execute([$me,$now-1800]);$res=[];
+    foreach($q->fetchAll(PDO::FETCH_ASSOC) as $iv){$q2=$db->prepare("SELECT data FROM lurooms WHERE code=?");$q2->execute([$iv['code']]);$d=json_decode((string)$q2->fetchColumn(),true);if($d&&$d['status']==='wait')$res[]=['code'=>$iv['code'],'from'=>$iv['from_p'],'nb'=>$d['nb'],'team'=>!empty($d['team']),'n'=>count($d['seats'])];}
+    out(['ok'=>true,'inv'=>$res]);}
+  if($a==='lu_tnew'){$nm=trim(preg_replace('/\s+/u',' ',(string)($in['name']??'')));if(!preg_match('/^[\p{L}\p{N} \'’\-_.!]{3,40}$/u',$nm))fail('Nom du tournoi : 3 à 40 lettres ou chiffres.');if(badword($nm))fail('Ce nom n\'est pas autorisé.');
+    $mx=(int)($in['max']??8);if(!in_array($mx,[4,8,16],true))$mx=8;
+    $T=['code'=>$lucode('lutour',5),'ver'=>0,'name'=>$nm,'max'=>$mx,'owner'=>$me,'ownerp'=>$p['pseudo'],'status'=>'wait','players'=>[['id'=>$me,'pseudo'=>$p['pseudo'],'city'=>$p['city']]],'rounds'=>[],'at'=>$now];
+    $tsave($T);out(['ok'=>true,'t'=>$T,'me'=>$me]);}
+  if($a==='lu_tjoin'||$a==='lu_tget'||$a==='lu_tgo'){$T=$tload($in['code']??'');
+    if($a==='lu_tjoin'){$in_=false;foreach($T['players'] as $x)if($x['id']===$me)$in_=true;
+      if(!$in_){if($T['status']!=='wait')fail('Ce tournoi a déjà commencé.');if(count($T['players'])>=$T['max'])fail('Ce tournoi est complet.');$T['players'][]=['id'=>$me,'pseudo'=>$p['pseudo'],'city'=>$p['city']];$tsave($T);}}
+    if($a==='lu_tgo'){if($T['owner']!==$me)fail('Seul l\'organisateur peut lancer le tournoi.',403);if($T['status']!=='wait')fail('Le tournoi a déjà commencé.');if(count($T['players'])<2)fail('Il faut au moins 2 joueurs.');
+      $pl=$T['players'];shuffle($pl);$r0=[];for($i=0;$i<count($pl);$i+=2){if(!isset($pl[$i+1]))$r0[]=['a'=>$pl[$i],'b'=>null,'w'=>'a','bye'=>true];else $r0[]=['a'=>$pl[$i],'b'=>$pl[$i+1],'w'=>null];}
+      $T['rounds']=[$r0];$T['status']='play';foreach($r0 as $mi=>$m)if(empty($m['bye']))$tmatch($T,0,$mi);$tadvance($T);$tsave($T);}
+    out(['ok'=>true,'t'=>$T,'me'=>$me]);}
+
+  $R=$luload($in['code']??'');$si=-1;foreach($R['seats'] as $i=>$s)if($s['id']===$me)$si=$i;
+  if($a==='lu_join'){
+    if($si<0){if($R['status']!=='wait')fail('Cette partie a déjà commencé.');if(!empty($R['tour']))fail('Cette partie est un match de tournoi.');$S=$seatsfor((int)$R['nb']);if(count($R['seats'])>=count($S))fail('Cette partie est complète.');
+      $used=array_column($R['seats'],'k');$k=null;foreach($S as $x)if(!in_array($x,$used,true)){$k=$x;break;}
+      $R['seats'][]=['k'=>$k,'id'=>$me,'pseudo'=>$p['pseudo'],'city'=>$p['city'],'hb'=>$now];$db->prepare("DELETE FROM luinv WHERE to_id=? AND code=?")->execute([$me,$R['code']]);$lusave($R);}
+    else{$R['seats'][$si]['hb']=$now;unset($R['seats'][$si]['left']);$lusave($R);}
+    out(['ok'=>true,'room'=>$pub($R),'me'=>$me]);}
+  if($si<0)fail('Tu ne fais pas partie de cette partie.',403);
+  $wasoff=$absent($R['seats'][$si]);$R['seats'][$si]['hb']=$now;
+  // l'hôte absent est remplacé par le premier joueur présent
+  $hs=-1;foreach($R['seats'] as $i=>$s)if($s['id']===$R['host'])$hs=$i;
+  if($hs<0||$absent($R['seats'][$hs])){$R['host']=$me;$wasoff=true;}
+  $amhost=$R['host']===$me;
+  $actor=function()use(&$R,$me,$amhost,$absent){$st=$R['state'];if(!$st||!isset($st['players'][$st['cur']]))return false;$uid=$st['players'][$st['cur']]['uid']??'';if($uid===$me)return true;
+    foreach($R['seats'] as $s)if($s['id']===$uid)return $amhost&&$absent($s);return $amhost;};
+  if($a==='lu_get'){$v=(int)($in['v']??-1);if($wasoff)$lusave($R);else $db->prepare("UPDATE lurooms SET data=?,upd=? WHERE code=?")->execute([json_encode(array_diff_key($R,['code'=>1,'ver'=>1]),JSON_UNESCAPED_UNICODE),$now,$R['code']]);
+    if($v===$R['ver'])out(['ok'=>true,'same'=>true,'ver'=>$R['ver'],'host'=>$R['host'],'off'=>array_map(function($s)use($absent){return $absent($s);},$R['seats'])]);out(['ok'=>true,'room'=>$pub($R),'me'=>$me]);}
+  if($a==='lu_invite'){if($R['status']!=='wait')fail('La partie a déjà commencé.');$pk=mb_strtolower(trim((string)($in['pseudo']??'')),'UTF-8');
+    $q=$db->prepare("SELECT id,pseudo FROM players WHERE pkey=?");$q->execute([$pk]);$to=$q->fetch(PDO::FETCH_ASSOC);if(!$to)fail('Aucun joueur avec ce pseudo. Vérifie l\'orthographe.');if($to['id']===$me)fail('C\'est ton propre pseudo.');
+    $q=$db->prepare("SELECT COUNT(*) FROM luinv WHERE from_p=? AND at>?");$q->execute([$p['pseudo'],$now-600]);if((int)$q->fetchColumn()>=12)fail('Trop d\'invitations. Attends quelques minutes.',429);
+    $db->prepare("INSERT INTO luinv(to_id,code,from_p,at) VALUES(?,?,?,?) ON CONFLICT(to_id,code) DO UPDATE SET at=excluded.at")->execute([$to['id'],$R['code'],$p['pseudo'],$now]);out(['ok'=>true,'pseudo'=>$to['pseudo']]);}
+  if($a==='lu_quit'){$R['seats'][$si]['left']=1;if($R['status']==='wait'&&empty($R['tour'])){array_splice($R['seats'],$si,1);if(!$R['seats']){$db->prepare("DELETE FROM lurooms WHERE code=?")->execute([$R['code']]);out(['ok'=>true]);}if($R['host']===$me)$R['host']=$R['seats'][0]['id'];}
+    $lusave($R);out(['ok'=>true]);}
+  if($a==='lu_go'){if(!$amhost)fail('Seul l\'hôte lance la partie.',403);if($R['status']!=='wait')fail('La partie a déjà commencé.');if(count($R['seats'])<2)fail('Il faut au moins 2 joueurs.');
+    $st=$in['state']??null;if(!is_array($st)||!isset($st['players']))fail('état invalide');$st['seq']=1;$R['state']=$st;$R['status']='play';$R['die']=null;$lusave($R);out(['ok'=>true,'room'=>$pub($R),'me'=>$me]);}
+  if($R['status']!=='play')fail('La partie n\'est pas en cours.');
+  if($a==='lu_roll'){if(!$actor())fail('Ce n\'est pas ton tour.',403);if($R['die']!==null)out(['ok'=>true,'die'=>$R['die']]);$R['die']=random_int(1,6);$R['state']['ld']=$R['die'];$lusave($R);out(['ok'=>true,'die'=>$R['die']]);}
+  if($a==='lu_put'){if(!$actor())fail('Ce n\'est pas ton tour.',403);$st=$in['state']??null;if(!is_array($st)||!isset($st['players']))fail('état invalide');
+    if((int)($st['seq']??0)!==(int)($R['state']['seq']??0)+1)out(['ok'=>false,'conflict'=>true,'room'=>$pub($R),'me'=>$me]);
+    if(!empty($in['used'])){if($R['die']===null)fail('Lance d\'abord le dé.');$R['die']=null;}
+    $R['state']=$st;
+    if(!empty($st['over'])){$R['status']='over';
+      if(!empty($R['tour'])){$T=$tload($R['tour']);$m=&$T['rounds'][$R['tr']][$R['tm']];if(empty($m['w'])){$wu=$st['players'][(int)($st['winner']??0)]['uid']??'';$m['w']=($wu===$m['a']['id'])?'a':'b';$tadvance($T);$tsave($T);}unset($m);}}
+    $lusave($R);out(['ok'=>true,'ver'=>$R['ver']]);}
+  fail('action inconnue',404);
 default: fail('action inconnue',404);
 }

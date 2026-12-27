@@ -56,6 +56,10 @@ a{color:var(--jaune)}
 .yard{position:absolute;width:40%;height:40%;background:#000 center/cover;border:3px solid}
 .yard .in{position:absolute;inset:16%;background:transparent;border-radius:12px}.yard .in i{position:absolute;width:34%;aspect-ratio:1;border-radius:50%;border:2px solid #fffd;background:#0000004d;transform:translate(-50%,-50%)}.yard .in i:nth-child(1){left:14%;top:14%}.yard .in i:nth-child(2){left:60.3%;top:14%}.yard .in i:nth-child(3){left:14%;top:60.3%}.yard .in i:nth-child(4){left:60.3%;top:60.3%}
 .yard .nm{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:9.5px;letter-spacing:.5px;color:#fff;text-shadow:0 1px 3px #000;padding:0 2px}
+.cdie{position:absolute;width:15%;aspect-ratio:1;border-radius:22%;border:0;background:var(--blanc);color:var(--noir);font-weight:900;font-size:clamp(12px,3.6vw,20px);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 0 #a37212;opacity:.55;z-index:3;cursor:default}
+.cdie.p0{left:2%;bottom:2%}.cdie.p1{right:2%;bottom:2%}.cdie.p2{right:2%;top:2%}.cdie.p3{left:2%;top:2%}
+.cdie.on{opacity:1;box-shadow:0 0 0 3px var(--jaune),0 0 14px var(--jaune)}.cdie.on:not(:disabled){cursor:pointer;animation:cdp 1s ease-in-out infinite}
+@keyframes cdp{50%{transform:scale(1.12)}}
 .yard.y0,.yard.y1{}.yard .nm.t{top:2px}.yard .nm.b{bottom:2px}
 .centre{position:absolute;left:40%;top:40%;width:20%;height:20%;background:url(px/ludo/centre.jpg) center/cover;border:3px solid var(--jaune);box-shadow:0 0 0 2px #6b2e14}
 .centre span{position:absolute;left:0;right:0;bottom:0;font-size:9px;font-weight:900;text-align:center;background:#000a;color:var(--jaune);line-height:1.3}
@@ -87,13 +91,35 @@ a{color:var(--jaune)}
 .cred{font-size:11.5px;color:var(--gris);margin-top:6px}
 .top{display:flex;justify-content:space-between;align-items:center}
 .back{font:inherit;font-weight:900;font-size:15px;background:transparent;border:1.5px solid var(--jaune);color:var(--jaune);border-radius:16px;padding:4px 12px;cursor:pointer;text-decoration:none}
+/* logo, en ligne, tournois */
+.logo{display:flex;align-items:center;justify-content:center;gap:12px}
+.logo img{width:66px;height:66px;flex:none;filter:drop-shadow(0 3px 6px #0008)}
+.logo .w{font-family:Alegreya,serif;font-weight:900;color:var(--jaune);font-size:40px;line-height:.88}
+.logo .w small{display:block;font-size:15px;letter-spacing:5px;color:var(--blanc);font-family:'Alegreya Sans',sans-serif;font-weight:900;margin-top:4px}
+.gcode{font-size:38px;font-weight:900;letter-spacing:7px;color:var(--jaune);text-align:center;user-select:all;font-family:Alegreya,serif;margin:4px 0}
+.row{display:flex;gap:8px;margin-top:8px}.row .inp{margin-top:0}.row .btn{width:auto;white-space:nowrap;padding:10px 14px;font-size:16px}
+.seat{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;background:#0f0c0a;margin-top:7px;border-left:6px solid}
+.seat b{flex:1}.seat small{color:var(--gris);font-size:12.5px}
+.dot{width:10px;height:10px;border-radius:50%;background:#3ccf6e;flex:none}.dot.off{background:#6b625a}
+.tag{font-size:11px;font-weight:900;background:var(--jaune);color:var(--noir);padding:2px 7px;border-radius:10px}
+.invit{display:flex;align-items:center;gap:10px;background:#2a211b;border:2px solid var(--jaune);border-radius:10px;padding:10px;margin-top:8px}
+.invit div{flex:1;font-size:14.5px;line-height:1.3}.invit .btn{width:auto;padding:9px 14px;font-size:15px}
+.wa{background:#25d366;box-shadow:0 4px 0 #128c4a;color:#06240f}
+.brk{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.brk .col{min-width:150px;flex:1}.brk h3{font-size:13px;color:var(--gris);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.mt{background:#0f0c0a;border:2px solid #3a322b;border-radius:8px;margin-bottom:8px;font-size:14px;overflow:hidden}
+.mt div{padding:6px 8px;display:flex;justify-content:space-between;gap:6px}.mt div+div{border-top:1px solid #3a322b}
+.mt .w{color:var(--jaune);font-weight:900}.mt .l{opacity:.45;text-decoration:line-through}
+.mt.live{border-color:var(--vert)}.mt.mine{border-color:var(--jaune)}
+.champ{text-align:center;font-family:Alegreya,serif;font-weight:900;font-size:26px;color:var(--jaune)}
+body.ecran .app{max-width:1200px}body.ecran .brk .col{min-width:220px}body.ecran .mt{font-size:20px}body.ecran .gcode{font-size:60px}body.ecran .only{display:none!important}
 </style></head><body><div class="app">
 <div class="frise"></div>
 
 <!-- Compte obligatoire -->
 <section class="scr" id="sGate">
  <div class="top"><a class="back" href="index.html">‹ Le jeu</a><span class="sm">Gratuit</span></div>
- <h1>Ludo Danxomè</h1>
+ <div class="logo"><img src="px/ludo/logo-mark.svg" alt=""><div class="w">Ludo<small>DANXOMÈ</small></div></div>
  <div class="sub">La route de l'histoire, jusqu'au trône d'Abomey</div>
  <div class="hero" style="background-image:url(px/ludo/banner.jpg)"><span>Quatre camps, des questions sur les rois et des trésors royaux à gagner.</span></div>
  <div class="box gold" id="gNew">
@@ -116,13 +142,15 @@ a{color:var(--jaune)}
 <!-- Préparation -->
 <section class="scr" id="sSetup">
  <div class="top"><a class="back" href="index.html">‹ Le jeu</a><div class="me"><span class="av" id="meAv">?</span><span><b id="meN"></b><br><small class="sm" id="meC"></small></span></div></div>
- <h1>Ludo Danxomè</h1>
+ <div class="logo"><img src="px/ludo/logo-mark.svg" alt=""><div class="w">Ludo<small>DANXOMÈ</small></div></div>
+ <div id="invs"></div>
  <div class="sub">Fais le tour de l'histoire du royaume et mène tes 4 pions au trône d'Abomey</div>
  <div class="box">
   <b>Mode de jeu</b>
-  <div class="seg" id="mode"><button data-m="ia" class="on">Contre l'ordinateur</button><button data-m="loc">À plusieurs ici</button></div>
+  <div class="seg" id="mode"><button data-m="ia" class="on">Contre l'ordinateur</button><button data-m="loc">À plusieurs ici</button><button data-m="web">En ligne</button></div>
   <span class="lbl">Nombre de joueurs</span>
   <div class="seg" id="nb"><button data-n="2" class="on">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+  <div id="teamW" style="display:none"><span class="lbl">Façon de jouer</span><div class="seg" id="team"><button data-t="0" class="on">Chacun pour soi</button><button data-t="1">En équipe 2 contre 2</button></div></div>
   <div id="names"></div>
  </div>
  <div class="camps" id="campsView"></div>
@@ -134,6 +162,16 @@ a{color:var(--jaune)}
   <span style="color:var(--jaune)">Case Agojié</span> : les guerrières t'escortent, avance de 3.
  </div>
  <button class="btn" id="start">Commencer la partie</button>
+ <div id="webBox" style="display:none">
+  <div class="box"><h2 style="font-size:18px">Rejoindre une partie</h2><p class="sm">Un ami t'a envoyé un code ? Tape-le ici.</p>
+   <div class="row"><input class="inp" id="jcode" maxlength="6" placeholder="Ex. AGOJ42" autocapitalize="characters"><button class="btn" id="jGo">Rejoindre</button></div><div class="err" id="jErr"></div></div>
+  <div class="box gold" style="margin-top:12px"><h2 style="font-size:18px">Tournoi Ludo en ligne</h2><p class="sm">Crée un tournoi privé, partage son code, et voyez qui est le plus fort, en éliminatoires jusqu'au champion.</p>
+   <label class="lbl" for="tname">Nom du tournoi</label><input class="inp" id="tname" maxlength="40" placeholder="Ex. Tournoi de la FNEB">
+   <label class="lbl" for="tmax">Nombre de places</label><select class="inp" id="tmax"><option value="4">4 joueurs</option><option value="8" selected>8 joueurs</option><option value="16">16 joueurs</option></select>
+   <button class="btn" id="tNew" style="margin-top:10px">Créer le tournoi</button>
+   <span class="lbl">Ou rejoindre un tournoi</span><div class="row"><input class="inp" id="tcode" maxlength="5" placeholder="Code du tournoi" autocapitalize="characters"><button class="btn ghost" id="tJoin" style="width:auto">Entrer</button></div>
+   <div class="err" id="tErr"></div></div>
+ </div>
  <p class="sm" style="text-align:center">Parties gagnées contre l'ordinateur : <b id="wins">0</b></p>
 </section>
 
@@ -153,6 +191,35 @@ a{color:var(--jaune)}
  <div id="colls"></div>
 </section>
 
+<!-- Salle d'attente en ligne -->
+<section class="scr" id="sLobby">
+ <div class="top"><button class="back" id="lbQuit">‹ Quitter</button><span class="sm" id="lbInfo"></span></div>
+ <div class="logo"><img src="px/ludo/logo-mark.svg" alt=""><div class="w">Ludo<small>DANXOMÈ</small></div></div>
+ <div class="box gold" style="text-align:center"><span class="sm">Code de la partie</span><div class="gcode" id="lbCode">------</div>
+  <button class="btn wa" id="lbWa">Inviter par WhatsApp</button>
+  <button class="btn ghost" id="lbCopy" style="margin-top:8px">Copier le lien</button></div>
+ <div class="box" id="lbInvBox"><b>Inviter un joueur du jeu</b><p class="sm">Tape son pseudo : il verra ton invitation en ouvrant le Ludo.</p>
+  <div class="row"><input class="inp" id="lbPseudo" maxlength="16" placeholder="Pseudo du joueur"><button class="btn" id="lbInv">Inviter</button></div><div class="err" id="lbErr"></div></div>
+ <div class="box"><b>Joueurs</b><div id="lbSeats"></div></div>
+ <button class="btn" id="lbGo" style="display:none">Lancer la partie</button>
+ <p class="sm" id="lbWait" style="text-align:center"></p>
+</section>
+
+<!-- Tournoi -->
+<section class="scr" id="sTour">
+ <div class="top only"><button class="back" id="trBack">‹ Retour</button><span class="sm" id="trInfo"></span></div>
+ <div class="logo"><img src="px/ludo/logo-mark.svg" alt=""><div class="w">Ludo<small>DANXOMÈ</small></div></div>
+ <h2 id="trName" style="text-align:center"></h2>
+ <div class="box gold" style="text-align:center"><span class="sm">Code du tournoi</span><div class="gcode" id="trCode">-----</div>
+  <div class="only"><button class="btn wa" id="trWa">Inviter par WhatsApp</button><button class="btn ghost" id="trScreen" style="margin-top:8px">Afficher sur grand écran</button></div></div>
+ <div id="trChamp"></div>
+ <button class="btn only" id="trMine" style="display:none">Jouer mon match</button>
+ <div class="box"><b id="trPl">Joueurs inscrits</b><div id="trPlayers" class="sm" style="margin-top:6px;line-height:1.6"></div></div>
+ <button class="btn only" id="trGo" style="display:none">Lancer le tournoi</button>
+ <p class="sm only" id="trWait" style="text-align:center"></p>
+ <div class="brk" id="trBrk"></div>
+</section>
+
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 <div class="frise"></div>
 </div>
@@ -164,7 +231,7 @@ const $=id=>document.getElementById(id);
 function getProf(){try{return JSON.parse(localStorage.getItem('danxome_profile')||'null')}catch(e){return null}}
 function setProf(p){try{localStorage.setItem('danxome_profile',JSON.stringify(p));localStorage.setItem('danxome_ville',p.city)}catch(e){}}
 async function api(a,d){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({a},d||{}))});return await r.json()}catch(e){return{ok:false,error:'Pas de connexion internet. Réessaie.'}}}
-function show(id){['sGate','sSetup','sGame'].forEach(s=>$(s).classList.toggle('on',s===id));scrollTo(0,0)}
+function show(id){['sGate','sSetup','sGame','sLobby','sTour'].forEach(s=>$(s).classList.toggle('on',s===id));scrollTo(0,0)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- Compte obligatoire ---------- */
@@ -245,7 +312,8 @@ function drawBoard(){const b=$('board');b.innerHTML='';
   d.dataset.i=i;if(EV[i][0])d.innerHTML='<span class="y">'+EV[i][0]+'</span>';d.onclick=()=>info(i)});
  HOME.forEach((h,k)=>h.forEach(([r,c])=>add(r,c,'c'+k)));
  YARD.forEach(([r,c],k)=>{const y=document.createElement('div');y.className='yard';y.style.left=pct(c);y.style.top=pct(r);y.style.borderColor=CAMPS[k].c;y.style.backgroundImage='url("'+CAMPS[k].img+'")';
-  const used=G&&G.players.find(p=>p.k===k);y.innerHTML='<div class="in"><i></i><i></i><i></i><i></i></div><div class="nm '+(k<2?'t':'b')+'">'+CAMPS[k].n.toUpperCase()+(used?' · '+esc(used.name):'')+'</div>';b.appendChild(y)});
+  const used=G&&G.players.find(p=>p.k===k);y.innerHTML='<div class="in"><i></i><i></i><i></i><i></i></div><div class="nm '+(k<2?'t':'b')+'">'+CAMPS[k].n.toUpperCase()+(used?' · '+esc(used.name):'')+'</div>'+(used?'<button class="cdie p'+k+'" id="cd'+k+'" aria-label="Lancer le dé" disabled></button>':'');b.appendChild(y);
+  const cd=y.querySelector('.cdie');if(cd)cd.onclick=e=>{e.stopPropagation();$('die').onclick()}});
  const ce=document.createElement('div');ce.className='centre';ce.innerHTML='<span>TRÔNE D\'ABOMEY</span>';b.appendChild(ce);
 
 }
@@ -258,22 +326,34 @@ function cellOf(k,p,i){if(p<0){const [r,c]=YARD[k];return[r+YSPOT[i][0]-.5,c+YSP
 function absOf(k,p){return p>=0&&p<=50?(START[k]+p)%52:-1}
 
 /* ---------- Partie ---------- */
-let G=null,MODE='ia',NB=2,busy=false;
+let G=null,MODE='ia',NB=2,TEAM=false,busy=false;
+/* En ligne : WEB = {code, me, ver, room}. Le joueur dont c'est le tour joue sur son téléphone ;
+   si un joueur s'absente, l'hôte fait jouer l'ordinateur à sa place. Le dé est tiré par le serveur. */
+let WEB=null,DIEUSED=false,TURNKEY='',SHOWNWIN=false,POLL=null,SQ=Promise.resolve();
+function isBot(pl){if(!WEB)return !!pl.ai;const s=(WEB.room.seats||[]).find(x=>x.id===pl.uid);return !s||!!s.off}
+function mine(pl){if(!WEB)return true;if(pl.uid===WEB.me&&!isBot(pl))return true;return isBot(pl)&&WEB.room.host===WEB.me}
+function team(pl){return pl.k%2}
+function done(pl){return pl.t.every(x=>x===56)}
+function auth(){const p=getProf()||{};return{id:p.id,token:p.token}}
 function setup(){const p=getProf();if(!p){show('sGate');return}
  $('meAv').textContent=(p.pseudo||'?').charAt(0).toUpperCase();$('meN').textContent=p.pseudo;$('meC').textContent=p.city||'';
  $('wins').textContent=+localStorage.getItem('danxome_ludo_wins')||0;renderSetup();show('sSetup')}
 function seats(){return NB===2?[0,2]:NB===3?[0,1,2]:[0,1,2,3]}
 function renderSetup(){const p=getProf(),s=seats();
- $('names').innerHTML=MODE==='loc'?s.slice(1).map((k,i)=>`<label class="lbl">Joueur ${i+2} · ${CAMPS[k].n}</label><input class="inp pn" data-k="${k}" maxlength="14" placeholder="Prénom">`).join('')+'<p class="sm" style="margin-top:8px">Le joueur 1, c\'est toi : '+esc(p.pseudo)+'.</p>':'<p class="sm" style="margin-top:8px">Tu joues les Agojié. L\'ordinateur prend les autres camps.</p>';
- $('campsView').innerHTML=s.map((k,i)=>`<div class="camp" style="border-color:${CAMPS[k].c};background-image:url('${CAMPS[k].img}')"><small>${i===0?'Toi':MODE==='ia'?'Ordinateur':'Joueur '+(i+1)}</small><b>${CAMPS[k].n}</b></div>`).join('')}
+ $('teamW').style.display=NB===4?'':'none';if(NB!==4)TEAM=false;
+ $('webBox').style.display=MODE==='web'?'':'none';$('start').textContent=MODE==='web'?'Créer une partie en ligne':'Commencer la partie';
+ $('names').innerHTML=MODE==='web'?'<p class="sm" style="margin-top:8px">Tu crées la partie et tu reçois un code à envoyer à tes amis. Chacun joue sur son téléphone, où qu\'il soit.'+(TEAM?' En équipe : Agojié et Marchands de Ouidah contre Chasseurs et Garde royale.':'')+'</p>':MODE==='loc'?s.slice(1).map((k,i)=>`<label class="lbl">Joueur ${i+2} · ${CAMPS[k].n}</label><input class="inp pn" data-k="${k}" maxlength="14" placeholder="Prénom">`).join('')+'<p class="sm" style="margin-top:8px">Le joueur 1, c\'est toi : '+esc(p.pseudo)+'.</p>':'<p class="sm" style="margin-top:8px">Tu joues les Agojié. L\'ordinateur prend les autres camps.'+(TEAM?' En équipe, les Marchands de Ouidah sont tes alliés.':'')+'</p>';
+ $('campsView').innerHTML=s.map((k,i)=>`<div class="camp" style="border-color:${CAMPS[k].c};background-image:url('${CAMPS[k].img}')"><small>${i===0?'Toi':MODE==='ia'?'Ordinateur':MODE==='web'?'Ami en ligne':'Joueur '+(i+1)}${TEAM?' · Équipe '+(k%2+1):''}</small><b>${CAMPS[k].n}</b></div>`).join('')}
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;[...$('mode').children].forEach(x=>x.classList.toggle('on',x===b));renderSetup()};
+$('team').onclick=e=>{const b=e.target.closest('button');if(!b)return;TEAM=b.dataset.t==='1';[...$('team').children].forEach(x=>x.classList.toggle('on',x===b));renderSetup()};
 $('nb').onclick=e=>{const b=e.target.closest('button');if(!b)return;NB=+b.dataset.n;[...$('nb').children].forEach(x=>x.classList.toggle('on',x===b));renderSetup()};
 $('start').onclick=()=>{const p=getProf();if(!p){show('sGate');return}
+ if(MODE==='web'){webCreate();return}
  const nm={};document.querySelectorAll('.pn').forEach(i=>nm[i.dataset.k]=i.value.trim());
- G={players:seats().map((k,i)=>({k,name:i===0?p.pseudo:(MODE==='ia'?'Ordinateur '+i:(nm[k]||'Joueur '+(i+1))),ai:MODE==='ia'&&i>0,t:[-1,-1,-1,-1],cards:[]})),cur:0,die:0,qi:[...QS.keys()].sort(()=>Math.random()-.5),qn:0,tours:1,over:false};
+ G={players:seats().map((k,i)=>({k,name:i===0?p.pseudo:(MODE==='ia'?'Ordinateur '+i:(nm[k]||'Joueur '+(i+1))),ai:MODE==='ia'&&i>0,t:[-1,-1,-1,-1],cards:[]})),cur:0,die:0,qi:[...QS.keys()].sort(()=>Math.random()-.5),qn:0,tours:1,over:false,team:TEAM&&NB===4};SHOWNWIN=false;
  api('stat',{ev:'open',k:'ludo'});
  drawBoard();drawToks();show('sGame');nextTurn(true)};
-$('quit').onclick=()=>{if(G&&!G.over&&!confirm('Quitter la partie en cours ?'))return;G=null;setup()};
+$('quit').onclick=()=>{if(G&&!G.over&&!confirm(WEB?'Quitter la partie ? L\'ordinateur jouera à ta place.':'Quitter la partie en cours ?'))return;if(WEB)webLeave();G=null;setup()};
 function P(){return G.players[G.cur]}
 function drawToks(){const b=$('board');b.querySelectorAll('.tok').forEach(t=>t.remove());
  G.players.forEach((pl,pi)=>pl.t.forEach((p,i)=>{const [r,c]=cellOf(pl.k,p,i);
@@ -285,19 +365,23 @@ function drawToks(){const b=$('board');b.querySelectorAll('.tok').forEach(t=>t.r
 function setTurn(msg){const pl=P();$('turn').style.borderColor=CAMPS[pl.k].c;$('turn').innerHTML=`<span style="color:${CAMPS[pl.k].c==='#d99a12'?'#f0b429':CAMPS[pl.k].c}">${esc(pl.name)}</span> · ${CAMPS[pl.k].n}<small>${msg}</small>`}
 function log(s){$('log').innerHTML=s}
 function movable(pl,d){return pl.t.map((p,i)=>(p<0&&d===6)||(p>=0&&p+d<=56)?i:-1).filter(i=>i>=0)}
-function nextTurn(first){if(G.over)return;busy=false;$('die').disabled=false;$('die').textContent='🎲';
- setTurn(P().ai?'L\'ordinateur lance le dé…':'À toi : lance le dé');if(P().ai){$('die').disabled=true;setTimeout(roll,750)}}
-$('die').onclick=()=>{if(busy||!G||P().ai)return;roll()};
-function roll(){busy=true;$('die').disabled=true;const d=1+Math.floor(Math.random()*6);G.die=d;const el=$('die');el.classList.remove('roll');void el.offsetWidth;el.classList.add('roll');el.textContent=d;
+function nextTurn(first){if(G.over)return;const pl=P();TURNKEY=tkey();
+ if(WEB&&!mine(pl)){busy=false;$('die').disabled=true;$('die').textContent=G.ld||'🎲';setTurn((isBot(pl)?'Absent, l\'ordinateur joue pour lui · ':'')+'C\'est son tour, patiente…');return}
+ busy=false;$('die').disabled=false;$('die').textContent='🎲';
+ setTurn(isBot(pl)?(WEB?'Absent : l\'ordinateur joue à sa place…':'L\'ordinateur lance le dé…'):'À toi : lance le dé');if(isBot(pl)){$('die').disabled=true;setTimeout(roll,750)}}
+$('die').onclick=()=>{if(busy||!G||isBot(P())||!mine(P()))return;roll()};
+async function roll(){if(busy&&!isBot(P()))return;busy=true;$('die').disabled=true;let d;
+ if(WEB){const r=await api('lu_roll',Object.assign(auth(),{code:WEB.code}));if(!r.ok){busy=false;$('die').disabled=false;log(esc(r.error||'Connexion perdue.'));return}d=r.die;DIEUSED=true}
+ else d=1+Math.floor(Math.random()*6);G.die=d;G.ld=d;P().ld=d;const el=$('die');el.classList.remove('roll');void el.offsetWidth;el.classList.add('roll');el.textContent=d;
  const pl=P(),mv=movable(pl,d);
  setTimeout(()=>{if(!mv.length){log(esc(pl.name)+' a fait '+d+' : aucun pion ne peut bouger.');setTimeout(()=>endTurn(false),900);return}
-  if(pl.ai){setTimeout(()=>move(G.cur,aiPick(pl,d,mv),d),500);return}
+  if(isBot(pl)){setTimeout(()=>move(G.cur,aiPick(pl,d,mv),d),500);return}
   if(mv.length===1&&pl.t.filter(p=>p<0).length!==mv.length){setTurn('Tu as fait '+d+'. Touche le pion qui brille.')}
   else setTurn('Tu as fait '+d+'. Touche le pion à avancer.');
   mv.forEach(i=>$('t'+G.cur+'_'+i).classList.add('mv'))},450)}
-function pick(pi,i){if(!G||G.over||pi!==G.cur||P().ai||!busy)return;const el=$('t'+pi+'_'+i);if(!el||!el.classList.contains('mv'))return;
+function pick(pi,i){if(!G||G.over||pi!==G.cur||isBot(P())||!mine(P())||!busy)return;const el=$('t'+pi+'_'+i);if(!el||!el.classList.contains('mv'))return;
  document.querySelectorAll('.tok.mv').forEach(t=>t.classList.remove('mv'));move(pi,i,G.die)}
-function occupants(abs,except){const r=[];G.players.forEach((q,qi)=>{if(qi===except)return;q.t.forEach((p,i)=>{if(absOf(q.k,p)===abs)r.push([qi,i])})});return r}
+function occupants(abs,except){const r=[];G.players.forEach((q,qi)=>{if(qi===except)return;if(G.team&&team(q)===team(G.players[except]))return;q.t.forEach((p,i)=>{if(absOf(q.k,p)===abs)r.push([qi,i])})});return r}
 function aiPick(pl,d,mv){let best=mv[0],bs=-1e9;mv.forEach(i=>{const p=pl.t[i],np=p<0?0:p+d;let s=np;
  if(np===56)s+=300;if(p<0)s+=120;const a=absOf(pl.k,np);if(a>=0){if(!SAFE.has(a)&&occupants(a,G.cur).length)s+=200;if(SPEC[a])s+=40;if(SAFE.has(a))s+=25}
  if(np>50)s+=60;if(s>bs){bs=s;best=i}});return best}
@@ -308,12 +392,15 @@ function move(pi,i,d){const pl=G.players[pi];const p=pl.t[i];let np=p<0?0:p+d;le
  if(a>=0&&!SAFE.has(a)){const occ=occupants(a,pi);if(occ.length){occ.forEach(([qi,ii])=>G.players[qi].t[ii]=-1);extra=true;msg+=' Il renvoie '+esc(G.players[occ[0][0]].name)+' à la maison !'}}
  if(np===56){extra=true;msg+=' Un pion arrive au trône d\'Abomey !'}
  if(a>=0){info(a);msg+=' <span class="sm">'+(EV[a][0]?esc(EV[a][0])+' · ':'')+esc(EV[a][1])+'</span>'}
- log(msg);setTimeout(drawToks,260);
- if(pl.t.every(x=>x===56)){setTimeout(()=>win(pi),600);return}
+ if(sp==='h')msg+=' <span class="sm">Question d\'histoire en cours…</span>';
+ log(msg);setTimeout(drawToks,260);sync();
+ if(G.team?G.players.filter(q=>team(q)===team(pl)).every(done):done(pl)){setTimeout(()=>win(pi),600);return}
  if(sp==='t'&&a===absOf(pl.k,p<0?0:p+d)){setTimeout(()=>tresor(pi,()=>endTurn(extra)),650);return}
  if(sp==='h'){setTimeout(()=>question(pi,ok=>endTurn(extra||ok)),650);return}
  setTimeout(()=>endTurn(extra),700)}
-function endTurn(again){if(G.over)return;if(!again){G.cur=(G.cur+1)%G.players.length;if(G.cur===0)G.tours++}$('round').textContent='Tour '+G.tours;nextTurn()}
+function endTurn(again){if(G.over)return;if(again&&done(P()))again=false;
+ if(!again){let n=0;do{G.cur=(G.cur+1)%G.players.length;if(G.cur===0)G.tours++}while(done(P())&&++n<G.players.length)}
+ $('round').textContent='Tour '+G.tours;sync();nextTurn()}
 function modal(h){$('modal').innerHTML=h;$('ov').classList.add('on')}
 function closeM(){$('ov').classList.remove('on')}
 function question(pi,cb){const pl=G.players[pi];const q=QS[G.qi[G.qn++%G.qi.length]];const right=q[1][0];const opts=[...q[1]].sort(()=>Math.random()-.5);
@@ -321,18 +408,118 @@ function question(pi,cb){const pl=G.players[pi];const q=QS[G.qi[G.qn++%G.qi.leng
  const bs=[...document.querySelectorAll('.qo')];let done=false;
  const ans=o=>{if(done)return;done=true;const ok=o===right;bs.forEach(b=>{if(b.textContent===right)b.classList.add('ok');else if(b.textContent===o)b.classList.add('ko')});
   $('qr').innerHTML=(ok?'<b style="color:#7fe0a3">Bonne réponse : '+esc(pl.name)+' rejoue !</b>':'<b style="color:#ff9b8f">Pas tout à fait.</b> La bonne réponse : '+esc(right)+'.')+'<button class="btn" id="qc" style="margin-top:10px">Continuer</button>';
-  $('qc').onclick=()=>{closeM();cb(ok)};if(pl.ai)setTimeout(()=>{if($('ov').classList.contains('on')){closeM();cb(ok)}},2200)};
- bs.forEach(b=>b.onclick=()=>{if(!pl.ai)ans(b.textContent)});
- if(pl.ai)setTimeout(()=>ans(Math.random()<.6?right:opts.find(o=>o!==right)),1300)}
+  $('qc').onclick=()=>{closeM();cb(ok)};if(isBot(pl))setTimeout(()=>{if($('qc')&&$('ov').classList.contains('on')){closeM();cb(ok)}},2200)};
+ bs.forEach(b=>b.onclick=()=>{if(!isBot(pl))ans(b.textContent)});
+ if(isBot(pl))setTimeout(()=>ans(Math.random()<.6?right:opts.find(o=>o!==right)),1300)}
 function tresor(pi,cb){const pl=G.players[pi];const left=TRES.filter(t=>!pl.cards.includes(t.id));const t=(left.length?left:TRES)[Math.floor(Math.random()*(left.length||TRES.length))];
  if(!pl.cards.includes(t.id))pl.cards.push(t.id);drawToks();
- if(!pl.ai){try{const s=JSON.parse(localStorage.getItem('danxome_ludo_cartes')||'[]');if(!s.includes(t.id)){s.push(t.id);localStorage.setItem('danxome_ludo_cartes',JSON.stringify(s))}}catch(e){}}
+ if(!isBot(pl)){try{const s=JSON.parse(localStorage.getItem('danxome_ludo_cartes')||'[]');if(!s.includes(t.id)){s.push(t.id);localStorage.setItem('danxome_ludo_cartes',JSON.stringify(s))}}catch(e){}}
  modal(`<div class="tc"><img src="px/ludo/t_${t.id}.jpg" alt="${esc(t.name)}"></div><div class="bd"><div class="sm" style="color:var(--jaune)">CASE TRÉSOR · ${esc(pl.name)} gagne une carte</div><h2 style="margin-top:4px">${esc(t.name)}</h2><p style="font-size:15px">${esc(t.txt+TEND)}</p><div class="cred">${esc(t.cred)}</div><button class="btn" id="tcb" style="margin-top:10px">Continuer</button><a class="sm" href="tresors.html" style="display:block;text-align:center;margin-top:8px">Reconstituer les trésors en puzzle ›</a></div>`);
- $('tcb').onclick=()=>{closeM();cb()};if(pl.ai)setTimeout(()=>{if($('ov').classList.contains('on')){closeM();cb()}},2600)}
-function win(pi){G.over=true;const pl=G.players[pi];const me=pi===0;
- if(me&&MODE==='ia'){const w=(+localStorage.getItem('danxome_ludo_wins')||0)+1;try{localStorage.setItem('danxome_ludo_wins',w)}catch(e){}}
- modal(`<div class="im" style="background-image:url(px/ludo/banner.jpg)"></div><div class="bd"><h2>${me?'Victoire !':esc(pl.name)+' gagne'}</h2><p>${me?'Tes 4 pions ont fait le tour de l\'histoire et sont arrivés au trône d\'Abomey.':'Les '+CAMPS[pl.k].n+' sont arrivés les premiers au trône d\'Abomey.'} ${pl.cards.length?'Trésors gagnés : '+pl.cards.length+'.':''}</p><button class="btn" id="again">Rejouer</button><a class="btn ghost" href="index.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Retour au jeu</a></div>`);
- $('again').onclick=()=>{closeM();G=null;setup()}}
+ $('tcb').onclick=()=>{closeM();cb()};if(isBot(pl))setTimeout(()=>{if($('tcb')&&$('ov').classList.contains('on')){closeM();cb()}},2600)}
+function win(pi){G.over=true;G.winner=pi;sync();showWin(pi)}
+function showWin(pi){SHOWNWIN=true;const pl=G.players[pi];const mates=G.team?G.players.filter(q=>team(q)===team(pl)):[pl];
+ const me=WEB?mates.some(q=>q.uid===WEB.me):(G.team?mates.some(q=>G.players.indexOf(q)===0):pi===0);
+ if(me&&MODE==='ia'&&!WEB){const w=(+localStorage.getItem('danxome_ludo_wins')||0)+1;try{localStorage.setItem('danxome_ludo_wins',w)}catch(e){}}
+ const who=G.team?'L\'équipe '+mates.map(q=>esc(q.name)).join(' et '):esc(pl.name);
+ const tour=WEB&&WEB.room.tour;
+ modal(`<div class="im" style="background-image:url(px/ludo/banner.jpg)"></div><div class="bd"><h2>${me?'Victoire !':who+' gagne'}</h2><p>${me?(G.team?'Ton équipe a mené tous ses pions au trône d\'Abomey.':'Tes 4 pions ont fait le tour de l\'histoire et sont arrivés au trône d\'Abomey.'):(G.team?who+' arrive la première au trône d\'Abomey.':'Les '+CAMPS[pl.k].n+' sont arrivés les premiers au trône d\'Abomey.')} ${pl.cards.length?'Trésors gagnés : '+pl.cards.length+'.':''}</p>${tour?'<p class="sm">'+(me?'Tu passes au tour suivant du tournoi.':'Tu es éliminé du tournoi. Bravo pour ta partie !')+'</p>':''}<button class="btn" id="again">${tour?'Retour au tournoi':'Rejouer'}</button></div>`);
+ $('again').onclick=()=>{closeM();const t=WEB&&WEB.room.tour;webStop();G=null;if(t)openTour(t);else setup()}}
+/* dé à côté de chaque camp : le camp qui joue a son dé allumé */
+function updDice(){if(!G)return;G.players.forEach((pl,pi)=>{const el=$('cd'+pl.k);if(!el)return;const cur=pi===G.cur&&!G.over;
+ el.classList.toggle('on',cur);el.disabled=!(cur&&!busy&&mine(pl)&&!isBot(pl));
+ const v=cur?(busy&&G.die?G.die:(WEB&&!mine(pl)&&WEB.room.die?WEB.room.die:'🎲')):(pl.ld||'');if(el.textContent!=String(v))el.textContent=v})}
+setInterval(updDice,250);
+/* ---------- En ligne ---------- */
+const LINK=c=>'https://jeudanxome.com/ludo.html?p='+c;
+function sync(){if(!WEB||!G)return;const used=DIEUSED;DIEUSED=false;G.seq=(G.seq||0)+1;const st=JSON.parse(JSON.stringify(G));
+ SQ=SQ.then(async()=>{const r=await api('lu_put',Object.assign(auth(),{code:WEB.code,state:st,used}));
+  if(r&&r.conflict&&r.room)applyRoom(r.room,true);else if(r&&!r.ok)log(esc(r.error||'Connexion perdue.'))})}
+function webStop(){if(POLL)clearInterval(POLL);POLL=null;WEB=null}
+function webLeave(){if(!WEB)return;api('lu_quit',Object.assign(auth(),{code:WEB.code}));webStop()}
+function startPoll(){if(POLL)clearInterval(POLL);POLL=setInterval(poll,1500)}
+let polling=false;
+async function poll(){if(!WEB||polling)return;polling=true;const r=await api('lu_get',Object.assign(auth(),{code:WEB.code,v:WEB.ver}));polling=false;
+ if(!WEB)return;if(!r.ok){if(/introuvable|fais pas partie/.test(r.error||'')){webStop();G=null;alert('Cette partie n\'existe plus.');setup()}return}
+ if(!r.same){applyRoom(r.room);return}
+ if(r.off){WEB.room.host=r.host;(WEB.room.seats||[]).forEach((x,i)=>x.off=!!r.off[i]);if(WEB.room.status==='wait')renderLobby()}
+ if(G&&!G.over&&!busy&&$('sGame').classList.contains('on')&&TURNKEY!==tkey())nextTurn()}
+function tkey(){return (G.seq||0)+':'+G.cur+':'+(mine(P())?'m':'o')+(isBot(P())?'b':'h')}
+function enterRoom(r){WEB={code:r.room.code,me:r.me,ver:-1,room:r.room};G=null;SHOWNWIN=false;SQ=Promise.resolve();applyRoom(r.room);startPoll();
+ try{history.replaceState(null,'','ludo.html?p='+r.room.code)}catch(e){}}
+function applyRoom(R,force){if(!WEB)return;WEB.room=R;WEB.ver=R.ver;
+ if(R.status==='wait'){renderLobby();if(!$('sLobby').classList.contains('on'))show('sLobby');
+  if(R.tour&&R.host===WEB.me&&R.seats.length===2&&R.seats.every(x=>!x.off)&&!applyRoom.go){applyRoom.go=1;webGo()}return}
+ const st=R.state;if(!st)return;
+ if(!G||!$('sGame').classList.contains('on')){G=st;drawBoard();show('sGame');paint();return}
+ const acting=mine(P())&&busy;
+ if(force||(!acting&&(st.seq||0)>(G.seq||0))){G=st;paint()}}
+function paint(){drawToks();$('log').innerHTML=G.lg||'';if(G.inf!=null)info(G.inf);$('round').textContent='Tour '+G.tours;
+ if(G.over){if(!SHOWNWIN)showWin(G.winner);return}
+ if(WEB&&!mine(P())){$('die').textContent=(WEB.room.die||G.ld||'🎲')}
+ if(TURNKEY!==tkey()||!mine(P()))nextTurn()}
+const _log=log;log=function(s){_log(s);if(G)G.lg=s};
+const _info=info;info=function(i){_info(i);if(G)G.inf=i};
+async function webCreate(){const b=$('start');b.disabled=true;const r=await api('lu_new',Object.assign(auth(),{nb:NB,team:TEAM&&NB===4}));b.disabled=false;
+ if(!r.ok){alert(r.error||'Erreur.');return}enterRoom(r)}
+async function webJoin(code,errEl){const r=await api('lu_join',Object.assign(auth(),{code}));if(!r.ok){if(errEl)errEl.textContent=r.error||'Erreur.';else alert(r.error||'Erreur.');return false}enterRoom(r);return true}
+$('jGo').onclick=()=>{$('jErr').textContent='';const c=$('jcode').value.trim().toUpperCase();if(c.length<6){$('jErr').textContent='Le code a 6 lettres ou chiffres.';return}webJoin(c,$('jErr'))};
+function renderLobby(){const R=WEB.room,S=R.nb===2?[0,2]:R.nb===3?[0,1,2]:[0,1,2,3],host=R.host===WEB.me;
+ $('lbCode').textContent=R.code;$('lbInfo').textContent=R.tour?'Match de tournoi':(R.nb+' joueurs'+(R.team?' · en équipe':''));
+ $('lbInvBox').style.display=R.tour?'none':'';$('lbWa').style.display=$('lbCopy').style.display=R.tour?'none':'';
+ $('lbSeats').innerHTML=S.map(k=>{const s=R.seats.find(x=>x.k===k);const tm=R.team?' · Équipe '+(k%2+1):'';
+  return s?`<div class="seat" style="border-color:${CAMPS[k].c}"><span class="dot${s.off?' off':''}"></span><b>${esc(s.pseudo)}${s.id===WEB.me?' (toi)':''}</b>${s.id===R.host?'<span class="tag">Hôte</span>':''}<small>${CAMPS[k].n}${tm}</small></div>`
+  :`<div class="seat" style="border-color:#3a322b;opacity:.6"><span class="dot off"></span><b>En attente d'un joueur…</b><small>${CAMPS[k].n}${tm}</small></div>`}).join('');
+ const n=R.seats.length,need=R.team?4:2;
+ $('lbGo').style.display=host&&!R.tour?'':'none';$('lbGo').disabled=n<need;$('lbGo').textContent=n<need?(R.team?'Il faut 4 joueurs pour jouer en équipe':'Il faut au moins 2 joueurs'):'Lancer la partie à '+n+' joueurs';
+ $('lbWait').textContent=R.tour?(R.seats.every(x=>!x.off)?'Les deux joueurs sont là, la partie démarre…':'En attente de ton adversaire. La partie démarre dès qu\'il arrive.'):(host?'Envoie le code à tes amis. Lance la partie quand tout le monde est là.':'En attente : l\'hôte va lancer la partie.')}
+$('lbWa').onclick=()=>{const c=WEB.room.code;window.open('https://wa.me/?text='+encodeURIComponent('Viens jouer au Ludo Danxomè avec moi ! Code de la partie : '+c+'\n'+LINK(c)),'_blank')};
+$('lbCopy').onclick=async()=>{try{await navigator.clipboard.writeText(LINK(WEB.room.code));$('lbCopy').textContent='Lien copié !'}catch(e){prompt('Copie ce lien :',LINK(WEB.room.code))}setTimeout(()=>$('lbCopy').textContent='Copier le lien',2000)};
+$('lbInv').onclick=async()=>{const e=$('lbErr');e.textContent='';const ps=$('lbPseudo').value.trim();if(ps.length<3){e.textContent='Tape le pseudo du joueur.';return}
+ const r=await api('lu_invite',Object.assign(auth(),{code:WEB.code,pseudo:ps}));if(!r.ok){e.textContent=r.error||'Erreur.';return}e.style.color='#7fe0a3';e.textContent='Invitation envoyée à '+r.pseudo+'.';$('lbPseudo').value='';setTimeout(()=>{e.textContent='';e.style.color=''},4000)};
+$('lbQuit').onclick=()=>{if(!confirm('Quitter la salle d\'attente ?'))return;webLeave();setup()};
+$('lbGo').onclick=()=>webGo();
+async function webGo(){const R=WEB.room;const seatsS=[...R.seats].sort((a,b)=>a.k-b.k);
+ const st={players:seatsS.map(s=>({k:s.k,name:s.pseudo,uid:s.id,t:[-1,-1,-1,-1],cards:[]})),cur:0,die:0,ld:0,qi:[...QS.keys()].sort(()=>Math.random()-.5),qn:0,tours:1,over:false,team:!!R.team,seq:0,lg:'La partie commence ! '+esc(seatsS[0].pseudo)+' lance le dé.'};
+ $('lbGo').disabled=true;const r=await api('lu_go',Object.assign(auth(),{code:WEB.code,state:st}));applyRoom.go=0;
+ if(!r.ok){$('lbGo').disabled=false;alert(r.error||'Erreur.');return}applyRoom(r.room)}
+/* invitations reçues */
+async function inbox(){if(!$('sSetup').classList.contains('on')||!getProf())return;const r=await api('lu_inbox',auth());if(!r.ok)return;
+ $('invs').innerHTML=(r.inv||[]).map(v=>`<div class="invit"><div><b>${esc(v.from)}</b> t'invite au Ludo en ligne<br><span class="sm">${v.n}/${v.nb} joueurs${v.team?' · en équipe':''} · code ${esc(v.code)}</span></div><button class="btn" data-c="${esc(v.code)}">Rejoindre</button></div>`).join('');
+ $('invs').querySelectorAll('button').forEach(b=>b.onclick=()=>webJoin(b.dataset.c))}
+setInterval(inbox,15000);
+/* tournois */
+let TOUR=null,TPOLL=null;
+$('tNew').onclick=async()=>{const e=$('tErr');e.textContent='';const r=await api('lu_tnew',Object.assign(auth(),{name:$('tname').value,max:+$('tmax').value}));if(!r.ok){e.textContent=r.error||'Erreur.';return}showTour(r)};
+$('tJoin').onclick=async()=>{const e=$('tErr');e.textContent='';const c=$('tcode').value.trim().toUpperCase();if(c.length<5){e.textContent='Le code du tournoi a 5 lettres ou chiffres.';return}
+ const r=await api('lu_tjoin',Object.assign(auth(),{code:c}));if(!r.ok){e.textContent=r.error||'Erreur.';return}showTour(r)};
+async function openTour(code,join){const r=await api(join?'lu_tjoin':'lu_tget',Object.assign(auth(),{code}));if(!r.ok){alert(r.error||'Erreur.');setup();return}showTour(r)}
+function showTour(r){TOUR={code:r.t.code,me:r.me,t:r.t};renderTour();show('sTour');if(TPOLL)clearInterval(TPOLL);
+ TPOLL=setInterval(async()=>{if(!$('sTour').classList.contains('on')){clearInterval(TPOLL);TPOLL=null;return}const x=await api('lu_tget',Object.assign(auth(),{code:TOUR.code}));if(x.ok){TOUR.t=x.t;renderTour()}},4000)}
+const RNAME=(i,n)=>{const left=n-i;return left===1?'Finale':left===2?'Demi-finales':left===3?'Quarts de finale':'Tour '+(i+1)};
+function renderTour(){const T=TOUR.t,me=TOUR.me,own=T.owner===me;
+ $('trName').textContent=T.name;$('trCode').textContent=T.code;$('trInfo').textContent='Organisé par '+T.ownerp;
+ $('trPl').textContent='Joueurs inscrits · '+T.players.length+'/'+T.max;
+ $('trPlayers').innerHTML=T.players.map(p=>esc(p.pseudo)+(p.id===me?' (toi)':'')+' <span style="opacity:.6">· '+esc(p.city||'')+'</span>').join('<br>');
+ $('trGo').style.display=own&&T.status==='wait'?'':'none';$('trGo').disabled=T.players.length<2;
+ $('trWait').textContent=T.status==='wait'?(own?'Partage le code. Lance le tournoi quand les joueurs sont inscrits.':'En attente : l\'organisateur va lancer le tournoi.'):'';
+ const total=Math.max(1,Math.ceil(Math.log2(Math.max(2,T.players.length))));
+ $('trBrk').innerHTML=T.rounds.map((rd,i)=>`<div class="col"><h3>${RNAME(i,total)}</h3>${rd.map(m=>{const isMe=(m.a&&m.a.id===me)||(m.b&&m.b.id===me);
+  const nm=(x,side)=>x?`<div class="${m.w?(m.w===side?'w':'l'):''}"><span>${esc(x.pseudo)}</span>${m.w===side?'<span>✓</span>':''}</div>`:'<div style="opacity:.5"><span>Qualifié d\'office</span></div>';
+  return `<div class="mt${!m.w&&m.room?' live':''}${isMe?' mine':''}">${nm(m.a,'a')}${nm(m.b,'b')}</div>`}).join('')}</div>`).join('');
+ $('trChamp').innerHTML=T.status==='over'&&T.champion?`<div class="box gold"><div class="champ">🏆 ${esc(T.champion.pseudo)}</div><p class="sm" style="text-align:center">Champion du tournoi « ${esc(T.name)} »</p></div>`:'';
+ let my=null;if(T.status==='play'){const rd=T.rounds[T.rounds.length-1];my=rd.find(m=>!m.w&&m.room&&((m.a&&m.a.id===me)||(m.b&&m.b.id===me)))}
+ $('trMine').style.display=my?'':'none';if(my)$('trMine').onclick=()=>{clearInterval(TPOLL);TPOLL=null;webJoin(my.room)}}
+$('trGo').onclick=async()=>{if(!confirm('Lancer le tournoi ? Plus personne ne pourra s\'inscrire.'))return;const r=await api('lu_tgo',Object.assign(auth(),{code:TOUR.code}));if(!r.ok){alert(r.error||'Erreur.');return}TOUR.t=r.t;renderTour()};
+$('trWa').onclick=()=>{const c=TOUR.t.code;window.open('https://wa.me/?text='+encodeURIComponent('Inscris-toi à mon tournoi de Ludo Danxomè « '+TOUR.t.name+' » ! Code : '+c+'\nhttps://jeudanxome.com/ludo.html?t='+c),'_blank')};
+$('trScreen').onclick=()=>window.open('ludo.html?ecran='+TOUR.t.code,'_blank');
+$('trBack').onclick=()=>{if(TPOLL)clearInterval(TPOLL);TPOLL=null;setup()};
+/* liens directs : ?p=CODE (partie), ?t=CODE (tournoi), ?ecran=CODE (grand écran) */
+const QP=new URLSearchParams(location.search);
+const _setup=setup;setup=function(){_setup();if($('sSetup').classList.contains('on'))inbox()};
 setup();
+if(getProf()){const pc=QP.get('p'),tc=QP.get('t'),ec=QP.get('ecran');
+ if(ec){document.body.classList.add('ecran');openTour(ec.toUpperCase())}
+ else if(tc)openTour(tc.toUpperCase(),true);
+ else if(pc){MODE='web';webJoin(pc.toUpperCase())}}
 </script>
 </body></html>

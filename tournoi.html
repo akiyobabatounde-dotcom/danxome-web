@@ -272,8 +272,8 @@ async function refresh(){const p=getProf();INFO=await api('tinfo',p?{id:p.id}:{}
 }
 
 $('go').onclick=async()=>{const e=$('err');e.textContent='';
-  const prenom=$('prenom').value.trim(),wa=$('wa').value.trim(),consent=$('consent').checked;
-  if(prenom.length<2){e.textContent='Indique ton prénom.';return}
+  const _p=getProf();const prenom=$('prenom').value.trim()||(((_p&&_p.pseudo)||$('pseudo').value.trim()).replace(/[^\p{L} '\-]/gu,'').trim().slice(0,30))||'Joueur',wa=$('wa').value.trim(),consent=LIVE?$('consent').checked:false;
+  if(!_p&&$('pseudo').value.trim().length<3){e.textContent='Choisis un pseudo de 3 lettres ou plus.';return}
   if(LIVE&&!wa){e.textContent='Indique ton numéro WhatsApp : il sert à te payer ton prix si tu gagnes.';return}
   if(wa&&!consent){e.textContent='Coche la case WhatsApp, ou laisse le numéro vide.';return}
   if(!$('rules').checked){e.textContent='Coche la case du règlement pour continuer.';return}
@@ -287,7 +287,7 @@ $('go').onclick=async()=>{const e=$('err');e.textContent='';
     if(!r2.ok){e.textContent=r2.error||'Erreur.';if(/profil invalide/.test(r2.error||''))e.textContent='Ton profil sur ce téléphone n\'est plus valide. Ouvre le jeu et récupère-le avec ton code de sauvegarde.';return}
     show('form',false);show('done',true);renderDone();renderCount(r2.inscrits);refresh();
     $('done').scrollIntoView({behavior:'smooth',block:'start'});
-  }finally{$('go').disabled=false;$('go').textContent='Je m\'inscris'}
+  }finally{$('go').disabled=false;$('go').textContent=LIVE?'Je m\'inscris au défi':'Je m\'inscris et je joue'}
 };
 $('edit').onclick=()=>{show('done',false);show('form',true);$('rules').checked=true;};
 
@@ -302,6 +302,13 @@ $('lgo').onclick=async()=>{const e=$('lerr');e.textContent='';$('lgo').disabled=
   if(!r.ok){e.textContent=r.error||'Erreur.';return}
   try{if(r.data){const d=JSON.parse(r.data);const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('danxome_')&&!['danxome_profile','danxome_tips','danxome_son','danxome_voix','danxome_how'].includes(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));Object.entries(d).forEach(([k,v])=>localStorage.setItem(k,v))}}catch(x){}
   setProf({id:r.id,token:r.token,code:r.code,pseudo:r.pseudo,city:r.city,saved:r.at});renderProf();refresh();};
+/* Inscription simplifiée (27 déc. 2026) : seulement pseudo et ville ; WhatsApp seulement pour le live (paiement du prix) */
+['prenom','univ'].concat(LIVE?[]:['wa']).forEach(id=>{const i=$(id);if(i){i.classList.add('hide');const l=document.querySelector('label[for="'+id+'"]');if(l)l.classList.add('hide')}});
+$('rules').checked=true;$('rules').closest('label').classList.add('hide');if(!LIVE)$('consent').closest('label').classList.add('hide');
+$('go').textContent=LIVE?'Je m\'inscris au défi':'Je m\'inscris et je joue';
+{const h=$('form').querySelector('h2');if(h&&!LIVE)h.textContent='📝 Crée ton profil de joueur (10 secondes)';}
+if(!LIVE){const d=$('done');const a=document.createElement('a');a.className='btn ghost';a.href='ludo.html';a.textContent='🎲 Jouer au Ludo en ligne avec mes amis';d.insertBefore(a,$('photoBtn'));}
+{const lb=$('lcode').closest('.me');if(lb)$('go').insertAdjacentElement('afterend',lb);lb.style.marginTop='16px';}
 renderProf();refresh();setInterval(refresh,30000);
 </script>
 </body>
